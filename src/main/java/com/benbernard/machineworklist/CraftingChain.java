@@ -21,13 +21,19 @@ final class CraftingChain {
     long completed;
 
     CraftingChain(WorklistPlan plan, ItemStack[] inventory) {
+        this(plan, plan.calculate(inventory));
+    }
+
+    CraftingChain(WorklistPlan plan, List<WorklistPlan.Step> initialSteps) {
         this.plan = plan;
-        for (WorklistPlan.Step step : plan.calculate(inventory))
-            if (step.crafting) remainingBudget.put(step.id, step.runs);
+        for (WorklistPlan.Step step : initialSteps) if (step.crafting) remainingBudget.put(step.id, step.runs);
     }
 
     Selection inspect(ItemStack[] inventory, Function<WorklistPlan.Step, CraftingAvailability> inspect) {
-        List<WorklistPlan.Step> pending = plan.calculate(inventory);
+        return inspect(plan.calculate(inventory), inspect);
+    }
+
+    Selection inspect(List<WorklistPlan.Step> pending, Function<WorklistPlan.Step, CraftingAvailability> inspect) {
         Selection result = new Selection();
         result.remainingRecipes = pending.size();
         for (WorklistPlan.Step step : pending) if (step.crafting) result.craftingRecipes++;
@@ -47,6 +53,7 @@ final class CraftingChain {
             if (availability.batches > 0) {
                 result.next = step;
                 result.batches = Math.min(budget, availability.batches);
+                result.space = availability.space;
                 return result;
             }
             for (String reason : availability.reasons) result.reason(name(step) + ": " + reason);
@@ -101,6 +108,7 @@ final class CraftingChain {
 
         WorklistPlan.Step next;
         long batches;
+        CraftingSpace.Plan space;
         int remainingRecipes;
         int craftingRecipes;
         final List<String> reasons = new ArrayList<>();

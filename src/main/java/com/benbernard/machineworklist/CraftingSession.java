@@ -205,6 +205,7 @@ final class CraftingSession {
         try {
             WorklistPlan.Step current = null;
             long availableBatches;
+            CraftingSpace.Plan space;
             if (chain != null) {
                 CraftingChain.Selection selection = chain
                     .inspect(owner.availableInventory(), step -> CraftingAvailability.inspect(container, step));
@@ -214,6 +215,7 @@ final class CraftingSession {
                 }
                 current = selection.next;
                 availableBatches = selection.batches;
+                space = selection.space;
             } else {
                 for (WorklistPlan.Step step : plan.calculate(owner.availableInventory()))
                     if (step.id.equals(recipe)) current = step;
@@ -227,13 +229,15 @@ final class CraftingSession {
                     return false;
                 }
                 availableBatches = Math.min(requested - completed, available.batches);
+                space = available.space;
             }
             int batches = (int) Math.min(maximumBatches, availableBatches);
             if (batches < 1) {
                 finish("No more batches are ready. Check the inputs and available output space.");
                 return false;
             }
-            CraftingSpace.Plan space = CraftingSpace.plan(container, current, batches);
+            // Avoid preparing overflow for a larger transfer than the chain or single action requested.
+            if (space == null || !space.fitsTransfer(batches)) space = CraftingSpace.plan(container, current, batches);
             batches = (int) Math.min(batches, space.batches);
             if (batches < 1) {
                 finish("Storage changed or refused a transfer. Check the cursor and available storage space.");

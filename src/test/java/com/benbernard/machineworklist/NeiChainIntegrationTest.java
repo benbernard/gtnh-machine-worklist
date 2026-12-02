@@ -102,6 +102,7 @@ public class NeiChainIntegrationTest {
             "bulkOutputCapacityPreservesNbtAndRealInventory",
             "bulkOutputCapacityHandlesNonStackablesAndHugeCounts",
             "chainCraftsThreeStagesAndStopsAtExactTarget",
+            "chainPreviewCanReuseInitialStepsButRechecksPhysicalStock",
             "chainBatchesRodsBeforeConsumingPartialSupply",
             "chainUsesRecipeYieldForTwoStacksOfIntermediates",
             "chainConsumesIntermediatesWhenProducerSpaceIsBlocked",
@@ -414,6 +415,8 @@ public class NeiChainIntegrationTest {
         CraftingSpace.Plan plan = fixture.plan(1);
         assertEquals(64, plan.batches);
         assertEquals(2, plan.moves.size());
+        assertTrue(plan.fitsTransfer(64));
+        assertFalse(plan.fitsTransfer(1));
         assertEquals(total, fixture.total()); // Preview is read-only.
         assertTrue(plan.execute(fixture));
         assertEquals(total, fixture.total());
@@ -1601,6 +1604,19 @@ public class NeiChainIntegrationTest {
         assertEquals(64, count(inventory, Items.diamond));
         assertEquals(0, count(inventory, Items.gold_ingot));
         assertEquals(0, chain.inspect(inventory, NeiChainIntegrationTest::bulkFixtureAvailability).remainingRecipes);
+    }
+
+    public void chainPreviewCanReuseInitialStepsButRechecksPhysicalStock() throws Exception {
+        List<BookmarkItem> recipes = new ArrayList<>();
+        RecipeId target = recipe(recipes, "preview", Items.gold_ingot, 1, 4, Items.iron_ingot, 1);
+        registerCrafting(recipes);
+        WorklistPlan plan = new WorklistPlan(1, recipes);
+        ItemStack[] inventory = stock(new ItemStack(Items.iron_ingot, 4));
+        List<WorklistPlan.Step> preview = plan.calculate(inventory);
+        CraftingChain chain = new CraftingChain(plan.chainRequest(null, inventory), preview);
+        assertEquals(target, chain.inspect(preview, NeiChainIntegrationTest::bulkFixtureAvailability).next.id);
+        assertNull(chain.inspect(stock(), NeiChainIntegrationTest::bulkFixtureAvailability).next);
+        assertEquals(4, chain.inspect(inventory, NeiChainIntegrationTest::bulkFixtureAvailability).batches);
     }
 
     public void chainUsesRecipeYieldForTwoStacksOfIntermediates() throws Exception {
