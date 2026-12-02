@@ -24,19 +24,67 @@ final class InventorySnapshots {
         final String label;
         final long seen;
         final ItemStack[] contents;
-        boolean missing;
+        final boolean missing;
+        private final NBTTagList encodedItems;
 
         Snapshot(String location, String label, long seen, ItemStack[] contents) {
+            this(location, label, seen, combine(new ItemStack[0], contents), false, encodeItems(contents));
+        }
+
+        private Snapshot(String location, String label, long seen, ItemStack[] contents, boolean missing,
+            NBTTagList encodedItems) {
             this.location = location;
             this.label = label;
             this.seen = seen;
-            this.contents = combine(new ItemStack[0], contents);
+            this.contents = contents;
+            this.missing = missing;
+            this.encodedItems = encodedItems;
+        }
+
+        private Snapshot withStatus(long seen, boolean missing) {
+            return new Snapshot(location, label, seen, contents, missing, encodedItems);
+        }
+
+        private static NBTTagList encodeItems(ItemStack[] contents) {
+            NBTTagList items = new NBTTagList();
+            for (ItemStack stack : contents) {
+                if (stack == null || stack.stackSize <= 0) continue;
+                NBTTagCompound entry = new NBTTagCompound();
+                entry.setString("name", Item.itemRegistry.getNameForObject(stack.getItem()));
+                entry.setInteger("count", stack.stackSize);
+                entry.setInteger("damage", stack.getItemDamage());
+                if (stack.hasTagCompound()) entry.setTag(
+                    "tag",
+                    stack.getTagCompound()
+                        .copy());
+                items.appendTag(entry);
+            }
+            return items;
         }
     }
 
     final Map<String, Snapshot> snapshots = new LinkedHashMap<>();
     private final Map<String, String> groups = new LinkedHashMap<>();
     String defaultLocation = "";
+
+    InventorySnapshots copy() {
+        InventorySnapshots copy = new InventorySnapshots();
+        copy.snapshots.putAll(snapshots);
+        copy.groups.putAll(groups);
+        copy.defaultLocation = defaultLocation;
+        return copy;
+    }
+
+    boolean invalidate(java.util.function.Predicate<Snapshot> missing) {
+        boolean changed = false;
+        for (Map.Entry<String, Snapshot> entry : snapshots.entrySet()) {
+            Snapshot snapshot = entry.getValue();
+            if (snapshot.missing || !missing.test(snapshot)) continue;
+            entry.setValue(snapshot.withStatus(snapshot.seen, true));
+            changed = true;
+        }
+        return changed;
+    }
 
     Snapshot selected(String group) {
         return snapshots.get(defaultLocation.isEmpty() ? groups.get(group) : defaultLocation);
@@ -47,11 +95,13 @@ final class InventorySnapshots {
         groups.put(group, snapshot.location);
     }
 
-    boolean refresh(Snapshot snapshot, boolean reopened) {
-        Snapshot previous = snapshots.get(snapshot.location);
-        if (previous == null || !reopened && !previous.missing && equal(previous.contents, snapshot.contents))
-            return false;
-        snapshots.put(snapshot.location, snapshot);
+    boolean refresh(String location, String label, long seen, ItemStack[] contents, boolean reopened) {
+        Snapshot previous = snapshots.get(location);
+        if (previous == null) return false;
+        if (equal(previous.contents, contents) && previous.label.equals(label)) {
+            if (!reopened && !previous.missing) return false;
+            snapshots.put(location, previous.withStatus(seen, false));
+        } else snapshots.put(location, new Snapshot(location, label, seen, contents));
         return true;
     }
 
@@ -100,15 +150,18 @@ final class InventorySnapshots {
                 Item item = (Item) Item.itemRegistry.getObject(entry.getString("name"));
                 if (item == null || entry.getInteger("count") <= 0) continue;
                 ItemStack stack = new ItemStack(item, entry.getInteger("count"), entry.getInteger("damage"));
-                if (entry.hasKey("tag", 10)) stack.setTagCompound(entry.getCompoundTag("tag"));
+                if (entry.hasKey("tag", 10)) stack.setTagCompound(
+                    (NBTTagCompound) entry.getCompoundTag("tag")
+                        .copy());
                 contents.add(stack);
             }
             Snapshot snapshot = new Snapshot(
                 record.getString("location"),
                 record.getString("label"),
                 record.getLong("seen"),
-                contents.toArray(new ItemStack[0]));
-            snapshot.missing = record.getBoolean("missing");
+                contents.toArray(new ItemStack[0]),
+                record.getBoolean("missing"),
+                items);
             store.snapshots.put(snapshot.location, snapshot);
         }
         NBTTagList links = root.getTagList("groups", 10);
@@ -132,17 +185,7 @@ final class InventorySnapshots {
             record.setString("label", snapshot.label);
             record.setLong("seen", snapshot.seen);
             record.setBoolean("missing", snapshot.missing);
-            NBTTagList items = new NBTTagList();
-            for (ItemStack stack : snapshot.contents) {
-                if (stack == null || stack.stackSize <= 0) continue;
-                NBTTagCompound entry = new NBTTagCompound();
-                entry.setString("name", Item.itemRegistry.getNameForObject(stack.getItem()));
-                entry.setInteger("count", stack.stackSize);
-                entry.setInteger("damage", stack.getItemDamage());
-                if (stack.hasTagCompound()) entry.setTag("tag", stack.getTagCompound());
-                items.appendTag(entry);
-            }
-            record.setTag("items", items);
+            record.setTag("items", snapshot.encodedItems);
             records.appendTag(record);
         }
         root.setTag("snapshots", records);

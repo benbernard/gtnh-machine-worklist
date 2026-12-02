@@ -44,6 +44,11 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
         RememberedStorage.INSTANCE.interact(event);
     }
 
+    @cpw.mods.fml.common.eventhandler.SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.LOWEST)
+    public void containerGuiOpening(net.minecraftforge.client.event.GuiOpenEvent event) {
+        RememberedStorage.INSTANCE.guiOpening(Minecraft.getMinecraft(), event.gui);
+    }
+
     @cpw.mods.fml.common.eventhandler.SubscribeEvent
     public void tick(cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent event) {
         if (event.phase != cpw.mods.fml.common.gameevent.TickEvent.Phase.END) return;
@@ -98,14 +103,22 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
         return key == open.getKeyCode();
     }
 
-    static java.nio.file.Path snapshotFile() {
-        Minecraft mc = Minecraft.getMinecraft();
+    static java.nio.file.Path snapshotFile(Minecraft mc) {
         String world;
         if (mc.isIntegratedServerRunning() && mc.getIntegratedServer() != null)
             world = "local:" + mc.getIntegratedServer()
                 .getFolderName();
         else if (mc.func_147104_D() != null) world = "server:" + mc.func_147104_D().serverIP;
-        else return null;
+        else {
+            // The launcher's direct-connect arguments skip Minecraft's ServerData object.
+            if (mc.getNetHandler() == null) return null;
+            java.net.SocketAddress socket = mc.getNetHandler()
+                .getNetworkManager()
+                .getSocketAddress();
+            if (!(socket instanceof java.net.InetSocketAddress)) return null;
+            java.net.InetSocketAddress endpoint = (java.net.InetSocketAddress) socket;
+            world = "server:" + endpoint.getHostString() + ":" + endpoint.getPort();
+        }
         java.nio.file.Path directory = mc.mcDataDir.toPath()
             .resolve("config/machineworklist/inventory");
         String name = WorklistPosition.file(directory, world)
@@ -235,13 +248,26 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
         }
     }
 
+    static int bookmarkNamespace() {
+        if (ItemPanels.bookmarkPanel == null) return 0;
+        try {
+            return bookmarkStorage().getActiveIndex();
+        } catch (ReflectiveOperationException failure) {
+            return 0;
+        }
+    }
+
+    private static codechicken.nei.bookmark.BookmarkStorage bookmarkStorage() throws ReflectiveOperationException {
+        java.lang.reflect.Field field = codechicken.nei.BookmarkPanel.class.getDeclaredField("storage");
+        field.setAccessible(true);
+        return (codechicken.nei.bookmark.BookmarkStorage) field.get(ItemPanels.bookmarkPanel);
+    }
+
     private static boolean bookmarksLoaded() {
         if (!codechicken.nei.ItemList.loadFinished || ItemPanels.bookmarkPanel == null) return false;
         try {
             // In this NEI version loadFinished precedes bookmark loading; bookmarkFile is assigned last.
-            java.lang.reflect.Field storageField = codechicken.nei.BookmarkPanel.class.getDeclaredField("storage");
-            storageField.setAccessible(true);
-            Object storage = storageField.get(ItemPanels.bookmarkPanel);
+            Object storage = bookmarkStorage();
             java.lang.reflect.Field fileField = codechicken.nei.bookmark.BookmarkStorage.class
                 .getDeclaredField("bookmarkFile");
             fileField.setAccessible(true);

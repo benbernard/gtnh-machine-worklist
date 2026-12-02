@@ -350,7 +350,7 @@ public class WorklistScreen extends WorklistGui {
     }
 
     private String inventoryGroup() {
-        if (inventoryGroup == null) inventoryGroup = plan.snapshotKey();
+        if (inventoryGroup == null) inventoryGroup = plan.storageKey();
         return inventoryGroup;
     }
 
@@ -617,7 +617,7 @@ public class WorklistScreen extends WorklistGui {
             InventorySnapshots.Snapshot selected = storage.selected(inventoryGroup());
             if (button.id == 17 && storage.ready(attached)) {
                 storage.store.capture(attached.snapshot(), inventoryGroup());
-                snapshotFeedback = storage.save() ? "Snapshot saved: " + attached.name : null;
+                snapshotFeedback = storage.save() ? "Snapshot captured: " + attached.name : null;
                 buttons();
             } else if (button.id == 18) {
                 String location = attached != null && storage.store.snapshots.containsKey(attached.location)

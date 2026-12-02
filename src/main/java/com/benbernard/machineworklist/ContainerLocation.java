@@ -42,21 +42,43 @@ final class ContainerLocation {
         return "dim " + parts[0] + " @ " + parts[1];
     }
 
-    static boolean missing(World world, String location) {
-        String[] parts = location.split(";", -1);
-        if (world.provider.dimensionId != Integer.parseInt(parts[0])) return false;
-        return changed(world, parts[1], parts[3]) || changed(world, parts[2], parts[3]);
+    @FunctionalInterface
+    interface LoadedBlock {
+
+        // A null block represents a location whose chunk is unavailable to the client.
+        Block get(int x, int y, int z);
     }
 
-    private static boolean changed(World world, String position, String block) {
+    static boolean missing(World world, String location) {
+        return missing(world.provider.dimensionId, location, (x, y, z) -> {
+            // The vanilla client reports chunkExists even for its empty placeholder.
+            net.minecraft.world.chunk.Chunk chunk = world.getChunkFromBlockCoords(x, z);
+            return chunk.isEmpty() ? null : chunk.getBlock(x & 15, y, z & 15);
+        });
+    }
+
+    static boolean missing(int dimension, String location, LoadedBlock blocks) {
+        String[] parts = location.split(";", -1);
+        if (dimension != Integer.parseInt(parts[0])) return false;
+        return changed(parts[1], parts[2], parts[3], blocks) || changed(parts[2], parts[1], parts[3], blocks);
+    }
+
+    private static boolean changed(String position, String expectedNeighbor, String id, LoadedBlock blocks) {
         if (position.isEmpty()) return false;
         String[] coordinates = position.split(",");
         int x = Integer.parseInt(coordinates[0]), y = Integer.parseInt(coordinates[1]),
             z = Integer.parseInt(coordinates[2]);
-        // Vanilla's client chunk provider reports chunkExists even for its empty placeholder.
-        net.minecraft.world.chunk.Chunk chunk = world.getChunkFromBlockCoords(x, z);
-        return !chunk.isEmpty()
-            && !block.equals(Block.blockRegistry.getNameForObject(chunk.getBlock(x & 15, y, z & 15)));
+        Block block = blocks.get(x, y, z);
+        if (block == null) return false;
+        if (!id.equals(Block.blockRegistry.getNameForObject(block))) return true;
+        if (!(block instanceof BlockChest)) return false;
+        for (int[] offset : CHEST_NEIGHBORS) {
+            int adjacentX = x + offset[0], adjacentZ = z + offset[1];
+            Block neighbor = blocks.get(adjacentX, y, adjacentZ);
+            if (neighbor != null
+                && (neighbor == block) != expectedNeighbor.equals(coordinates(adjacentX, y, adjacentZ))) return true;
+        }
+        return false;
     }
 
     private static String coordinates(int x, int y, int z) {

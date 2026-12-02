@@ -12,7 +12,7 @@ The plan may count items twice if they were moved from remembered storage into t
 
 ## Automated checks
 
-The JDK 25 Gradle build ran 103 tests. Six new fixtures cover current player inventory plus snapshot, live precedence, physical crafting readiness, refresh including empty storage, default/unset/clear, a 500-stack NBT round trip, per-world isolation, double-chest identity, removed or moved storage, and a full-window packet seen by both snapshot refresh and crafting synchronization.
+The JDK 25 Gradle build ran 105 tests. Eight new fixtures cover current player inventory plus snapshot, live precedence, physical crafting readiness, refresh including empty storage, default/unset/clear, a 500-stack NBT round trip, per-world isolation, double-chest identity, removed or moved storage, malformed and mismatched window updates, rapid close, stable group bindings after quantity edits, background write ordering, and a full-window packet seen by both snapshot refresh and crafting synchronization.
 
 ## Real client checks
 
@@ -27,4 +27,12 @@ The GTNH 2.8.4 Java 17–25 distribution ran under Xvfb at 1152×720 with Java 2
 | Default and unset | A newly created NEI group for one table showed no work with the Diamond Compartment default. Unsetting it restored one run in that group. |
 | Override, remove, and clear | With the default set again, opening an empty vanilla double chest restored the one run. Snapshotting one half and opening the other recognized the same saved location. Removing one half of the disposable chest flagged the snapshot as missing. Clearing the snapshot also unset that default. |
 
-Early client passes exposed an event-handler access error and a conflict between the snapshot and crafting packet observers. Both were corrected before the restart, crafting, refresh, default and double-chest checks above. The JAR for those checks had SHA-256 a5faec316330f4b1e7c4ff31ef04d2883da7983251bcce5f4ee3b458f3a33a30. The live audit covered Binnie and vanilla storage in single-player. Iron Chests, Tinkers' stations, placed Adventure Backpacks and multiplayer snapshot behavior were not exercised in this client audit.
+Early client passes exposed an event-handler access error and a conflict between the snapshot and crafting packet observers. Both were corrected before the restart, crafting, refresh, default and double-chest checks above. The JAR for those checks had SHA-256 a5faec316330f4b1e7c4ff31ef04d2883da7983251bcce5f4ee3b458f3a33a30. This initial live audit covered Binnie and vanilla storage in single-player.
+
+## Dedicated server follow-up
+
+A separate GTNH 2.8.4 dedicated test server ran with the worklist mod installed only on the client. With four tables in a snapshotted chest, a rapid shift-click and close moved all four to player inventory. The worklist still showed four remaining in the eight-table example. Joining a second chest invalidated the original single-chest snapshot.
+
+Captured an Iron Chests Diamond Chest and a placed Adventure Backpack. Opening a held backpack immediately after the placed one left the held storage live with no snapshot action. A Tinkers' station captured its attached chest with three tables. Crafting one table through the station updated the saved chest to four, and the same total was available away from the station.
+
+A local diagnostic injected a full window update addressed to the wrong window and a short update addressed to the active test window. Neither refreshed the snapshot. A normal transfer in the same real window succeeded afterward.

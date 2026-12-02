@@ -25,6 +25,7 @@ public final class WorklistPlan {
 
     public final int groupId;
     private final List<BookmarkItem> source;
+    private final int bookmarkNamespace;
     private Map<RecipeId, Long> requestedRoots;
     final Map<String, Long> completed = new LinkedHashMap<>();
     String progressWarning;
@@ -32,7 +33,12 @@ public final class WorklistPlan {
     public final List<BookmarkItem> missingMaterials = new ArrayList<>();
 
     WorklistPlan(int groupId, List<BookmarkItem> source) {
+        this(groupId, source, 0);
+    }
+
+    WorklistPlan(int groupId, List<BookmarkItem> source, int bookmarkNamespace) {
         this.groupId = groupId;
+        this.bookmarkNamespace = bookmarkNamespace;
         this.source = new ArrayList<>();
         for (BookmarkItem item : source) {
             this.source.add(new MatchingBookmarkItem(item));
@@ -49,7 +55,7 @@ public final class WorklistPlan {
                 entry -> source.add(
                     entry.getValue()
                         .copy()));
-        WorklistPlan plan = new WorklistPlan(groupId, source);
+        WorklistPlan plan = new WorklistPlan(groupId, source, ClientProxy.bookmarkNamespace());
         try {
             plan.loadProgress();
         } catch (RuntimeException exception) {
@@ -213,6 +219,10 @@ public final class WorklistPlan {
             .resolve("config/machineworklist/progress")
             .resolve(identity(world) + ".properties");
         loadProgress(progressFile);
+    }
+
+    String storageKey() {
+        return groupId == -1 ? "example" : bookmarkNamespace + ":" + groupId;
     }
 
     String snapshotKey() {

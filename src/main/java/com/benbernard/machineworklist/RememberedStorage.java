@@ -17,19 +17,20 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.NetworkManager;
-import net.minecraft.network.play.server.S30PacketWindowItems;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
-import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.ChannelInboundHandlerAdapter;
-
 /** Client-only view of window contents and the world-local snapshot store. */
 final class RememberedStorage {
 
     static final RememberedStorage INSTANCE = new RememberedStorage();
+
+    static {
+        Runtime.getRuntime()
+            .addShutdownHook(new Thread(INSTANCE.writer::close, "Machine Worklist snapshot shutdown"));
+    }
 
     static final class Attachment {
 
@@ -59,6 +60,7 @@ final class RememberedStorage {
         }
     }
 
+    private final SnapshotWriter writer = new SnapshotWriter();
     private Path file;
     InventorySnapshots store = new InventorySnapshots();
     String warning;
@@ -69,7 +71,10 @@ final class RememberedStorage {
     private Container synced;
     private World clickedWorld;
     private int clickedX, clickedY, clickedZ, clickTicks;
+    private GuiChest clickedChestGui;
+    private TileEntityChest clickedChest;
     private boolean dirty;
+    private boolean slotsChanged;
 
     void interact(PlayerInteractEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
@@ -81,12 +86,36 @@ final class RememberedStorage {
         clickTicks = 100;
     }
 
+    private static GuiScreen root(GuiScreen screen) {
+        if (screen instanceof WorklistGui) return ((WorklistGui) screen).rootContainer();
+        if (screen instanceof codechicken.nei.recipe.GuiRecipe)
+            return ((codechicken.nei.recipe.GuiRecipe<?>) screen).firstGui;
+        return screen;
+    }
+
+    void guiOpening(Minecraft mc, GuiScreen destination) {
+        GuiScreen previous = root(mc.currentScreen);
+        GuiScreen next = root(destination);
+        if (previous == next) return;
+        if (opened != null && previous == opened.gui) finishWindow();
+        clickedChestGui = null;
+        clickedChest = null;
+        if (next instanceof GuiChest && clickedWorld == mc.theWorld && clickTicks > 0) {
+            TileEntity candidate = clickedWorld.getTileEntity(clickedX, clickedY, clickedZ);
+            if (candidate instanceof TileEntityChest) {
+                clickedChestGui = (GuiChest) next;
+                clickedChest = (TileEntityChest) candidate;
+            }
+        }
+        clickTicks = 0;
+        clickedWorld = null;
+    }
+
     void tick(Minecraft mc) {
         World world = mc.theWorld;
         if (lastWorld != world) {
+            finishWindow();
             lastWorld = world;
-            opened = null;
-            synced = null;
         }
         if (clickTicks > 0) clickTicks--;
         NetworkManager current = mc.getNetHandler() == null ? null
@@ -94,87 +123,63 @@ final class RememberedStorage {
                 .getNetworkManager();
         if (network != current) {
             network = current;
-            if (current != null && current.channel()
-                .pipeline()
-                .get("worklist_storage") == null) {
-                current.channel()
-                    .pipeline()
-                    .addBefore(
-                        current.channel()
-                            .pipeline()
-                            .context(current)
-                            .name(),
-                        "worklist_storage",
-                        new ChannelInboundHandlerAdapter() {
-
-                            @Override
-                            public void channelRead(ChannelHandlerContext context, Object message) throws Exception {
-                                if (message instanceof S30PacketWindowItems
-                                    && ((S30PacketWindowItems) message).func_148911_c() != 0) {
-                                    S30PacketWindowItems contents = (S30PacketWindowItems) message;
-                                    super.channelRead(
-                                        context,
-                                        new CraftingTransactions.AppliedPacket(
-                                            contents,
-                                            () -> contentsApplied(mc, current, contents)));
-                                } else super.channelRead(context, message);
-                            }
-                        });
-            }
+            if (current != null) StoragePackets.install(
+                current,
+                (window, sizeOrSlot, full) -> { if (network == current) windowApplied(mc, window, sizeOrSlot, full); });
         }
         load(mc);
-        if (opened != null && (mc.thePlayer == null || opened.gui.inventorySlots != mc.thePlayer.openContainer)) {
-            opened = null;
-            synced = null;
+        if (opened != null && (mc.thePlayer == null || opened.gui.inventorySlots != mc.thePlayer.openContainer))
+            finishWindow();
+        if (slotsChanged) {
+            refreshOpened(false);
+            slotsChanged = false;
         }
-        if (opened != null && opened.location != null && synced == opened.gui.inventorySlots) {
-            InventorySnapshots.Snapshot previous = store.snapshots.get(opened.location);
-            if (previous != null && !sameContents(previous.contents, opened.slots)) {
-                store.refresh(opened.snapshot(), false);
-                dirty = true;
-            }
+        if (world == null || world.getTotalWorldTime() % 20 == 0) {
+            if (world != null && writable)
+                dirty |= store.invalidate(snapshot -> ContainerLocation.missing(world, snapshot.location));
+            if (dirty) save();
+            if (file != null && writer.failed(file))
+                warning = "Could not save inventory snapshots. Check the local config folder.";
         }
-        if (world != null && writable && world.getTotalWorldTime() % 20 == 0) {
-            for (InventorySnapshots.Snapshot snapshot : store.snapshots.values()) {
-                if (!snapshot.missing && ContainerLocation.missing(world, snapshot.location)) {
-                    snapshot.missing = true;
-                    dirty = true;
-                }
-            }
-        }
-        if (dirty && (world == null || world.getTotalWorldTime() % 20 == 0)) save();
     }
 
-    private static boolean sameContents(ItemStack[] previous, List<Slot> slots) {
-        int index = 0;
-        for (Slot slot : slots) {
-            ItemStack stack = slot.getStack();
-            if (stack != null && (index == previous.length || !ItemStack.areItemStacksEqual(previous[index++], stack)))
-                return false;
-        }
-        return index == previous.length;
+    void finishWindow() {
+        // Minecraft can reset openContainer before dispatching the GUI close event.
+        // The synchronized attachment still owns the actual slot objects at that point.
+        refreshOpened(false);
+        if (dirty) save();
+        opened = null;
+        synced = null;
+        slotsChanged = false;
     }
 
-    private void contentsApplied(Minecraft mc, NetworkManager connection, S30PacketWindowItems packet) {
-        if (network != connection || mc.theWorld == null || mc.thePlayer == null) return;
+    private void refreshOpened(boolean reopened) {
+        if (!ready(opened)) return;
+        InventorySnapshots.Snapshot previous = store.snapshots.get(opened.location);
+        if (previous != null) dirty |= store
+            .refresh(opened.location, opened.name, System.currentTimeMillis(), opened.contents(), reopened);
+    }
+
+    void windowApplied(Minecraft mc, int window, int sizeOrSlot, boolean full) {
+        if (mc.theWorld == null || mc.thePlayer == null) return;
         Container container = mc.thePlayer.openContainer;
-        if (packet.func_148911_c() != container.windowId
-            || packet.func_148910_d().length != container.inventorySlots.size()) return;
-        GuiScreen screen = mc.currentScreen;
-        GuiScreen parent = screen instanceof WorklistGui ? ((WorklistGui) screen).rootContainer() : screen;
-        Attachment live = attachment(parent);
-        if (live == null || live.gui.inventorySlots != container) return;
-        boolean reopened = synced != container;
-        synced = container;
-        if (live.location != null) {
+        if (!StoragePackets.matches(container, window, sizeOrSlot, full)) return;
+        if (full) {
+            Attachment live = attachment(mc, root(mc.currentScreen));
+            if (live == null || live.gui.inventorySlots != container) return;
+            boolean reopened = synced != container;
+            synced = container;
             load(mc);
-            if (store.refresh(live.snapshot(), reopened)) save();
+            refreshOpened(reopened);
+        } else if (ready(opened) && opened.gui.inventorySlots == container) {
+            Slot updated = container.getSlot(sizeOrSlot);
+            if (opened.slots.contains(updated)) slotsChanged = true;
         }
     }
 
     private void load(Minecraft mc) {
         if (mc.theWorld == null || mc.thePlayer == null) return;
-        Path path = ClientProxy.snapshotFile();
+        Path path = ClientProxy.snapshotFile(mc);
         if (Objects.equals(path, file)) return;
         if (dirty) save();
         file = path;
@@ -184,7 +189,8 @@ final class RememberedStorage {
         dirty = false;
         if (path == null) return;
         try {
-            store = InventorySnapshots.load(path);
+            InventorySnapshots cached = writer.latest(path);
+            store = cached == null ? InventorySnapshots.load(path) : cached;
             writable = true;
         } catch (IOException | RuntimeException failure) {
             warning = "Could not read the saved inventory snapshots.";
@@ -196,15 +202,10 @@ final class RememberedStorage {
             if (warning == null) warning = "No local snapshot file is available for this world.";
             return false;
         }
-        try {
-            store.save(file);
-            dirty = false;
-            warning = null;
-            return true;
-        } catch (IOException | RuntimeException failure) {
-            warning = "Could not save inventory snapshots. Check the local config folder.";
-            return false;
-        }
+        writer.save(file, store);
+        dirty = false;
+        warning = null;
+        return true;
     }
 
     boolean ready(Attachment live) {
@@ -212,7 +213,10 @@ final class RememberedStorage {
     }
 
     Attachment attachment(GuiScreen parent) {
-        Minecraft mc = Minecraft.getMinecraft();
+        return attachment(Minecraft.getMinecraft(), parent);
+    }
+
+    private Attachment attachment(Minecraft mc, GuiScreen parent) {
         if (mc.thePlayer == null || mc.theWorld == null) return null;
         GuiContainer gui = CraftingInventory.activeGui(parent, mc.thePlayer.openContainer);
         if (gui == null) return null;
@@ -242,17 +246,13 @@ final class RememberedStorage {
         boolean doubleChest = false;
         if (tile instanceof TileEntityChest && station) doubleChest = slots.stream()
             .anyMatch(slot -> slot.inventory != inventory);
-        if (tile == null && clickedWorld == world && clickTicks > 0) {
-            TileEntity clicked = world.getTileEntity(clickedX, clickedY, clickedZ);
-            if (gui instanceof GuiChest && clicked instanceof TileEntityChest) {
-                tile = clicked;
-                doubleChest = slots.size() == 54;
-            } else if (backpack && clicked != null
-                && clicked.getClass()
-                    .getName()
-                    .equals("com.darkona.adventurebackpack.block.TileAdventureBackpack"))
-                tile = clicked;
+        if (tile == null && gui == clickedChestGui) {
+            tile = clickedChest;
+            doubleChest = slots.size() == 54;
         }
+        if (backpack && (tile == null || !tile.getClass()
+            .getName()
+            .equals("com.darkona.adventurebackpack.block.TileAdventureBackpack"))) tile = null;
         boolean complete = !station || completeStationStorage(slots, doubleChest);
         String location = complete && tile != null && tile.getWorldObj() == world
             ? ContainerLocation.at(world, tile.xCoord, tile.yCoord, tile.zCoord, doubleChest)
