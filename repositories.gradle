@@ -1,5 +1,13 @@
 // Add any additional repositories for your dependencies here.
 
 repositories {
-
+    // Resolve the Forge test runtime's three Scala modules without a legacy mirror lookup.
+    exclusiveContent {
+        forRepository { mavenCentral() }
+        filter {
+            includeVersion('org.scala-lang.modules', 'scala-parser-combinators_2.11', '1.0.1')
+            includeVersion('org.scala-lang.modules', 'scala-swing_2.11', '1.0.1')
+            includeVersion('org.scala-lang.modules', 'scala-xml_2.11', '1.0.2')
+        }
+    }
 }
