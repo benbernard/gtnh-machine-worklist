@@ -13,7 +13,7 @@ final class CraftingToolUses {
     static boolean canReturn(ItemStack stack) {
         return stack != null && stack.getMaxStackSize() == 1
             && stack.getItem()
-                .hasContainerItem(stack);
+                .hasContainerItem(stack.copy());
     }
 
     static boolean reusable(ItemStack stack) {

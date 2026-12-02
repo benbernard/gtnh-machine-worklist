@@ -47,7 +47,7 @@ final class CraftingToolReturns {
             }
         }
         return capture(playerSlots, storage, player, stack -> {
-            BookmarkItem supply = BookmarkItem.of(0, stack);
+            BookmarkItem supply = BookmarkItem.of(0, stack.copy());
             return step.inputs.stream()
                 .anyMatch(input -> WorklistPlan.matchesInput(input, supply));
         });

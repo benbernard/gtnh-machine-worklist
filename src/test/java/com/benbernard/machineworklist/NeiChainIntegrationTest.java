@@ -78,6 +78,7 @@ public class NeiChainIntegrationTest {
             "returnedCraftingToolsAllowBulkWithoutChangingStock",
             "returnedToolDurabilityAndSimultaneousSlotsBoundTheBatch",
             "usedToolReturnsKeepMaterialAndDamage",
+            "toolChecksLeaveRealStackUntouched",
             "returnedToolPrefersItsOriginAndFallsBackSafely",
             "rememberedToolDoesNotDuplicateAnIndistinguishableCarriedCopy",
             "oreToolPermutationsCanSupplyDifferentPhysicalTools",
@@ -1366,6 +1367,22 @@ public class NeiChainIntegrationTest {
             64,
             plan.calculate(inventory)
                 .get(0).readyRuns);
+    }
+
+    public void toolChecksLeaveRealStackUntouched() {
+        Item item = new ReturningTool() {
+
+            @Override
+            public boolean hasContainerItem(ItemStack stack) {
+                stack.setItemDamage(500);
+                return true;
+            }
+        };
+        ItemStack original = new ItemStack(item, 1, 999);
+        assertTrue(CraftingToolUses.canReturn(original));
+        assertEquals(999, original.getItemDamage());
+        assertEquals(1, CraftingToolUses.available(original));
+        assertEquals(999, original.getItemDamage());
     }
 
     public void usedToolReturnsKeepMaterialAndDamage() {

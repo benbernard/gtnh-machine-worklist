@@ -146,7 +146,7 @@ final class CraftingSpace {
         if (handler != null) for (codechicken.nei.PositionedStack ingredient : handler.handler
             .getIngredientStacks(handler.recipeIndex)) {
                 for (ItemStack option : ingredient.items) if (option.getItem()
-                    .hasContainerItem(option) || option.stackSize == 0) {
+                    .hasContainerItem(option.copy()) || option.stackSize == 0) {
                         slots++;
                         break;
                     }
