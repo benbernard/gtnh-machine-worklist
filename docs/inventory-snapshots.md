@@ -4,7 +4,7 @@ Open a supported container, press **F10**, and choose **Snapshot** from the work
 
 The Diamond Compartment in GTNH 2.8.4 comes from Binnie Core 2.5.24. Its 400 storage slots span eight tabs. The mod uses the slot data the compartment synchronizes to the client and waits for the full window before enabling Snapshot. Other supported block storage includes vanilla chests, Iron Chests and placed Adventure Backpacks. Tinkers' stations still count their exposed live storage and can take snapshots if that storage exposes the complete block inventory. Held and worn Adventure Backpacks retain their live storage behavior.
 
-**Snapshots** opens the management screen. **Set default** applies the chosen snapshot to all worklists when they have no live storage. **Unset default** restores each worklist's own snapshot. **Clear snapshot** forgets the chosen container and clears its default and worklist references. Reopening any saved container refreshes its contents automatically. The file lives in the Minecraft instance's config/machineworklist/inventory directory and is keyed by the local save folder or server address. The two halves of a vanilla double chest share one location.
+**Snapshots** opens the management screen. **Set default** applies the chosen snapshot to all worklists when they have no live storage. **Unset default** restores each worklist's own snapshot. **Clear snapshot** forgets the chosen container and clears its default and worklist references. Reopening any saved container refreshes its contents automatically. The file lives in the Minecraft instance's config/machineworklist/inventory directory and is keyed by the local save folder or server address. The two halves of a vanilla double chest share one location. Changing a target quantity preserves its binding. The binding uses the group number and recipe signature, so a recycled group number with a different recipe cannot inherit old stock. Matching legacy bindings and unambiguous server aliases migrate when opened.
 
 A moved container has a new location. If the client sees the old block missing, the worklist stops crediting its stored contents. While the location is outside loaded chunks, the worklist assumes it is unchanged. Opening the container again refreshes the known location. A replacement of the same block type at the same coordinates is identified by that location.
 
@@ -12,7 +12,7 @@ The plan may count items twice if they were moved from remembered storage into t
 
 ## Automated checks
 
-The JDK 25 Gradle build ran 105 tests. Eight new fixtures cover current player inventory plus snapshot, live precedence, physical crafting readiness, refresh including empty storage, default/unset/clear, a 500-stack NBT round trip, per-world isolation, double-chest identity, removed or moved storage, malformed and mismatched window updates, rapid close, stable group bindings after quantity edits, background write ordering, and a full-window packet seen by both snapshot refresh and crafting synchronization.
+The JDK 25 Gradle build ran 106 tests. Nine new fixtures cover current player inventory plus snapshot, live precedence, physical crafting readiness, refresh including empty storage, default/unset/clear, a 500-stack NBT round trip, per-world isolation, double-chest identity, removed or moved storage, malformed and mismatched window updates, rapid close, stable group bindings after quantity edits, background write ordering, default-port aliases, and a full-window packet seen by both snapshot refresh and crafting synchronization.
 
 ## Real client checks
 

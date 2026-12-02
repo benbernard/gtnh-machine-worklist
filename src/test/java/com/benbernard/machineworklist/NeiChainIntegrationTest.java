@@ -63,8 +63,9 @@ public class NeiChainIntegrationTest {
             "rememberedInventoryDefaultCanBeUnsetOrCleared",
             "rememberedInventoryRoundTripKeepsWorldsAndNbtSeparate",
             "rememberedInventoryDoubleChestAndMovedContainer",
-            "storageBindingSurvivesQuantityChangesAndSeparatesNamespaces",
+            "storageBindingSurvivesQuantityChangesAndRejectsRecycledGroupNumbers",
             "snapshotWriterKeepsLatestStateOnShutdown",
+            "serverSnapshotFilesNormalizeAndMigrateLegacyAddress",
             "deepChainStopsAtOwnedIntermediate",
             "missingReusableToolsAreCountedOnceAndDisappearWhenOwned",
             "virtualCircuitConfigurationsAreAlwaysAvailable",
@@ -867,19 +868,55 @@ public class NeiChainIntegrationTest {
         assertFalse(storage.selected("group").missing);
     }
 
-    public void storageBindingSurvivesQuantityChangesAndSeparatesNamespaces() {
+    public void storageBindingSurvivesQuantityChangesAndRejectsRecycledGroupNumbers() {
         List<BookmarkItem> before = new ArrayList<>();
         List<BookmarkItem> after = new ArrayList<>();
+        List<BookmarkItem> replacement = new ArrayList<>();
         recipe(before, "target", Items.gold_ingot, 1, 2, Items.diamond, 1);
         recipe(after, "target", Items.gold_ingot, 1, 8, Items.diamond, 1);
-        WorklistPlan original = new WorklistPlan(1, before, 2);
-        WorklistPlan revised = new WorklistPlan(1, after, 2);
-        WorklistPlan otherNamespace = new WorklistPlan(1, after, 3);
+        recipe(replacement, "other target", Items.emerald, 1, 8, Items.diamond, 1);
+        WorklistPlan original = new WorklistPlan(1, before);
+        WorklistPlan revised = new WorklistPlan(1, after);
+        WorklistPlan recycled = new WorklistPlan(1, replacement);
         assertNotEquals(original.snapshotKey(), revised.snapshotKey());
         InventorySnapshots store = new InventorySnapshots();
-        store.capture(saved("storage", 1), original.storageKey());
+        store.capture(saved("storage", 1), original.snapshotKey());
+        assertFalse(store.migrateGroup(recycled.storageKey(), recycled.snapshotKey()));
+        assertTrue(store.migrateGroup(original.storageKey(), original.snapshotKey()));
         assertSame(store.selected(original.storageKey()), store.selected(revised.storageKey()));
-        assertNull(store.selected(otherNamespace.storageKey()));
+        assertNull(store.selected(recycled.storageKey()));
+    }
+
+    public void serverSnapshotFilesNormalizeAndMigrateLegacyAddress() throws Exception {
+        java.nio.file.Path directory = java.nio.file.Files.createTempDirectory("machineworklist-server-files");
+        java.nio.file.Path legacy = directory.resolve(
+            WorklistPosition.file(directory, "server:test.example")
+                .getFileName()
+                .toString()
+                .replace(".properties", ".nbt"));
+        SnapshotFiles saved = SnapshotFiles.server(directory, "test.example");
+        SnapshotFiles launched = SnapshotFiles
+            .server(directory, java.net.InetSocketAddress.createUnresolved("TEST.EXAMPLE", 25565));
+        try {
+            assertEquals(saved.canonical, launched.canonical);
+            assertNotEquals(saved.canonical, SnapshotFiles.server(directory, "test.example:25566").canonical);
+            InventorySnapshots state = new InventorySnapshots();
+            state.capture(saved("source", 1, new ItemStack(Items.diamond)), "group");
+            state.save(legacy);
+            assertEquals(legacy, launched.source());
+            InventorySnapshots.load(launched.source())
+                .save(launched.canonical);
+            assertEquals(launched.canonical, saved.source());
+            assertEquals(
+                1,
+                InventorySnapshots.load(saved.source())
+                    .selected("group").contents.length);
+            assertTrue(java.nio.file.Files.exists(legacy));
+        } finally {
+            java.nio.file.Files.deleteIfExists(legacy);
+            java.nio.file.Files.deleteIfExists(launched.canonical);
+            java.nio.file.Files.deleteIfExists(directory);
+        }
     }
 
     public void snapshotWriterKeepsLatestStateOnShutdown() throws Exception {

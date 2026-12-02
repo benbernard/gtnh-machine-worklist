@@ -123,9 +123,18 @@ final class RememberedStorage {
                 .getNetworkManager();
         if (network != current) {
             network = current;
-            if (current != null) StoragePackets.install(
-                current,
-                (window, sizeOrSlot, full) -> { if (network == current) windowApplied(mc, window, sizeOrSlot, full); });
+            if (current != null) StoragePackets.install(current, new StoragePackets.Listener() {
+
+                @Override
+                public boolean accepts(int window, int sizeOrSlot, boolean full) {
+                    return network == current && acceptsWindowPacket(mc, window, sizeOrSlot, full);
+                }
+
+                @Override
+                public void applied(int window, int sizeOrSlot, boolean full) {
+                    windowApplied(mc, window, sizeOrSlot, full);
+                }
+            });
         }
         load(mc);
         if (opened != null && (mc.thePlayer == null || opened.gui.inventorySlots != mc.thePlayer.openContainer))
@@ -143,6 +152,16 @@ final class RememberedStorage {
         }
     }
 
+    void worldUnloading() {
+        finishWindow();
+        if (file != null) writer.retry(file);
+    }
+
+    void migrateGroup(String group, String fingerprint) {
+        load(Minecraft.getMinecraft());
+        if (store.migrateGroup(group, fingerprint)) save();
+    }
+
     void finishWindow() {
         // Minecraft can reset openContainer before dispatching the GUI close event.
         // The synchronized attachment still owns the actual slot objects at that point.
@@ -158,6 +177,26 @@ final class RememberedStorage {
         InventorySnapshots.Snapshot previous = store.snapshots.get(opened.location);
         if (previous != null) dirty |= store
             .refresh(opened.location, opened.name, System.currentTimeMillis(), opened.contents(), reopened);
+    }
+
+    boolean acceptsWindowPacket(Minecraft mc, int window, int sizeOrSlot, boolean full) {
+        if (mc.thePlayer == null) return false;
+        Container container = mc.thePlayer.openContainer;
+        if (StoragePackets.matches(container, window, sizeOrSlot, full)) return true;
+        if (!full || container == null || window != container.windowId || sizeOrSlot > container.inventorySlots.size())
+            return false;
+        GuiContainer gui = CraftingInventory.activeGui(root(mc.currentScreen), container);
+        // Leave custom non-storage GUIs free to process their own short updates.
+        return gui == null || !(gui instanceof GuiChest || CraftingInventory.backpack(gui, container)
+            || CraftingInventory.station(gui)
+            || isExtraStorage(container));
+    }
+
+    private static boolean isExtraStorage(Container container) {
+        String type = container.getClass()
+            .getName();
+        return type.equals("cpw.mods.ironchest.ContainerIronChest")
+            || type.equals("binnie.core.craftgui.minecraft.ContainerCraftGUI");
     }
 
     void windowApplied(Minecraft mc, int window, int sizeOrSlot, boolean full) {
@@ -179,7 +218,8 @@ final class RememberedStorage {
 
     private void load(Minecraft mc) {
         if (mc.theWorld == null || mc.thePlayer == null) return;
-        Path path = ClientProxy.snapshotFile(mc);
+        SnapshotFiles paths = ClientProxy.snapshotFiles(mc);
+        Path path = paths == null ? null : paths.canonical;
         if (Objects.equals(path, file)) return;
         if (dirty) save();
         file = path;
@@ -190,8 +230,10 @@ final class RememberedStorage {
         if (path == null) return;
         try {
             InventorySnapshots cached = writer.latest(path);
-            store = cached == null ? InventorySnapshots.load(path) : cached;
+            Path source = cached == null ? paths.source() : path;
+            store = cached == null ? InventorySnapshots.load(source) : cached;
             writable = true;
+            if (!source.equals(path)) save();
         } catch (IOException | RuntimeException failure) {
             warning = "Could not read the saved inventory snapshots.";
         }
@@ -227,7 +269,7 @@ final class RememberedStorage {
             .getName();
         boolean chest = gui instanceof GuiChest || containerClass.equals("cpw.mods.ironchest.ContainerIronChest");
         boolean binnie = containerClass.equals("binnie.core.craftgui.minecraft.ContainerCraftGUI");
-        if (!backpack && !station && !chest && !binnie) return null;
+        if (!backpack && !station && !chest && !isExtraStorage(gui.inventorySlots)) return null;
         List<Slot> slots = backpack ? ContainerStorage.outputSlots(gui.inventorySlots, true)
             : ContainerStorage.slots(gui.inventorySlots, false);
         if (binnie) {

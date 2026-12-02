@@ -148,6 +148,7 @@ public class WorklistScreen extends WorklistGui {
 
     @Override
     public void initGui() {
+        storage.migrateGroup(inventoryGroup(), plan.snapshotKey());
         if (restore != null) {
             tab = restore.tab;
             readyOnly = restore.readyOnly;

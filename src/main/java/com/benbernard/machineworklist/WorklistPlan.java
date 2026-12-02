@@ -25,7 +25,6 @@ public final class WorklistPlan {
 
     public final int groupId;
     private final List<BookmarkItem> source;
-    private final int bookmarkNamespace;
     private Map<RecipeId, Long> requestedRoots;
     final Map<String, Long> completed = new LinkedHashMap<>();
     String progressWarning;
@@ -33,12 +32,7 @@ public final class WorklistPlan {
     public final List<BookmarkItem> missingMaterials = new ArrayList<>();
 
     WorklistPlan(int groupId, List<BookmarkItem> source) {
-        this(groupId, source, 0);
-    }
-
-    WorklistPlan(int groupId, List<BookmarkItem> source, int bookmarkNamespace) {
         this.groupId = groupId;
-        this.bookmarkNamespace = bookmarkNamespace;
         this.source = new ArrayList<>();
         for (BookmarkItem item : source) {
             this.source.add(new MatchingBookmarkItem(item));
@@ -55,7 +49,7 @@ public final class WorklistPlan {
                 entry -> source.add(
                     entry.getValue()
                         .copy()));
-        WorklistPlan plan = new WorklistPlan(groupId, source, ClientProxy.bookmarkNamespace());
+        WorklistPlan plan = new WorklistPlan(groupId, source);
         try {
             plan.loadProgress();
         } catch (RuntimeException exception) {
@@ -222,7 +216,18 @@ public final class WorklistPlan {
     }
 
     String storageKey() {
-        return groupId == -1 ? "example" : bookmarkNamespace + ":" + groupId;
+        if (groupId == -1) return "example";
+        // NEI reuses group numbers and shifts namespace indices. Match recipe identities
+        // separately from the revision fingerprint used by navigation and manual stock.
+        java.util.SortedSet<String> recipes = new java.util.TreeSet<>();
+        for (BookmarkItem item : source) {
+            if (item.recipeId != null) recipes.add(
+                item.recipeId.toJsonObject()
+                    .toString());
+        }
+        String signature = String.join("\n", recipes);
+        return groupId + ":"
+            + java.util.UUID.nameUUIDFromBytes(signature.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     String snapshotKey() {

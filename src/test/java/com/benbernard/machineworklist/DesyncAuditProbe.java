@@ -29,21 +29,22 @@ public final class DesyncAuditProbe {
 
         final NetworkManager network = new NetworkManager(true);
         final EmbeddedChannel channel = new EmbeddedChannel(network);
-        final CraftingTransactions transactions = new CraftingTransactions(network, 7, 1, () -> this.requests++);
+        final CraftingTransactions transactions;
         int slotsApplied;
         int confirmationsApplied;
         int requests;
 
         Connection() {
-            this(null);
+            this(null, null);
         }
 
-        Connection(StoragePackets.Listener observer) {
-            if (observer != null) {
-                // Place the production observer ahead of the crafting observer, as in a running client.
-                channel.pipeline()
-                    .addBefore("worklist_transactions", "worklist_storage", new StoragePackets(observer));
-            }
+        Connection(StoragePackets.Listener observer, Container container) {
+            if (observer != null) StoragePackets.install(network, observer);
+            transactions = new CraftingTransactions(
+                network,
+                7,
+                container == null ? 1 : container.inventorySlots.size(),
+                () -> this.requests++);
             network.setNetHandler(
                 (INetHandlerPlayClient) Proxy.newProxyInstance(
                     getClass().getClassLoader(),
@@ -53,6 +54,12 @@ public final class DesyncAuditProbe {
                             .equals("handleSetSlot")) slotsApplied++;
                         if (method.getName()
                             .equals("handleConfirmTransaction")) confirmationsApplied++;
+                        if (container != null && method.getName()
+                            .equals("handleWindowItems")) {
+                            S30PacketWindowItems packet = (S30PacketWindowItems) args[0];
+                            if (packet.func_148911_c() == container.windowId)
+                                container.putStacksInSlots(packet.func_148910_d());
+                        }
                         return null;
                     }));
             transactions.begin();
@@ -161,20 +168,41 @@ public final class DesyncAuditProbe {
         opened.set(storage, attached);
         storage.store.capture(attached.snapshot(), "group");
 
-        Connection c = new Connection((id, sizeOrSlot, full) -> storage.windowApplied(mc, id, sizeOrSlot, full));
+        Connection c = new Connection(new StoragePackets.Listener() {
+
+            @Override
+            public boolean accepts(int id, int sizeOrSlot, boolean full) {
+                return storage.acceptsWindowPacket(mc, id, sizeOrSlot, full);
+            }
+
+            @Override
+            public void applied(int id, int sizeOrSlot, boolean full) {
+                storage.windowApplied(mc, id, sizeOrSlot, full);
+            }
+        }, window);
         try {
-            // The actual wrapper must ignore a wrong window and short full-window contents.
+            source.putStack(new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 2));
             c.snapshot(8, window.inventorySlots.size());
             c.snapshot(7, 1);
+            c.snapshot(7, window.inventorySlots.size() + 1);
             c.network.processReceivedPackets();
             assertFalse(storage.ready(attached));
+            assertEquals(2, source.getStack().stackSize);
 
-            source.putStack(new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 2));
-            c.snapshot(7, window.inventorySlots.size());
+            // The matching packet really changes the slots and also settles a crafting request.
+            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 23, true));
+            c.network.processReceivedPackets();
+            assertFalse(c.transactions.ready());
+            java.util.List<net.minecraft.item.ItemStack> contents = new java.util.ArrayList<>(
+                java.util.Collections.nCopies(window.inventorySlots.size(), null));
+            contents.set(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 3));
+            c.channel.writeInbound(new S30PacketWindowItems(7, contents));
+            c.cursor();
             assertFalse(storage.ready(attached));
             c.network.processReceivedPackets();
             assertTrue(storage.ready(attached));
-            assertEquals(2, storage.store.selected("group").contents[0].stackSize);
+            assertTrue(c.transactions.ready());
+            assertEquals(3, storage.store.selected("group").contents[0].stackSize);
 
             // Vanilla predicts this withdrawal locally, then Escape resets the container before the next tick.
             mc.thePlayer.inventory.setInventorySlotContents(
@@ -185,15 +213,7 @@ public final class DesyncAuditProbe {
             mc.thePlayer.openContainer = mc.thePlayer.inventoryContainer;
             storage.guiOpening(mc, null);
             assertEquals(0, storage.store.selected("group").contents.length);
-            assertEquals(2, mc.thePlayer.inventory.getStackInSlot(0).stackSize);
-
-            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 23, true));
-            c.network.processReceivedPackets();
-            assertFalse(c.transactions.ready());
-            c.snapshot(7, 1);
-            c.cursor();
-            c.network.processReceivedPackets();
-            assertTrue(c.transactions.ready());
+            assertEquals(3, mc.thePlayer.inventory.getStackInSlot(0).stackSize);
         } finally {
             c.close();
         }

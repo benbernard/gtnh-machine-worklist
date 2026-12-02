@@ -14,6 +14,8 @@ final class StoragePackets extends ChannelInboundHandlerAdapter {
 
     interface Listener {
 
+        boolean accepts(int window, int sizeOrSlot, boolean full);
+
         void applied(int window, int sizeOrSlot, boolean full);
     }
 
@@ -26,11 +28,10 @@ final class StoragePackets extends ChannelInboundHandlerAdapter {
     static void install(NetworkManager network, Listener listener) {
         io.netty.channel.ChannelPipeline pipeline = network.channel()
             .pipeline();
-        if (pipeline.get("worklist_storage") == null && pipeline.context(network) != null) pipeline.addBefore(
-            pipeline.context(network)
-                .name(),
-            "worklist_storage",
-            new StoragePackets(listener));
+        if (pipeline.get("worklist_storage") != null) return;
+        ChannelHandlerContext next = pipeline.context("worklist_transactions");
+        if (next == null) next = pipeline.context(network);
+        if (next != null) pipeline.addBefore(next.name(), "worklist_storage", new StoragePackets(listener));
     }
 
     static boolean matches(Container container, int window, int sizeOrSlot, boolean full) {
@@ -55,7 +56,10 @@ final class StoragePackets extends ChannelInboundHandlerAdapter {
 
     private Packet after(Packet packet, int window, int sizeOrSlot, boolean full) {
         return window > 0
-            ? new CraftingTransactions.AppliedPacket(packet, () -> listener.applied(window, sizeOrSlot, full))
+            ? new CraftingTransactions.AppliedPacket(
+                packet,
+                () -> listener.accepts(window, sizeOrSlot, full),
+                () -> listener.applied(window, sizeOrSlot, full))
             : packet;
     }
 }

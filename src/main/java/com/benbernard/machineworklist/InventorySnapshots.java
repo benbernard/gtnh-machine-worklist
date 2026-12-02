@@ -90,6 +90,11 @@ final class InventorySnapshots {
         return snapshots.get(defaultLocation.isEmpty() ? groups.get(group) : defaultLocation);
     }
 
+    boolean migrateGroup(String group, String fingerprint) {
+        String location = groups.get(fingerprint);
+        return location != null && snapshots.containsKey(location) && groups.putIfAbsent(group, location) == null;
+    }
+
     void capture(Snapshot snapshot, String group) {
         snapshots.put(snapshot.location, snapshot);
         groups.put(group, snapshot.location);
@@ -201,10 +206,17 @@ final class InventorySnapshots {
         Path tmp = Files.createTempFile(file.getParent(), "inventory-", ".nbt");
         try {
             CompressedStreamTools.writeCompressed(root, Files.newOutputStream(tmp));
-            try {
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+            try (java.nio.channels.FileChannel data = java.nio.channels.FileChannel
+                .open(tmp, java.nio.file.StandardOpenOption.WRITE)) {
+                data.force(true);
+            }
+            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            // Some filesystems and operating systems cannot open a directory as a channel.
+            try (java.nio.channels.FileChannel directory = java.nio.channels.FileChannel
+                .open(file.getParent(), java.nio.file.StandardOpenOption.READ)) {
+                directory.force(true);
+            } catch (IOException | UnsupportedOperationException unsupported) {
+                // The completed file itself has already been forced and atomically replaced.
             }
         } finally {
             Files.deleteIfExists(tmp);

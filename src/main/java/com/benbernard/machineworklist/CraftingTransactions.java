@@ -177,17 +177,31 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     static final class AppliedPacket extends Packet {
 
         private final Packet original;
+        private final java.util.function.BooleanSupplier allowed;
         private final Runnable after;
 
         AppliedPacket(Packet original, Runnable after) {
+            this(original, () -> true, after);
+        }
+
+        AppliedPacket(Packet original, java.util.function.BooleanSupplier allowed, Runnable after) {
             this.original = original;
+            this.allowed = allowed;
             this.after = after;
         }
 
         @Override
         public void processPacket(INetHandler handler) {
-            original.processPacket(handler);
+            apply(handler);
+        }
+
+        private boolean apply(INetHandler handler) {
+            if (!allowed.getAsBoolean()) return false;
+            if (original instanceof AppliedPacket) {
+                if (!((AppliedPacket) original).apply(handler)) return false;
+            } else original.processPacket(handler);
             after.run();
+            return true;
         }
 
         @Override

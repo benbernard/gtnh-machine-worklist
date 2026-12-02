@@ -25,12 +25,21 @@ final class SnapshotWriter implements AutoCloseable {
     @Override
     public void close() {
         executor.shutdown();
-        try {
-            executor.awaitTermination(5, TimeUnit.SECONDS);
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread()
-                .interrupt();
+        boolean interrupted = false;
+        while (!executor.isTerminated()) {
+            try {
+                executor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+            } catch (InterruptedException interruption) {
+                interrupted = true;
+            }
         }
+        if (interrupted) Thread.currentThread()
+            .interrupt();
+    }
+
+    synchronized void retry(Path path) {
+        InventorySnapshots state = failed.get(path);
+        if (state != null && !pending.containsKey(path) && !path.equals(writingPath)) save(path, state);
     }
 
     synchronized void save(Path path, InventorySnapshots state) {
@@ -72,7 +81,11 @@ final class SnapshotWriter implements AutoCloseable {
                 state.save(path);
                 success = true;
             } catch (IOException | RuntimeException failure) {
+                org.apache.logging.log4j.LogManager.getLogger("MachineWorklistInventory")
+                    .warn("Could not write inventory snapshots.", failure);
                 // Retain the most recent state for retry or a quick reconnect to the same world.
+                org.apache.logging.log4j.LogManager.getLogger("MachineWorklistInventory")
+                    .error("Could not persist inventory snapshots; the previous file was preserved.", failure);
             }
             synchronized (this) {
                 if (success) failed.remove(path);
