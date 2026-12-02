@@ -7,7 +7,7 @@ final class CraftingBurst {
 
     static final int MAX_BATCHES = 64;
     static final int MAX_TRANSFERS = 8;
-    static final long BUDGET_NANOS = 8_000_000L;
+    static final long BUDGET_NANOS = 50_000_000L;
 
     interface Transfer {
 

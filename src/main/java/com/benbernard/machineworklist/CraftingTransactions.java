@@ -75,17 +75,21 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         }
 
         synchronized boolean requestSnapshot() {
-            if (!finished() || rejected || requested) return false;
+            return requestSnapshot(false);
+        }
+
+        synchronized boolean requestSnapshot(boolean afterOrderedWrites) {
+            if (!sealed || (!afterOrderedWrites && !finished()) || rejected || requested) return false;
             requested = true;
             return true;
         }
 
         synchronized boolean snapshotRequested() {
-            return requested && !rejected;
+            return requested && finished() && !rejected;
         }
 
         synchronized void contentsApplied() {
-            if (requested) {
+            if (snapshotRequested()) {
                 contents = true;
                 cursor = false;
             }
@@ -137,11 +141,20 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     }
 
     void seal() {
+        seal(false);
+    }
+
+    void sealOrderedTransfer() {
+        seal(true);
+    }
+
+    private void seal(boolean afterOrderedWrites) {
         Batch current = batch;
         channel.eventLoop()
             .execute(() -> {
                 current.seal();
-                requestSnapshot(current);
+                // Clicks and this request share the server's ordered packet queue.
+                if (!closed && batch == current && current.requestSnapshot(afterOrderedWrites)) requestSnapshot.run();
             });
     }
 

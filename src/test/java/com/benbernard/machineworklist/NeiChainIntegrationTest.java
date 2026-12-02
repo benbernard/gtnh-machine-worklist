@@ -103,6 +103,8 @@ public class NeiChainIntegrationTest {
             "bulkOutputCapacityHandlesNonStackablesAndHugeCounts",
             "chainCraftsThreeStagesAndStopsAtExactTarget",
             "chainPreviewCanReuseInitialStepsButRechecksPhysicalStock",
+            "predictedChainDoesNotSpendConfirmedBudget",
+            "predictedWindowMustMatchExactSlots",
             "chainBatchesRodsBeforeConsumingPartialSupply",
             "chainUsesRecipeYieldForTwoStacksOfIntermediates",
             "chainConsumesIntermediatesWhenProducerSpaceIsBlocked",
@@ -415,8 +417,6 @@ public class NeiChainIntegrationTest {
         CraftingSpace.Plan plan = fixture.plan(1);
         assertEquals(64, plan.batches);
         assertEquals(2, plan.moves.size());
-        assertTrue(plan.fitsTransfer(64));
-        assertFalse(plan.fitsTransfer(1));
         assertEquals(total, fixture.total()); // Preview is read-only.
         assertTrue(plan.execute(fixture));
         assertEquals(total, fixture.total());
@@ -1617,6 +1617,43 @@ public class NeiChainIntegrationTest {
         assertEquals(target, chain.inspect(preview, NeiChainIntegrationTest::bulkFixtureAvailability).next.id);
         assertNull(chain.inspect(stock(), NeiChainIntegrationTest::bulkFixtureAvailability).next);
         assertEquals(4, chain.inspect(inventory, NeiChainIntegrationTest::bulkFixtureAvailability).batches);
+    }
+
+    public void predictedChainDoesNotSpendConfirmedBudget() throws Exception {
+        List<BookmarkItem> recipes = new ArrayList<>();
+        RecipeId target = recipe(recipes, "prediction", Items.gold_ingot, 1, 4, Items.iron_ingot, 1);
+        registerCrafting(recipes);
+        ItemStack[] inventory = stock(new ItemStack(Items.iron_ingot, 4));
+        CraftingChain confirmed = new CraftingChain(new WorklistPlan(1, recipes), inventory);
+        CraftingChain prediction = new CraftingChain(confirmed);
+        prediction.record(target, 2);
+        assertEquals(2, prediction.inspect(inventory, NeiChainIntegrationTest::bulkFixtureAvailability).batches);
+        assertEquals(4, confirmed.inspect(inventory, NeiChainIntegrationTest::bulkFixtureAvailability).batches);
+        assertEquals(0, confirmed.completed);
+        assertEquals(0, confirmed.craftedRecipes());
+    }
+
+    public void predictedWindowMustMatchExactSlots() {
+        net.minecraft.inventory.InventoryBasic contents = new net.minecraft.inventory.InventoryBasic("test", true, 2);
+        net.minecraft.inventory.Container container = new net.minecraft.inventory.Container() {
+
+            {
+                addSlotToContainer(new net.minecraft.inventory.Slot(contents, 0, 0, 0));
+                addSlotToContainer(new net.minecraft.inventory.Slot(contents, 1, 0, 0));
+            }
+
+            @Override
+            public boolean canInteractWith(net.minecraft.entity.player.EntityPlayer player) {
+                return true;
+            }
+        };
+        ItemStack expected = new ItemStack(Items.iron_ingot, 4);
+        contents.setInventorySlotContents(0, expected.copy());
+        assertTrue(CraftingSession.matchesWindow(container, new ItemStack[] { expected, null }));
+        contents.setInventorySlotContents(0, null);
+        contents.setInventorySlotContents(1, expected.copy());
+        assertFalse(CraftingSession.matchesWindow(container, new ItemStack[] { expected, null }));
+        assertFalse(CraftingSession.matchesWindow(container, new ItemStack[] { expected }));
     }
 
     public void chainUsesRecipeYieldForTwoStacksOfIntermediates() throws Exception {

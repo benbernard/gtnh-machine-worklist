@@ -21,7 +21,6 @@ final class CraftingAvailability {
     final List<String> reasons = new ArrayList<>();
     long batches;
     String limit;
-    CraftingSpace.Plan space;
 
     static CraftingAvailability inspect(GuiScreen parent, WorklistPlan.Step step) {
         CraftingAvailability result = new CraftingAvailability();
@@ -100,8 +99,7 @@ final class CraftingAvailability {
             if (!named) result.reasons.add(
                 "Ingredients overlap or do not match the selected recipe. Check its inputs and required tool settings in NEI.");
         }
-        result.space = CraftingSpace.plan(gui, step, readyRuns);
-        long space = result.space.batches;
+        long space = CraftingSpace.plan(gui, step, readyRuns).batches;
         if (readyRuns > 0 && space == 0) result.reasons.add(
             "Not enough usable space for crafting transfers, outputs and returned tools. "
                 + "Free player slots or space in the open backpack/attached storage.");

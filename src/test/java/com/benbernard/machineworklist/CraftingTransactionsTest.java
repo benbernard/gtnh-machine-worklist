@@ -29,6 +29,25 @@ public class CraftingTransactionsTest {
     }
 
     @Test
+    public void orderedRequestRequiresAllConfirmationsBeforeAcceptingContents() {
+        CraftingTransactions.Batch batch = new CraftingTransactions.Batch();
+        batch.sent((short) 24);
+        batch.sent((short) 25);
+        batch.seal();
+        assertTrue(batch.requestSnapshot(true));
+        batch.confirmed((short) 24, true);
+        assertFalse(batch.snapshotRequested());
+        batch.contentsApplied();
+        batch.cursorApplied();
+        batch.confirmed((short) 25, true);
+        assertFalse(batch.ready());
+        assertFalse(batch.requestSnapshot());
+        batch.contentsApplied();
+        batch.cursorApplied();
+        assertTrue(batch.ready());
+    }
+
+    @Test
     public void rejectedClickFinishesWithoutWaitingForClicksTheServerDiscarded() {
         CraftingTransactions.Batch batch = new CraftingTransactions.Batch();
         batch.sent((short) 67);

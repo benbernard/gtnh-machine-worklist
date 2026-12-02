@@ -54,17 +54,8 @@ final class CraftingSpace {
 
     static final class Plan {
 
-        private final long maximum;
         long batches;
         final List<Move> moves = new ArrayList<>();
-
-        private Plan(long maximum) {
-            this.maximum = maximum;
-        }
-
-        boolean fitsTransfer(long requested) {
-            return maximum == requested || (moves.isEmpty() && batches >= requested);
-        }
 
         boolean execute(Transfer transfer) {
             if (!transfer.active() || transfer.cursor() != null) return false;
@@ -187,7 +178,7 @@ final class CraftingSpace {
 
     static Plan plan(ItemStack[] inventory, List<Slot> playerSlots, List<Slot> storage, List<BookmarkItem> outputs,
         long maximum, int returnedSlots, int held, EntityPlayer player) {
-        Plan result = new Plan(maximum);
+        Plan result = new Plan();
         ItemStack[] stock = new ItemStack[inventory.length];
         for (int i = 0; i < stock.length; i++) stock[i] = copy(inventory[i]);
         result.batches = capacity(stock, outputs, maximum, returnedSlots);
