@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Remember all tabs of Binnie compartments and other supported block storage per world/server. Use the last-seen stock with current player inventory when away, refresh on reopen, and set or clear the world default from Snapshots.
+
 - Add a macOS wheel scrolling backport for lwjgl3ify 2.1.16. Each wheel event produces one step; Java arguments can disable the fix.
 
 - Wait for vanilla to apply every click acknowledgment, then request and apply a full server inventory/cursor refresh before verifying output or continuing. Refresh before the first transfer as well.

@@ -30,6 +30,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     @Override
     public void init() {
         ClientRegistry.registerKeyBinding(open);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
         GuiContainerManager.addInputHandler(this);
         GuiContainerManager.addDrawHandler(new EntryFeedback());
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new WorklistCommand());
@@ -39,8 +40,25 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     }
 
     @cpw.mods.fml.common.eventhandler.SubscribeEvent
+    public void containerInteraction(net.minecraftforge.event.entity.player.PlayerInteractEvent event) {
+        RememberedStorage.INSTANCE.interact(event);
+    }
+
+    @cpw.mods.fml.common.eventhandler.SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.LOWEST)
+    public void containerGuiOpening(net.minecraftforge.client.event.GuiOpenEvent event) {
+        RememberedStorage.INSTANCE.guiOpening(Minecraft.getMinecraft(), event.gui);
+    }
+
+    @cpw.mods.fml.common.eventhandler.SubscribeEvent
+    public void containerWorldUnloading(net.minecraftforge.event.world.WorldEvent.Unload event) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (event.world.isRemote && event.world == mc.theWorld) RememberedStorage.INSTANCE.worldUnloading();
+    }
+
+    @cpw.mods.fml.common.eventhandler.SubscribeEvent
     public void tick(cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent event) {
         if (event.phase != cpw.mods.fml.common.gameevent.TickEvent.Phase.END) return;
+        RememberedStorage.INSTANCE.tick(Minecraft.getMinecraft());
         CraftingSession.tick();
         if (pendingOpen) {
             pendingOpen = false;
@@ -89,6 +107,32 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     static boolean isOpenKey(int key) {
         return key == open.getKeyCode();
+    }
+
+    static SnapshotFiles snapshotFiles(Minecraft mc) {
+        java.nio.file.Path directory = mc.mcDataDir == null ? null
+            : mc.mcDataDir.toPath()
+                .resolve("config/machineworklist/inventory");
+        if (directory == null) return null;
+        if (mc.isIntegratedServerRunning() && mc.getIntegratedServer() != null) return SnapshotFiles.local(
+            directory,
+            mc.getIntegratedServer()
+                .getFolderName());
+        if (mc.func_147104_D() != null) {
+            try {
+                return SnapshotFiles.server(directory, mc.func_147104_D().serverIP);
+            } catch (IllegalArgumentException malformed) {
+                // Use the connected endpoint if the launcher accepted a noncanonical address.
+            }
+        }
+        // The launcher's direct-connect arguments skip Minecraft's ServerData object.
+        if (mc.getNetHandler() == null) return null;
+        java.net.SocketAddress socket = mc.getNetHandler()
+            .getNetworkManager()
+            .getSocketAddress();
+        return socket instanceof java.net.InetSocketAddress
+            ? SnapshotFiles.server(directory, (java.net.InetSocketAddress) socket)
+            : null;
     }
 
     static java.nio.file.Path navigationFile() {

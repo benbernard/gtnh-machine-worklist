@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
+import net.minecraft.inventory.Slot;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.INetHandlerPlayClient;
 import net.minecraft.network.play.client.C0EPacketClickWindow;
@@ -28,12 +29,22 @@ public final class DesyncAuditProbe {
 
         final NetworkManager network = new NetworkManager(true);
         final EmbeddedChannel channel = new EmbeddedChannel(network);
-        final CraftingTransactions transactions = new CraftingTransactions(network, 7, 1, () -> this.requests++);
+        final CraftingTransactions transactions;
         int slotsApplied;
         int confirmationsApplied;
         int requests;
 
         Connection() {
+            this(null, null);
+        }
+
+        Connection(StoragePackets.Listener observer, Container container) {
+            if (observer != null) StoragePackets.install(network, observer);
+            transactions = new CraftingTransactions(
+                network,
+                7,
+                container == null ? 1 : container.inventorySlots.size(),
+                () -> this.requests++);
             network.setNetHandler(
                 (INetHandlerPlayClient) Proxy.newProxyInstance(
                     getClass().getClassLoader(),
@@ -43,6 +54,12 @@ public final class DesyncAuditProbe {
                             .equals("handleSetSlot")) slotsApplied++;
                         if (method.getName()
                             .equals("handleConfirmTransaction")) confirmationsApplied++;
+                        if (container != null && method.getName()
+                            .equals("handleWindowItems")) {
+                            S30PacketWindowItems packet = (S30PacketWindowItems) args[0];
+                            if (packet.func_148911_c() == container.windowId)
+                                container.putStacksInSlots(packet.func_148910_d());
+                        }
                         return null;
                     }));
             transactions.begin();
@@ -126,6 +143,92 @@ public final class DesyncAuditProbe {
         } finally {
             c.close();
         }
+    }
+
+    static void snapshotAndCraftingObserveSameWindowContents() throws Exception {
+        Minecraft mc = headlessClient();
+        net.minecraft.inventory.InventoryBasic inventory = new net.minecraft.inventory.InventoryBasic("audit", true, 1);
+        GuiContainer gui = new net.minecraft.client.gui.inventory.GuiChest(mc.thePlayer.inventory, inventory);
+        Container window = gui.inventorySlots;
+        window.windowId = 7;
+        mc.thePlayer.openContainer = window;
+        mc.currentScreen = gui;
+
+        RememberedStorage storage = new RememberedStorage();
+        String key = ContainerLocation.key(0, "0,64,0", "", "minecraft:chest");
+        Slot source = window.getSlot(0);
+        RememberedStorage.Attachment attached = new RememberedStorage.Attachment(
+            gui,
+            java.util.Collections.singletonList(source),
+            key,
+            "Chest",
+            false);
+        java.lang.reflect.Field opened = RememberedStorage.class.getDeclaredField("opened");
+        opened.setAccessible(true);
+        opened.set(storage, attached);
+        storage.store.capture(attached.snapshot(), "group");
+
+        Connection c = new Connection(new StoragePackets.Listener() {
+
+            @Override
+            public boolean accepts(int id, int sizeOrSlot, boolean full) {
+                return storage.acceptsWindowPacket(mc, id, sizeOrSlot, full);
+            }
+
+            @Override
+            public void applied(int id, int sizeOrSlot, boolean full) {
+                storage.windowApplied(mc, id, sizeOrSlot, full);
+            }
+        }, window);
+        try {
+            source.putStack(new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 2));
+            c.snapshot(8, window.inventorySlots.size());
+            c.snapshot(7, 1);
+            c.snapshot(7, window.inventorySlots.size() + 1);
+            c.network.processReceivedPackets();
+            assertFalse(storage.ready(attached));
+            assertEquals(2, source.getStack().stackSize);
+
+            // The matching packet really changes the slots and also settles a crafting request.
+            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 23, true));
+            c.network.processReceivedPackets();
+            assertFalse(c.transactions.ready());
+            java.util.List<net.minecraft.item.ItemStack> contents = new java.util.ArrayList<>(
+                java.util.Collections.nCopies(window.inventorySlots.size(), null));
+            contents.set(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 3));
+            c.channel.writeInbound(new S30PacketWindowItems(7, contents));
+            c.cursor();
+            assertFalse(storage.ready(attached));
+            c.network.processReceivedPackets();
+            assertTrue(storage.ready(attached));
+            assertTrue(c.transactions.ready());
+            assertEquals(3, storage.store.selected("group").contents[0].stackSize);
+
+            // Vanilla predicts this withdrawal locally, then Escape resets the container before the next tick.
+            mc.thePlayer.inventory.setInventorySlotContents(
+                0,
+                source.getStack()
+                    .copy());
+            source.putStack(null);
+            mc.thePlayer.openContainer = mc.thePlayer.inventoryContainer;
+            storage.guiOpening(mc, null);
+            assertEquals(0, storage.store.selected("group").contents.length);
+            assertEquals(3, mc.thePlayer.inventory.getStackInSlot(0).stackSize);
+        } finally {
+            c.close();
+        }
+    }
+
+    private static Minecraft headlessClient() throws Exception {
+        java.lang.reflect.Field field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        field.setAccessible(true);
+        sun.misc.Unsafe unsafe = (sun.misc.Unsafe) field.get(null);
+        Minecraft mc = (Minecraft) unsafe.allocateInstance(Minecraft.class);
+        mc.thePlayer = (EntityClientPlayerMP) unsafe.allocateInstance(EntityClientPlayerMP.class);
+        mc.thePlayer.inventory = new net.minecraft.entity.player.InventoryPlayer(mc.thePlayer);
+        mc.theWorld = (net.minecraft.client.multiplayer.WorldClient) unsafe
+            .allocateInstance(net.minecraft.client.multiplayer.WorldClient.class);
+        return mc;
     }
 
     static void recipeReturnRestoresRealContainer() throws Exception {

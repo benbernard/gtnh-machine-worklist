@@ -1,5 +1,18 @@
 configurations { wheelFixture }
 
+// Forge's test runtime metadata uses legacy aliases for these Scala modules.
+def legacyScalaModules = [
+    'scala-parser-combinators_2.11': '1.0.1',
+    'scala-swing_2.11': '1.0.1',
+    'scala-xml_2.11': '1.0.2'
+]
+
+configurations.named('testRuntimeClasspath') {
+    legacyScalaModules.keySet().each { name ->
+        exclude group: 'org.scala-lang', module: name
+    }
+}
+
 dependencies {
     implementation('com.github.GTNewHorizons:NotEnoughItems:2.8.44-GTNH:dev') { transitive = false }
     implementation('com.github.GTNewHorizons:CodeChickenCore:1.4.10:dev') { transitive = false }
@@ -8,6 +21,9 @@ dependencies {
     testImplementation('org.ow2.asm:asm-tree:9.8')
     wheelFixture('com.github.GTNewHorizons:lwjgl3ify:2.1.16') { transitive = false }
     testImplementation('junit:junit:4.13.2')
+    legacyScalaModules.each { name, version ->
+        testRuntimeOnly("org.scala-lang.modules:${name}:${version}") { transitive = false }
+    }
     // GUI classes reference LWJGL types even in fixtures that never create a window or call native input.
     testRuntimeOnly('org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209') { transitive = false }
 }

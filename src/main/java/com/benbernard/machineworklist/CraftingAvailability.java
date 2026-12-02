@@ -66,7 +66,8 @@ final class CraftingAvailability {
         if (outputSlot && handler != null && !CraftingInventory.fits(handler, gui)) result.reasons.add(
             "This recipe does not fit this grid. Open a 3x3 crafting table or supported backpack, then press the worklist key.");
         ItemStack[] inventory = CraftingInventory.snapshot(parent);
-        if (step.readyRuns == 0) {
+        long readyRuns = Math.min(step.readyRuns, WorklistPlan.physicalReadiness(step, inventory));
+        if (readyRuns == 0) {
             boolean named = false;
             java.util.Map<String, BookmarkItem> inputs = new java.util.LinkedHashMap<>();
             java.util.Map<String, Long> counts = new java.util.LinkedHashMap<>();
@@ -98,16 +99,16 @@ final class CraftingAvailability {
             if (!named) result.reasons.add(
                 "Ingredients overlap or do not match the selected recipe. Check its inputs and required tool settings in NEI.");
         }
-        long space = CraftingSpace.plan(gui, step, step.readyRuns).batches;
-        if (step.readyRuns > 0 && space == 0) result.reasons.add(
+        long space = CraftingSpace.plan(gui, step, readyRuns).batches;
+        if (readyRuns > 0 && space == 0) result.reasons.add(
             "Not enough usable space for crafting transfers, outputs and returned tools. "
                 + "Free player slots or space in the open backpack/attached storage.");
         if (result.reasons.isEmpty() && !CraftingInventory.canCraft(handler, gui)) result.reasons.add(
             "NEI cannot transfer these inputs in this container. Check the exact recipe and use a supported crafting table or backpack.");
-        result.batches = result.reasons.isEmpty() ? Math.min(step.readyRuns, space) : 0;
-        result.limit = space < Math.min(step.readyRuns, CraftingBurst.MAX_BATCHES)
+        result.batches = result.reasons.isEmpty() ? Math.min(readyRuns, space) : 0;
+        result.limit = space < Math.min(readyRuns, CraftingBurst.MAX_BATCHES)
             ? "Limited by output/returned-tool space; free player slots or open storage."
-            : step.readyRuns < step.runs ? "Limited by ingredients or reusable tools; see recipe inputs."
+            : readyRuns < step.runs ? "Limited by ingredients or reusable tools; see recipe inputs."
                 : "All remaining batches of this recipe are ready.";
         return result;
     }
