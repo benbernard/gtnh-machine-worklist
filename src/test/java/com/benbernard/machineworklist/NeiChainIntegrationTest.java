@@ -3,6 +3,7 @@ package com.benbernard.machineworklist;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -76,6 +77,11 @@ public class NeiChainIntegrationTest {
             "machineDisplayReordersAfterStockChangesWithoutChangingCrafting",
             "returnedCraftingToolsAllowBulkWithoutChangingStock",
             "returnedToolDurabilityAndSimultaneousSlotsBoundTheBatch",
+            "usedToolReturnsKeepMaterialAndDamage",
+            "returnedToolPrefersItsOriginAndFallsBackSafely",
+            "rememberedToolDoesNotDuplicateAnIndistinguishableCarriedCopy",
+            "oreToolPermutationsCanSupplyDifferentPhysicalTools",
+            "chainRebuildsBrokenToolFromItsBookmarkedRecipe",
             "consumedContainersDoNotBecomeReusableTools",
             "cyclicRecipesLeaveAFiniteExternalSeedRequirement",
             "reusableConfigurationMustMatchMetadataAndNbt",
@@ -1360,6 +1366,165 @@ public class NeiChainIntegrationTest {
             64,
             plan.calculate(inventory)
                 .get(0).readyRuns);
+    }
+
+    public void usedToolReturnsKeepMaterialAndDamage() {
+        Item tool = new ReturningTool();
+        ItemStack original = new ItemStack(tool, 1, 997);
+        assertTrue(CraftingToolUses.matchesReturn(original, new ItemStack(tool, 1, 998), 1));
+        assertFalse(CraftingToolUses.matchesReturn(original, new ItemStack(tool, 1, 999), 1));
+        assertTrue(CraftingToolUses.matchesReturn(original, new ItemStack(tool, 1, 999), 2));
+        assertFalse(CraftingToolUses.matchesReturn(original, new ItemStack(tool, 1, 1000), 3));
+        ItemStack differentlyTagged = new ItemStack(tool, 1, 998);
+        differentlyTagged.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+        differentlyTagged.getTagCompound()
+            .setString("material", "other");
+        assertFalse(CraftingToolUses.matchesReturn(original, differentlyTagged, 1));
+        assertEquals(997, original.getItemDamage());
+    }
+
+    public void returnedToolPrefersItsOriginAndFallsBackSafely() {
+        Item tool = new ReturningTool();
+        for (int mode = 0; mode < 4; mode++) {
+            OverflowFixture fixture = new OverflowFixture();
+            fixture.targets.get(1)
+                .putStack(new ItemStack(tool, 1, 120));
+            fixture.sources.get(2)
+                .putStack(new ItemStack(tool, 1, 700));
+            CraftingToolReturns returns = CraftingToolReturns
+                .capture(fixture.sources, fixture.targets, null, stack -> stack.getItem() == tool);
+            fixture.targets.get(1)
+                .putStack(mode == 0 ? null : new ItemStack(Items.gold_ingot));
+            fixture.sources.get(3)
+                .putStack(new ItemStack(tool, 1, 121));
+            if (mode == 2) for (net.minecraft.inventory.Slot slot : fixture.targets)
+                slot.putStack(new ItemStack(Items.gold_ingot));
+            if (mode == 3) fixture.closeAfter = 0;
+            assertEquals(
+                mode < 2 ? CraftingToolReturns.Result.RETURNED : CraftingToolReturns.Result.KEPT_IN_PLAYER,
+                returns.restore(fixture, 1));
+            assertEquals(
+                700,
+                fixture.sources.get(2)
+                    .getStack()
+                    .getItemDamage());
+            assertNull(fixture.cursor());
+            if (mode < 2) {
+                assertNull(
+                    fixture.sources.get(3)
+                        .getStack());
+                assertEquals(
+                    121,
+                    fixture.targets.get(mode == 0 ? 1 : 0)
+                        .getStack()
+                        .getItemDamage());
+                assertEquals(2, fixture.clicks);
+            } else {
+                assertEquals(
+                    121,
+                    fixture.sources.get(3)
+                        .getStack()
+                        .getItemDamage());
+                assertEquals(0, fixture.clicks);
+            }
+        }
+    }
+
+    public void rememberedToolDoesNotDuplicateAnIndistinguishableCarriedCopy() throws Exception {
+        Item tool = new ReturningTool();
+        registerFixtureItem(tool, "fixture:snapshot_tool");
+        ItemStack worn = new ItemStack(tool, 1, 17);
+        ItemStack savedCopy = new ItemStack(tool);
+        ItemStack differentTool = new ItemStack(tool);
+        differentTool.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+        differentTool.getTagCompound()
+            .setString("material", "different");
+        InventorySnapshots storage = new InventorySnapshots();
+        storage.capture(saved("chest", 1, savedCopy, differentTool), "tools");
+        ItemStack[] physical = { worn };
+        ItemStack[] mixed = storage.accounting("tools", physical, null, snapshot -> false);
+        assertEquals(17, mixed[0].getItemDamage());
+        assertNull(mixed[1]);
+        assertTrue(ItemStack.areItemStacksEqual(differentTool, mixed[2]));
+        assertTrue(ItemStack.areItemStacksEqual(savedCopy, storage.selected("tools").contents[0]));
+        ItemStack[] live = InventorySnapshots.combine(physical, new ItemStack[] { savedCopy });
+        assertSame(live, storage.accounting("tools", physical, live, snapshot -> false));
+    }
+
+    public void oreToolPermutationsCanSupplyDifferentPhysicalTools() throws Exception {
+        Item iron = new ReturningTool();
+        Item steel = new ReturningTool();
+        registerFixtureItem(iron, "fixture:iron_file");
+        registerFixtureItem(steel, "fixture:steel_file");
+        net.minecraftforge.oredict.OreDictionary.registerOre("craftingToolFixtureFile", new ItemStack(iron));
+        net.minecraftforge.oredict.OreDictionary.registerOre("craftingToolFixtureFile", new ItemStack(steel));
+        List<BookmarkItem> recipes = new ArrayList<>();
+        RecipeId target = recipe(
+            recipes,
+            "ore-file",
+            Items.diamond,
+            1,
+            4,
+            new ItemStack(Items.iron_ingot),
+            new ItemStack(iron));
+        for (int i = 0; i < recipes.size(); i++) {
+            BookmarkItem input = recipes.get(i);
+            if (input.type != BookmarkItemType.INGREDIENT || input.itemStack.getItem() != iron) continue;
+            MatchingBookmarkItem variants = new MatchingBookmarkItem(input);
+            variants.permutations.put("steel", new ItemStack(steel));
+            recipes.set(i, variants);
+        }
+        registerCrafting(recipes);
+        WorklistPlan plan = new WorklistPlan(1, recipes);
+        ItemStack[] inventory = stock(new ItemStack(Items.iron_ingot, 4), new ItemStack(steel, 1, 998));
+        WorklistPlan.Step step = plan.calculate(inventory)
+            .get(0);
+        assertEquals(target, step.id);
+        assertEquals(2, WorklistPlan.physicalReadiness(step, inventory));
+        assertEquals(998, inventory[1].getItemDamage());
+    }
+
+    public void chainRebuildsBrokenToolFromItsBookmarkedRecipe() throws Exception {
+        Item tool = new ReturningTool();
+        registerFixtureItem(tool, "fixture:replaceable_tool");
+        List<BookmarkItem> recipes = new ArrayList<>();
+        RecipeId replacement = recipe(recipes, "replacement", tool, 1, 1, Items.gold_ingot, 2);
+        RecipeId target = recipe(
+            recipes,
+            "uses-replacement",
+            Items.diamond,
+            1,
+            4,
+            new ItemStack(Items.iron_ingot),
+            new ItemStack(tool));
+        registerCrafting(recipes);
+        ItemStack[] inventory = stock(
+            new ItemStack(Items.iron_ingot, 4),
+            new ItemStack(Items.gold_ingot, 2),
+            new ItemStack(tool, 1, 999));
+        WorklistPlan plan = new WorklistPlan(1, recipes);
+        CraftingChain session = new CraftingChain(plan, inventory);
+        session.reserveReplacements(inventory);
+        CraftingChain.Selection initial = session.inspect(inventory, NeiChainIntegrationTest::fixtureAvailability);
+        ItemStack[] afterBreak = stock(
+            new ItemStack(Items.iron_ingot, 3),
+            new ItemStack(Items.gold_ingot, 2),
+            new ItemStack(Items.diamond));
+        if (target.equals(initial.next.id)) {
+            assertEquals(1, initial.batches);
+            session.record(target, 1);
+            CraftingChain.Selection next = session.inspect(afterBreak, NeiChainIntegrationTest::fixtureAvailability);
+            assertNotNull(
+                next.stoppedReason() + " Calculated recipes: "
+                    + plan.calculate(afterBreak)
+                        .stream()
+                        .map(step -> step.outputs.get(0).itemStack.toString())
+                        .collect(java.util.stream.Collectors.toList()),
+                next.next);
+            assertEquals(replacement, next.next.id);
+        } else {
+            assertEquals(replacement, initial.next.id);
+        }
     }
 
     public void consumedContainersDoNotBecomeReusableTools() throws Exception {

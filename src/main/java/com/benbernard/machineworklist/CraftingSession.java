@@ -43,6 +43,7 @@ final class CraftingSession {
     private final net.minecraft.network.NetworkManager connection;
     private boolean waitingForInventory = true;
     private int confirmationTicks;
+    private boolean keptReturnedTool;
     private final long started = System.nanoTime();
 
     private static final class PendingTransfer {
@@ -155,6 +156,8 @@ final class CraftingSession {
                 + (chain.craftedRecipes() == 1 ? " recipe. " : " recipes. ")
                 + reason;
         // Like native NEI, leave the real container open. Never close it on a predicted empty cursor/grid.
+        if (keptReturnedTool)
+            message += " A returned tool stayed in player inventory because its original storage could not take it safely.";
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == player) player.addChatMessage(new net.minecraft.util.ChatComponentText(message));
         if (mc.ingameGUI != null) mc.ingameGUI.func_110326_a(message, false);
@@ -217,6 +220,7 @@ final class CraftingSession {
     }
 
     private void submitTransfers() {
+        if (chain != null && chain.needsReplacementBudget()) chain.reserveReplacements(owner.availableInventory());
         Class<?> type = container.inventorySlots.getClass();
         // Backpack overlays and recorded credits still depend on per-transfer authoritative state.
         if (plan.completed.isEmpty() && (type == ContainerPlayer.class || type == ContainerWorkbench.class
@@ -281,7 +285,14 @@ final class CraftingSession {
             }
             net.minecraft.item.ItemStack[] beforeInventory = CraftingInventory.snapshot(container);
             if (submission != null) submission.started = true;
-            boolean crafted = CraftingInventory.craft(RecipeHandlerRef.of(current.id), container, batches);
+            RecipeHandlerRef handler = RecipeHandlerRef.of(current.id);
+            CraftingToolReturns toolReturns = CraftingToolReturns.capture(container, current, handler);
+            boolean crafted = CraftingInventory.craft(handler, container, batches);
+            if (toolReturns != null) {
+                CraftingToolReturns.Result returned = toolReturns.restore(CraftingSpace.transfer(container), batches);
+                keptReturnedTool |= returned == CraftingToolReturns.Result.KEPT_IN_PLAYER;
+                crafted &= returned != CraftingToolReturns.Result.STOPPED;
+            }
             CraftingDiagnostics.event(
                 "Submitted " + batches
                     + " batches of "

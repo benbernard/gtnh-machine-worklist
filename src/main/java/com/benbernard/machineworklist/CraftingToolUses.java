@@ -1,6 +1,7 @@
 package com.benbernard.machineworklist;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 
 import codechicken.nei.recipe.StackInfo;
 
@@ -9,22 +10,80 @@ final class CraftingToolUses {
 
     private CraftingToolUses() {}
 
+    static boolean canReturn(ItemStack stack) {
+        return stack != null && stack.getMaxStackSize() == 1
+            && stack.getItem()
+                .hasContainerItem(stack);
+    }
+
+    static boolean reusable(ItemStack stack) {
+        if (!canReturn(stack)) return false;
+        boolean paused = StackInfo.isPausedItemDamageSound();
+        StackInfo.pauseItemDamageSound(true);
+        try {
+            ItemStack returned = next(stack);
+            return returned == null || sameTool(stack, returned);
+        } finally {
+            StackInfo.pauseItemDamageSound(paused);
+        }
+    }
+
+    static boolean sameIdentity(ItemStack first, ItemStack second) {
+        return sameTool(first, second) && java.util.Objects.equals(identityTag(first), identityTag(second));
+    }
+
+    private static NBTTagCompound identityTag(ItemStack stack) {
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag == null || !tag.hasKey("GT.ToolStats", 10)) return tag;
+        tag = (NBTTagCompound) tag.copy();
+        tag.getCompoundTag("GT.ToolStats")
+            .removeTag("Damage");
+        return tag;
+    }
+
+    static boolean sameTool(ItemStack original, ItemStack other) {
+        return original.getItem() == other.getItem()
+            && (!original.getHasSubtypes() || original.getItemDamage() == other.getItemDamage());
+    }
+
+    private static ItemStack next(ItemStack original) {
+        return original.getItem()
+            .getContainerItem(original.copy());
+    }
+
+    static boolean matchesReturn(ItemStack original, ItemStack actual, int maximum) {
+        if (actual == null || !sameTool(original, actual) || !canReturn(original)) return false;
+        boolean paused = StackInfo.isPausedItemDamageSound();
+        StackInfo.pauseItemDamageSound(true);
+        try {
+            ItemStack current = original.copy();
+            for (int i = 0; i < maximum; i++) {
+                current = next(current);
+                if (current == null || !sameTool(original, current)
+                    || current.stackSize <= 0
+                    || current.isItemStackDamageable() && current.getItemDamage() > current.getMaxDamage())
+                    return false;
+                if (ItemStack.areItemStacksEqual(current, actual)) return true;
+            }
+            return false;
+        } finally {
+            StackInfo.pauseItemDamageSound(paused);
+        }
+    }
+
     static int available(ItemStack original) {
-        if (original.getMaxStackSize() != 1 || !original.getItem()
-            .hasContainerItem(original)) return 0;
+        if (!canReturn(original)) return 0;
         boolean paused = StackInfo.isPausedItemDamageSound();
         StackInfo.pauseItemDamageSound(true);
         try {
             ItemStack current = original.copy();
             current.stackSize = 1;
             for (int uses = 1; uses <= CraftingBurst.MAX_BATCHES; uses++) {
-                ItemStack returned = current.getItem()
-                    .getContainerItem(current.copy());
+                ItemStack returned = next(current);
                 if (returned == null || returned.stackSize <= 0
                     || returned.isItemStackDamageable() && returned.getItemDamage() > returned.getMaxDamage())
                     return uses;
-                if (returned.getItem() != original.getItem()
-                    || original.getHasSubtypes() && returned.getItemDamage() != original.getItemDamage()) {
+                if (!sameTool(original, returned)) {
                     // A filled bucket becoming an empty bucket is consumption, not tool reuse.
                     return uses == 1 ? 0 : uses;
                 }

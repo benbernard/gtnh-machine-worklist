@@ -19,6 +19,7 @@ final class CraftingChain {
     private final Map<RecipeId, Long> remainingBudget = new LinkedHashMap<>();
     private final Set<RecipeId> craftedRecipes = new LinkedHashSet<>();
     long completed;
+    private boolean replacementsReserved;
 
     CraftingChain(WorklistPlan plan, ItemStack[] inventory) {
         this(plan, plan.calculate(inventory));
@@ -34,6 +35,18 @@ final class CraftingChain {
         remainingBudget.putAll(source.remainingBudget);
         craftedRecipes.addAll(source.craftedRecipes);
         completed = source.completed;
+        replacementsReserved = source.replacementsReserved;
+    }
+
+    boolean needsReplacementBudget() {
+        return !replacementsReserved;
+    }
+
+    void reserveReplacements(ItemStack[] inventory) {
+        if (replacementsReserved) return;
+        for (WorklistPlan.Step step : plan.replacementSteps(inventory))
+            if (step.crafting) remainingBudget.merge(step.id, step.runs, Math::max);
+        replacementsReserved = true;
     }
 
     Selection inspect(ItemStack[] inventory, Function<WorklistPlan.Step, CraftingAvailability> inspect) {

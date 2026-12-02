@@ -120,7 +120,7 @@ final class InventorySnapshots {
         if (live != null) return live;
         Snapshot snapshot = selected(group);
         return snapshot == null || missing.test(snapshot) ? player
-            : combine(player, selectStock.apply(snapshot.contents));
+            : combineRemembered(player, selectStock.apply(snapshot.contents));
     }
 
     private static boolean equal(ItemStack[] first, ItemStack[] second) {
@@ -136,6 +136,26 @@ final class InventorySnapshots {
         groups.values()
             .removeIf(location::equals);
         if (location.equals(defaultLocation)) defaultLocation = "";
+    }
+
+    private static ItemStack[] combineRemembered(ItemStack[] player, ItemStack[] storage) {
+        ItemStack[] combined = combine(player, storage);
+        List<ItemStack> possibleWithdrawals = new ArrayList<>();
+        for (ItemStack stack : player) if (CraftingToolUses.reusable(stack)) possibleWithdrawals.add(stack);
+        if (possibleWithdrawals.isEmpty()) return combined;
+        for (int i = 0; i < storage.length; i++) {
+            ItemStack saved = storage[i];
+            if (!CraftingToolUses.reusable(saved)) continue;
+            for (int j = 0; j < possibleWithdrawals.size(); j++) {
+                if (CraftingToolUses.sameIdentity(saved, possibleWithdrawals.get(j))) {
+                    // A stale snapshot cannot prove that an indistinguishable carried tool is a separate copy.
+                    possibleWithdrawals.remove(j);
+                    combined[player.length + i] = null;
+                    break;
+                }
+            }
+        }
+        return combined;
     }
 
     static ItemStack[] combine(ItemStack[] player, ItemStack[] storage) {
