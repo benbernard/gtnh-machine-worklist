@@ -30,6 +30,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     @Override
     public void init() {
         ClientRegistry.registerKeyBinding(open);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
         GuiContainerManager.addInputHandler(this);
         GuiContainerManager.addDrawHandler(new EntryFeedback());
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new WorklistCommand());
@@ -39,8 +40,14 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     }
 
     @cpw.mods.fml.common.eventhandler.SubscribeEvent
+    public void containerInteraction(net.minecraftforge.event.entity.player.PlayerInteractEvent event) {
+        RememberedStorage.INSTANCE.interact(event);
+    }
+
+    @cpw.mods.fml.common.eventhandler.SubscribeEvent
     public void tick(cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent event) {
         if (event.phase != cpw.mods.fml.common.gameevent.TickEvent.Phase.END) return;
+        RememberedStorage.INSTANCE.tick(Minecraft.getMinecraft());
         CraftingSession.tick();
         if (pendingOpen) {
             pendingOpen = false;
@@ -89,6 +96,22 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     static boolean isOpenKey(int key) {
         return key == open.getKeyCode();
+    }
+
+    static java.nio.file.Path snapshotFile() {
+        Minecraft mc = Minecraft.getMinecraft();
+        String world;
+        if (mc.isIntegratedServerRunning() && mc.getIntegratedServer() != null)
+            world = "local:" + mc.getIntegratedServer()
+                .getFolderName();
+        else if (mc.func_147104_D() != null) world = "server:" + mc.func_147104_D().serverIP;
+        else return null;
+        java.nio.file.Path directory = mc.mcDataDir.toPath()
+            .resolve("config/machineworklist/inventory");
+        String name = WorklistPosition.file(directory, world)
+            .getFileName()
+            .toString();
+        return directory.resolve(name.replace(".properties", ".nbt"));
     }
 
     static java.nio.file.Path navigationFile() {

@@ -43,6 +43,7 @@ public class NeiChainIntegrationTest {
             "auditAcknowledgmentBeforeDelayedSlots",
             "auditAcknowledgmentBeforeQueuedPacketsApplied",
             "auditRecipeReturnRestoresRealContainer",
+            "auditSnapshotAndCraftingObserveSameWindowContents",
             "auditWrongSnapshotAndRejectionNeverAdvance",
             "auditClosingObserverDoesNotDiscardQueuedPackets",
             "auditWorldAndCommandEntryCloseOrphanedContainer",
@@ -57,6 +58,11 @@ public class NeiChainIntegrationTest {
             "multipleTargetsShareBatchSurplus",
             "fluidContainersUseMillibucketsAndPreserveRealInventory",
             "multipleInventoryStacksAreAllAvailable",
+            "rememberedInventoryUsesCurrentPlayerAndLiveOverrides",
+            "rememberedInventoryRefreshesOnlySavedLocationAndHandlesEmpty",
+            "rememberedInventoryDefaultCanBeUnsetOrCleared",
+            "rememberedInventoryRoundTripKeepsWorldsAndNbtSeparate",
+            "rememberedInventoryDoubleChestAndMovedContainer",
             "deepChainStopsAtOwnedIntermediate",
             "missingReusableToolsAreCountedOnceAndDisappearWhenOwned",
             "virtualCircuitConfigurationsAreAlwaysAvailable",
@@ -153,6 +159,10 @@ public class NeiChainIntegrationTest {
 
     public void auditAcknowledgmentBeforeQueuedPacketsApplied() throws Exception {
         DesyncAuditProbe.acknowledgmentBeforeQueuedPacketsApplied();
+    }
+
+    public void auditSnapshotAndCraftingObserveSameWindowContents() {
+        DesyncAuditProbe.snapshotAndCraftingObserveSameWindowContents();
     }
 
     public void auditRecipeReturnRestoresRealContainer() throws Exception {
@@ -718,6 +728,126 @@ public class NeiChainIntegrationTest {
         assertEquals(0, runs(new WorklistPlan(1, chain).remainingChain(inventory), target));
         assertEquals(64, inventory[0].stackSize);
         assertEquals(36, inventory[1].stackSize);
+    }
+
+    public void rememberedInventoryUsesCurrentPlayerAndLiveOverrides() throws Exception {
+        List<BookmarkItem> recipes = new ArrayList<>();
+        RecipeId target = recipe(recipes, "snapshot target", Items.diamond, 1, 12, Items.gold_ingot, 1);
+        WorklistPlan plan = new WorklistPlan(1, recipes);
+        InventorySnapshots storage = new InventorySnapshots();
+        storage.capture(saved("chest", 1, new ItemStack(Items.diamond, 4)), "example");
+        ItemStack[] player = { new ItemStack(Items.diamond, 3) };
+        ItemStack[] combined = storage.accounting("example", player, null, snapshot -> snapshot.missing);
+        assertEquals(5, runs(plan.remainingChain(combined), target));
+        player[0].stackSize = 5;
+        combined = storage.accounting("example", player, null, snapshot -> snapshot.missing);
+        assertEquals(3, runs(plan.remainingChain(combined), target));
+        combined[1].stackSize = 99;
+        assertEquals(4, storage.selected("example").contents[0].stackSize);
+        ItemStack[] live = InventorySnapshots.combine(player, new ItemStack[] { new ItemStack(Items.diamond, 2) });
+        combined = storage.accounting("example", player, live, snapshot -> snapshot.missing);
+        assertEquals(5, runs(plan.remainingChain(combined), target));
+        assertSame(live, storage.accounting("example", player, live, snapshot -> snapshot.missing));
+        assertSame(player, storage.accounting("unrelated", player, null, snapshot -> snapshot.missing));
+
+        List<BookmarkItem> ingredients = new ArrayList<>();
+        RecipeId craft = recipe(ingredients, "physical readiness", Items.gold_ingot, 1, 12, Items.diamond, 1);
+        cacheHandler(craft, new ShapedRecipeHandler(new ItemStack(Items.gold_ingot)));
+        ItemStack[] planned = storage.accounting("example", player, null, snapshot -> snapshot.missing);
+        WorklistPlan.Step step = new WorklistPlan(1, ingredients).calculate(planned)
+            .get(0);
+        assertEquals(9, step.readyRuns);
+        assertEquals(5, WorklistPlan.physicalReadiness(step, player));
+    }
+
+    public void rememberedInventoryRefreshesOnlySavedLocationAndHandlesEmpty() {
+        InventorySnapshots storage = new InventorySnapshots();
+        assertFalse(storage.refresh(saved("chest", 1), true));
+        storage.capture(saved("chest", 2, new ItemStack(Items.diamond, 4)), "example");
+        assertFalse(storage.refresh(saved("different chest", 3), true));
+        assertFalse(storage.refresh(saved("chest", 4, new ItemStack(Items.diamond, 4)), false));
+        assertEquals(2, storage.selected("example").seen);
+        assertTrue(storage.refresh(saved("chest", 5, new ItemStack(Items.diamond, 4)), true));
+        assertEquals(5, storage.selected("example").seen);
+        assertTrue(storage.refresh(saved("chest", 6), true));
+        assertEquals(0, storage.selected("example").contents.length);
+        assertEquals(6, storage.selected("example").seen);
+    }
+
+    public void rememberedInventoryDefaultCanBeUnsetOrCleared() {
+        InventorySnapshots storage = new InventorySnapshots();
+        storage.capture(saved("one", 1), "group A");
+        storage.capture(saved("two", 2), "group B");
+        storage.defaultLocation = "two";
+        assertEquals("two", storage.selected("group A").location);
+        assertEquals("two", storage.selected("new group").location);
+        storage.defaultLocation = "";
+        assertEquals("one", storage.selected("group A").location);
+        assertNull(storage.selected("new group"));
+        storage.defaultLocation = "two";
+        storage.clear("two");
+        assertEquals("", storage.defaultLocation);
+        assertNull(storage.selected("group B"));
+        assertEquals("one", storage.selected("group A").location);
+        storage.clear("one");
+        assertNull(storage.selected("group A"));
+    }
+
+    public void rememberedInventoryRoundTripKeepsWorldsAndNbtSeparate() throws Exception {
+        java.nio.file.Path directory = java.nio.file.Files.createTempDirectory("machineworklist-snapshots");
+        java.nio.file.Path first = WorklistPosition.file(directory, "local:world");
+        java.nio.file.Path second = WorklistPosition.file(directory, "server:world");
+        try {
+            InventorySnapshots storage = new InventorySnapshots();
+            ItemStack[] large = new ItemStack[500];
+            for (int slot = 0; slot < large.length; slot++) {
+                large[slot] = new ItemStack(Items.stick, 2048, slot);
+                large[slot].setStackDisplayName("Slot " + slot);
+            }
+            String location = ContainerLocation.key(0, "0,64,0", "", "minecraft:chest");
+            storage.capture(saved(location, 1234, large), "group");
+            storage.snapshots.get(location).missing = true;
+            storage.defaultLocation = location;
+            storage.save(first);
+            new InventorySnapshots().save(second);
+            InventorySnapshots reloaded = InventorySnapshots.load(first);
+            assertEquals(location, reloaded.defaultLocation);
+            InventorySnapshots.Snapshot snapshot = reloaded.selected("any group");
+            assertEquals(1234, snapshot.seen);
+            assertTrue(snapshot.missing);
+            assertEquals(500, snapshot.contents.length);
+            for (int slot = 0; slot < large.length; slot++)
+                assertTrue(ItemStack.areItemStacksEqual(large[slot], snapshot.contents[slot]));
+            assertFalse(ItemStack.areItemStackTagsEqual(snapshot.contents[0], snapshot.contents[1]));
+            reloaded.defaultLocation = "";
+            assertSame(snapshot, reloaded.selected("group"));
+            assertNull(
+                InventorySnapshots.load(second)
+                    .selected("group"));
+        } finally {
+            java.nio.file.Files.deleteIfExists(first);
+            java.nio.file.Files.deleteIfExists(second);
+            java.nio.file.Files.deleteIfExists(directory);
+        }
+    }
+
+    public void rememberedInventoryDoubleChestAndMovedContainer() {
+        String old = ContainerLocation.key(0, "1,64,0", "0,64,0", "minecraft:chest");
+        assertEquals(old, ContainerLocation.key(0, "0,64,0", "1,64,0", "minecraft:chest"));
+        assertNotEquals(old, ContainerLocation.key(-1, "1,64,0", "0,64,0", "minecraft:chest"));
+        String moved = ContainerLocation.key(0, "2,64,0", "3,64,0", "minecraft:chest");
+        InventorySnapshots storage = new InventorySnapshots();
+        storage.capture(saved(old, 1, new ItemStack(Items.diamond)), "group");
+        storage.selected("group").missing = true;
+        assertFalse(storage.refresh(saved(moved, 2), true));
+        ItemStack[] player = { new ItemStack(Items.stick) };
+        assertSame(player, storage.accounting("group", player, null, snapshot -> snapshot.missing));
+        assertTrue(storage.refresh(saved(old, 3), true));
+        assertFalse(storage.selected("group").missing);
+    }
+
+    private static InventorySnapshots.Snapshot saved(String location, long seen, ItemStack... contents) {
+        return new InventorySnapshots.Snapshot(location, "Chest", seen, contents);
     }
 
     public void deepChainStopsAtOwnedIntermediate() {

@@ -18,11 +18,14 @@ import codechicken.nei.recipe.StackInfo;
 /** Machine queue with a separate scrollable recipe detail view. */
 public class WorklistScreen extends WorklistGui {
 
-    private static final int TOP = 96;
+    private static final int TOP = 136;
     private static final int ROW = 60;
     private static final RenderItem ICONS = new RenderItem();
     private final GuiScreen parent;
     private final WorklistPlan plan;
+    private String inventoryGroup;
+    private final RememberedStorage storage = RememberedStorage.INSTANCE;
+    private String snapshotFeedback;
     private List<WorklistPlan.Step> steps = new ArrayList<>();
     private List<WorklistPlan.Step> allSteps = new ArrayList<>();
     private final List<String> explanations = new ArrayList<>();
@@ -229,6 +232,15 @@ public class WorklistScreen extends WorklistGui {
                     20,
                     queueWidth < 110 ? "Choose [B]" : "Choose group [B]"));
         }
+        RememberedStorage.Attachment attached = storage.attachment(parent);
+        if (attached != null && attached.location != null) {
+            GuiButton snapshot = new GuiButton(17, 12, 94, 78, 20, "Snapshot");
+            snapshot.enabled = storage.ready(attached);
+            buttonList.add(snapshot);
+        }
+        if (attached != null || storage.selected(inventoryGroup()) != null || !storage.store.snapshots.isEmpty())
+            buttonList.add(
+                new GuiButton(18, attached != null && attached.location != null ? 94 : 12, 94, 92, 20, "Snapshots"));
         explainSelection();
     }
 
@@ -337,8 +349,13 @@ public class WorklistScreen extends WorklistGui {
         }
     }
 
+    private String inventoryGroup() {
+        if (inventoryGroup == null) inventoryGroup = plan.snapshotKey();
+        return inventoryGroup;
+    }
+
     ItemStack[] availableInventory() {
-        return CraftingInventory.snapshot(parent);
+        return storage.accounting(parent, inventoryGroup());
     }
 
     private ItemStack[] copyInventory() {
@@ -432,8 +449,30 @@ public class WorklistScreen extends WorklistGui {
                 + CraftingInventory.context(parent)
                 + (plan.progressWarning != null ? " / Check manual progress"
                     : plan.completed.isEmpty() ? "" : " + manual completion")
-            : selected.runs + " runs remaining / " + selected.readyRuns + " ready with current inventory";
-        line(subtitle, 14, 28, width - 28, 0xa9b7cb);
+            : selected.runs + " runs remaining / " + selected.readyRuns + " ready in this plan";
+        line(subtitle, 14, 32, width - 28, 0xa9b7cb);
+        RememberedStorage.Attachment attached = storage.attachment(parent);
+        InventorySnapshots.Snapshot remembered = attached == null ? storage.selected(inventoryGroup()) : null;
+        if (attached != null) {
+            String state = storage.warning != null ? storage.warning : snapshotFeedback;
+            if (state == null) state = attached.location == null ? "Live: " + attached.name
+                : storage.ready(attached)
+                    ? "Live: " + attached.name + " / " + ContainerLocation.label(attached.location)
+                    : "Waiting for container contents...";
+            line(state, 14, 118, listRight() - 28, 0x67dbc4);
+        } else if (remembered != null) {
+            String state = storage.missing(remembered) ? "Saved container missing: " : "Remembered: ";
+            line(
+                state + remembered.label
+                    + " / "
+                    + ContainerLocation.label(remembered.location)
+                    + " / "
+                    + SnapshotScreen.age(remembered.seen),
+                14,
+                118,
+                listRight() - 28,
+                0xe9bd72);
+        }
         if (error != null) fontRendererObj.drawSplitString(error, 14, TOP, width - 28, 0xff8989);
         else if (rowCount() == 0) line(
             showMissing ? "No missing external inputs or tools in this chain."
@@ -573,6 +612,21 @@ public class WorklistScreen extends WorklistGui {
 
     @Override
     protected void actionPerformed(GuiButton button) {
+        if (button.id == 17 || button.id == 18) {
+            RememberedStorage.Attachment attached = storage.attachment(parent);
+            InventorySnapshots.Snapshot selected = storage.selected(inventoryGroup());
+            if (button.id == 17 && storage.ready(attached)) {
+                storage.store.capture(attached.snapshot(), inventoryGroup());
+                snapshotFeedback = storage.save() ? "Snapshot saved: " + attached.name : null;
+                buttons();
+            } else if (button.id == 18) {
+                String location = attached != null && storage.store.snapshots.containsKey(attached.location)
+                    ? attached.location
+                    : selected == null ? null : selected.location;
+                mc.displayGuiScreen(new SnapshotScreen(this, location));
+            }
+            return;
+        }
         if (button.id == 15 || button.id == 16) {
             if (CraftingSession.running()) return;
             refresh();

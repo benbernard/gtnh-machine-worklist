@@ -424,16 +424,36 @@ public final class WorklistPlan {
             }
         }
         List<Step> result = new ArrayList<>(steps.values());
-        List<BookmarkItem> stockItems = new ArrayList<>();
-        for (ItemStack stack : inventory) {
-            if (stack != null && stack.stackSize > 0) stockItems.add(BookmarkItem.of(groupId, stack.copy()));
+        Readiness readiness = new Readiness(groupId, inventory);
+        for (Step step : result) step.readyRuns = readiness.maximum(step, true);
+        result.sort(
+            Comparator.comparing((Step step) -> step.readyRuns == 0)
+                .thenComparing(step -> step.machine));
+        return result;
+    }
+
+    static long physicalReadiness(Step step, ItemStack[] inventory) {
+        return new Readiness(0, inventory).maximum(step, false);
+    }
+
+    private static final class Readiness {
+
+        private final List<BookmarkItem> stockItems = new ArrayList<>();
+        private final long[] stock;
+        private final int[] toolUses;
+
+        Readiness(int groupId, ItemStack[] inventory) {
+            for (ItemStack stack : inventory) {
+                if (stack != null && stack.stackSize > 0) stockItems.add(BookmarkItem.of(groupId, stack.copy()));
+            }
+            stock = stockItems.stream()
+                .mapToLong(item -> item.amount)
+                .toArray();
+            toolUses = new int[stockItems.size()];
+            java.util.Arrays.fill(toolUses, -1);
         }
-        long[] stock = stockItems.stream()
-            .mapToLong(item -> item.amount)
-            .toArray();
-        int[] toolUses = new int[stockItems.size()];
-        java.util.Arrays.fill(toolUses, -1);
-        for (Step step : result) {
+
+        long maximum(Step step, boolean recordReusable) {
             long readinessLimit = step.runs;
             List<BatchReadiness.Ingredient> requirements = new ArrayList<>();
             for (BookmarkItem input : step.inputs) {
@@ -455,15 +475,11 @@ public final class WorklistPlan {
                         readinessLimit = Math.min(readinessLimit, limit);
                     }
                 }
-                if (reusable) step.reusableInputs.add(input);
+                if (reusable && recordReusable) step.reusableInputs.add(input);
                 requirements.add(new BatchReadiness.Ingredient(Math.max(1, input.factor), reusable, matches));
             }
-            step.readyRuns = BatchReadiness.maximumRuns(readinessLimit, stock, requirements);
+            return BatchReadiness.maximumRuns(readinessLimit, stock, requirements);
         }
-        result.sort(
-            Comparator.comparing((Step step) -> step.readyRuns == 0)
-                .thenComparing(step -> step.machine));
-        return result;
     }
 
     List<BookmarkItem> missingInputs(RecipeChainMath math, ItemStack[] inventory) {

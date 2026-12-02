@@ -128,6 +128,26 @@ public final class DesyncAuditProbe {
         }
     }
 
+    static void snapshotAndCraftingObserveSameWindowContents() {
+        Connection c = new Connection();
+        try {
+            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 23, true));
+            c.network.processReceivedPackets();
+            assertFalse(c.transactions.ready());
+            int[] observed = { 0 };
+            S30PacketWindowItems contents = new S30PacketWindowItems(7, java.util.Collections.singletonList(null));
+            c.channel.writeInbound(new CraftingTransactions.AppliedPacket(contents, () -> observed[0]++));
+            c.cursor();
+            assertEquals(0, observed[0]);
+            assertFalse(c.transactions.ready());
+            c.network.processReceivedPackets();
+            assertEquals(1, observed[0]);
+            assertTrue(c.transactions.ready());
+        } finally {
+            c.close();
+        }
+    }
+
     static void recipeReturnRestoresRealContainer() throws Exception {
         // Allocate headless objects: no Minecraft constructor, OpenGL, world or account access.
         java.lang.reflect.Field field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");

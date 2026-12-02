@@ -149,12 +149,12 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     @Override
     public void channelRead(ChannelHandlerContext context, Object message) throws Exception {
         Batch current = batch;
+        Object original = message instanceof AppliedPacket ? ((AppliedPacket) message).original : message;
         if (current != null
-            && (message instanceof S32PacketConfirmTransaction || message instanceof S30PacketWindowItems
-                || message instanceof S2FPacketSetSlot)) {
-            Packet packet = (Packet) message;
-            // This wrapper never goes on the wire. NetworkManager queues it just like the original.
-            super.channelRead(context, new AppliedPacket(packet, () -> applied(current, packet)));
+            && (original instanceof S32PacketConfirmTransaction || original instanceof S30PacketWindowItems
+                || original instanceof S2FPacketSetSlot)) {
+            // Forward any existing callback too. Both observers run after the same vanilla application.
+            super.channelRead(context, new AppliedPacket((Packet) message, () -> applied(current, (Packet) original)));
         } else super.channelRead(context, message);
     }
 
@@ -174,7 +174,7 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         }
     }
 
-    private static final class AppliedPacket extends Packet {
+    static final class AppliedPacket extends Packet {
 
         private final Packet original;
         private final Runnable after;

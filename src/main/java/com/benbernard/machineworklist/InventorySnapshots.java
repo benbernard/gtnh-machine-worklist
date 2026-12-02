@@ -1,0 +1,170 @@
+package com.benbernard.machineworklist;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.CompressedStreamTools;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+
+final class InventorySnapshots {
+
+    static final class Snapshot {
+
+        final String location;
+        final String label;
+        final long seen;
+        final ItemStack[] contents;
+        boolean missing;
+
+        Snapshot(String location, String label, long seen, ItemStack[] contents) {
+            this.location = location;
+            this.label = label;
+            this.seen = seen;
+            this.contents = combine(new ItemStack[0], contents);
+        }
+    }
+
+    final Map<String, Snapshot> snapshots = new LinkedHashMap<>();
+    private final Map<String, String> groups = new LinkedHashMap<>();
+    String defaultLocation = "";
+
+    Snapshot selected(String group) {
+        return snapshots.get(defaultLocation.isEmpty() ? groups.get(group) : defaultLocation);
+    }
+
+    void capture(Snapshot snapshot, String group) {
+        snapshots.put(snapshot.location, snapshot);
+        groups.put(group, snapshot.location);
+    }
+
+    boolean refresh(Snapshot snapshot, boolean reopened) {
+        Snapshot previous = snapshots.get(snapshot.location);
+        if (previous == null || !reopened && !previous.missing && equal(previous.contents, snapshot.contents))
+            return false;
+        snapshots.put(snapshot.location, snapshot);
+        return true;
+    }
+
+    ItemStack[] accounting(String group, ItemStack[] player, ItemStack[] live,
+        java.util.function.Predicate<Snapshot> missing) {
+        if (live != null) return live;
+        Snapshot snapshot = selected(group);
+        return snapshot == null || missing.test(snapshot) ? player : combine(player, snapshot.contents);
+    }
+
+    private static boolean equal(ItemStack[] first, ItemStack[] second) {
+        if (first.length != second.length) return false;
+        for (int i = 0; i < first.length; i++) {
+            if (!ItemStack.areItemStacksEqual(first[i], second[i])) return false;
+        }
+        return true;
+    }
+
+    void clear(String location) {
+        snapshots.remove(location);
+        groups.values()
+            .removeIf(location::equals);
+        if (location.equals(defaultLocation)) defaultLocation = "";
+    }
+
+    static ItemStack[] combine(ItemStack[] player, ItemStack[] storage) {
+        ItemStack[] combined = Arrays.copyOf(player, player.length + storage.length);
+        for (int i = 0; i < storage.length; i++) {
+            if (storage[i] != null) combined[player.length + i] = storage[i].copy();
+        }
+        return combined;
+    }
+
+    static InventorySnapshots load(Path file) throws IOException {
+        InventorySnapshots store = new InventorySnapshots();
+        if (!Files.exists(file)) return store;
+        NBTTagCompound root = CompressedStreamTools.readCompressed(Files.newInputStream(file));
+        if (root.getInteger("version") != 1) throw new IOException("Unknown inventory snapshot format");
+        NBTTagList records = root.getTagList("snapshots", 10);
+        for (int i = 0; i < records.tagCount(); i++) {
+            NBTTagCompound record = records.getCompoundTagAt(i);
+            NBTTagList items = record.getTagList("items", 10);
+            List<ItemStack> contents = new ArrayList<>();
+            for (int j = 0; j < items.tagCount(); j++) {
+                NBTTagCompound entry = items.getCompoundTagAt(j);
+                Item item = (Item) Item.itemRegistry.getObject(entry.getString("name"));
+                if (item == null || entry.getInteger("count") <= 0) continue;
+                ItemStack stack = new ItemStack(item, entry.getInteger("count"), entry.getInteger("damage"));
+                if (entry.hasKey("tag", 10)) stack.setTagCompound(entry.getCompoundTag("tag"));
+                contents.add(stack);
+            }
+            Snapshot snapshot = new Snapshot(
+                record.getString("location"),
+                record.getString("label"),
+                record.getLong("seen"),
+                contents.toArray(new ItemStack[0]));
+            snapshot.missing = record.getBoolean("missing");
+            store.snapshots.put(snapshot.location, snapshot);
+        }
+        NBTTagList links = root.getTagList("groups", 10);
+        for (int i = 0; i < links.tagCount(); i++) {
+            NBTTagCompound entry = links.getCompoundTagAt(i);
+            if (store.snapshots.containsKey(entry.getString("location")))
+                store.groups.put(entry.getString("group"), entry.getString("location"));
+        }
+        store.defaultLocation = root.getString("default");
+        return store;
+    }
+
+    void save(Path file) throws IOException {
+        NBTTagCompound root = new NBTTagCompound();
+        root.setInteger("version", 1);
+        root.setString("default", defaultLocation);
+        NBTTagList records = new NBTTagList();
+        for (Snapshot snapshot : snapshots.values()) {
+            NBTTagCompound record = new NBTTagCompound();
+            record.setString("location", snapshot.location);
+            record.setString("label", snapshot.label);
+            record.setLong("seen", snapshot.seen);
+            record.setBoolean("missing", snapshot.missing);
+            NBTTagList items = new NBTTagList();
+            for (ItemStack stack : snapshot.contents) {
+                if (stack == null || stack.stackSize <= 0) continue;
+                NBTTagCompound entry = new NBTTagCompound();
+                entry.setString("name", Item.itemRegistry.getNameForObject(stack.getItem()));
+                entry.setInteger("count", stack.stackSize);
+                entry.setInteger("damage", stack.getItemDamage());
+                if (stack.hasTagCompound()) entry.setTag("tag", stack.getTagCompound());
+                items.appendTag(entry);
+            }
+            record.setTag("items", items);
+            records.appendTag(record);
+        }
+        root.setTag("snapshots", records);
+        NBTTagList links = new NBTTagList();
+        groups.forEach((group, location) -> {
+            NBTTagCompound entry = new NBTTagCompound();
+            entry.setString("group", group);
+            entry.setString("location", location);
+            links.appendTag(entry);
+        });
+        root.setTag("groups", links);
+        Files.createDirectories(file.getParent());
+        Path tmp = Files.createTempFile(file.getParent(), "inventory-", ".nbt");
+        try {
+            CompressedStreamTools.writeCompressed(root, Files.newOutputStream(tmp));
+            try {
+                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
+                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+    }
+}

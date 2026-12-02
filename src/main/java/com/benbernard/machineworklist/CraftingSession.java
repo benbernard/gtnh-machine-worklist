@@ -206,9 +206,8 @@ final class CraftingSession {
             WorklistPlan.Step current = null;
             long availableBatches;
             if (chain != null) {
-                CraftingChain.Selection selection = chain.inspect(
-                    CraftingInventory.snapshot(container),
-                    step -> CraftingAvailability.inspect(container, step));
+                CraftingChain.Selection selection = chain
+                    .inspect(owner.availableInventory(), step -> CraftingAvailability.inspect(container, step));
                 if (selection.next == null) {
                     finish(selection.stoppedReason());
                     return false;
@@ -216,7 +215,7 @@ final class CraftingSession {
                 current = selection.next;
                 availableBatches = selection.batches;
             } else {
-                for (WorklistPlan.Step step : plan.calculate(CraftingInventory.snapshot(container)))
+                for (WorklistPlan.Step step : plan.calculate(owner.availableInventory()))
                     if (step.id.equals(recipe)) current = step;
                 if (current == null) {
                     finish("No work remains for this recipe.");
