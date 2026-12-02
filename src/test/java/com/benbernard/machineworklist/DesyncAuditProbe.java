@@ -122,18 +122,22 @@ public final class DesyncAuditProbe {
         try {
             // Unrelated world traffic can already be queued ahead of the inventory response.
             for (int i = 0; i < 2500; i++) c.channel.writeInbound(new S32PacketConfirmTransaction(8, (short) i, true));
+            c.snapshot(7, 1);
+            c.cursor(); // these arrived before the request and cannot settle it
             c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 23, true));
             c.channel.writeInbound(new S2FPacketSetSlot(7, 1, null));
+            assertEquals(1, c.requests);
+            assertEquals(0, c.confirmationsApplied);
             c.network.processReceivedPackets();
             assertFalse(c.transactions.ready());
             c.network.processReceivedPackets();
             assertFalse(c.transactions.ready());
-            assertEquals(0, c.requests);
+            assertEquals(1, c.requests);
             assertEquals(2002, c.confirmationsApplied);
             assertEquals(0, c.slotsApplied);
             c.network.processReceivedPackets();
             assertEquals(2501, c.confirmationsApplied);
-            assertEquals(1, c.slotsApplied);
+            assertEquals(2, c.slotsApplied);
             assertFalse(c.transactions.ready());
             assertEquals(1, c.requests);
             c.snapshot(7, 1);

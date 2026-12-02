@@ -112,9 +112,15 @@ final class InventorySnapshots {
 
     ItemStack[] accounting(String group, ItemStack[] player, ItemStack[] live,
         java.util.function.Predicate<Snapshot> missing) {
+        return accounting(group, player, live, missing, java.util.function.UnaryOperator.identity());
+    }
+
+    ItemStack[] accounting(String group, ItemStack[] player, ItemStack[] live,
+        java.util.function.Predicate<Snapshot> missing, java.util.function.UnaryOperator<ItemStack[]> selectStock) {
         if (live != null) return live;
         Snapshot snapshot = selected(group);
-        return snapshot == null || missing.test(snapshot) ? player : combine(player, snapshot.contents);
+        return snapshot == null || missing.test(snapshot) ? player
+            : combine(player, selectStock.apply(snapshot.contents));
     }
 
     private static boolean equal(ItemStack[] first, ItemStack[] second) {

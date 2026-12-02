@@ -356,7 +356,7 @@ public class WorklistScreen extends WorklistGui {
     }
 
     ItemStack[] availableInventory() {
-        return storage.accounting(parent, inventoryGroup());
+        return storage.accounting(parent, inventoryGroup(), plan);
     }
 
     private ItemStack[] copyInventory() {
