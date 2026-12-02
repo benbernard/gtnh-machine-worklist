@@ -1,0 +1,30 @@
+# Remembered storage in GTNH 2.8.4
+
+Open a supported container, press **F10**, and choose **Snapshot** from the worklist. The worklist shows the live container first. Away from it, **Remembered** shows the source, dimension, coordinates and age as the worklist combines its contents with the player's current inventory.
+
+The Diamond Compartment in GTNH 2.8.4 comes from Binnie Core 2.5.24. Its 400 storage slots span eight tabs. The mod uses the slot data the compartment synchronizes to the client and waits for the full window before enabling Snapshot. Other supported block storage includes vanilla chests, Iron Chests and placed Adventure Backpacks. Tinkers' stations still count their exposed live storage and can take snapshots if that storage exposes the complete block inventory. Held and worn Adventure Backpacks retain their live storage behavior.
+
+**Snapshots** opens the management screen. **Set default** applies the chosen snapshot to all worklists when they have no live storage. **Unset default** restores each worklist's own snapshot. **Clear snapshot** forgets the chosen container and clears its default and worklist references. Reopening any saved container refreshes its contents automatically. The file lives in the Minecraft instance's config/machineworklist/inventory directory and is keyed by the local save folder or server address. The two halves of a vanilla double chest share one location.
+
+A moved container has a new location. If the client sees the old block missing, the worklist stops crediting its stored contents. While the location is outside loaded chunks, the worklist assumes it is unchanged. Opening the container again refreshes the known location. A replacement of the same block type at the same coordinates is identified by that location.
+
+The plan may count items twice if they were moved from remembered storage into the player's inventory after the last refresh. Reopen the container to refresh. Crafting actions check physical ingredients and output space independently of planning stock.
+
+## Automated checks
+
+The JDK 25 Gradle build ran 103 tests. Six new fixtures cover current player inventory plus snapshot, live precedence, physical crafting readiness, refresh including empty storage, default/unset/clear, a 500-stack NBT round trip, per-world isolation, double-chest identity, removed or moved storage, and a full-window packet seen by both snapshot refresh and crafting synchronization.
+
+## Real client checks
+
+The GTNH 2.8.4 Java 17–25 distribution ran under Xvfb at 1152×720 with Java 25, using a disposable single-player world and the production-format JAR. CraftPresence was disabled in the test instance. No production save or multiplayer server was used.
+
+| Check | Observed result |
+| --- | --- |
+| Attach and save | Four crafting tables in the last slot of the eighth Diamond Compartment tab reduced the eight-table example to four remaining. The worklist showed the live source and saved it with **Snapshot**. |
+| Walk away and restart | Away from the compartment, four tables remained and the four logs and flint in player inventory made two runs ready. The same remembered stock, location, and advancing age appeared after a full client restart. |
+| Craft with current inventory | **F** crafted one table through the worklist. The client log confirmed one verified batch. The player retained two flint and two logs with an empty grid, and reopening showed three runs remaining and one ready. |
+| Reopen and refresh | Reopening the compartment updated the saved timestamp before any Snapshot click. Depositing two tables brought the compartment to six and emptied the player's stack. Walking away again showed two runs remaining from the automatically refreshed stock. |
+| Default and unset | A newly created NEI group for one table showed no work with the Diamond Compartment default. Unsetting it restored one run in that group. |
+| Override, remove, and clear | With the default set again, opening an empty vanilla double chest restored the one run. Snapshotting one half and opening the other recognized the same saved location. Removing one half of the disposable chest flagged the snapshot as missing. Clearing the snapshot also unset that default. |
+
+Early client passes exposed an event-handler access error and a conflict between the snapshot and crafting packet observers. Both were corrected before the restart, crafting, refresh, default and double-chest checks above. The JAR for those checks had SHA-256 a5faec316330f4b1e7c4ff31ef04d2883da7983251bcce5f4ee3b458f3a33a30. The live audit covered Binnie and vanilla storage in single-player. Iron Chests, Tinkers' stations, placed Adventure Backpacks and multiplayer snapshot behavior were not exercised in this client audit.
