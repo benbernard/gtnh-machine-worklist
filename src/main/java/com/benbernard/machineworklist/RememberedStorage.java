@@ -330,7 +330,7 @@ final class RememberedStorage {
         return snapshot.missing || mc.theWorld != null && ContainerLocation.missing(mc.theWorld, snapshot.location);
     }
 
-    ItemStack[] accounting(GuiScreen parent, String group) {
+    ItemStack[] accounting(GuiScreen parent, String group, WorklistPlan plan) {
         load(Minecraft.getMinecraft());
         ItemStack[] playerAndGridStorage = CraftingInventory.snapshot(parent);
         Attachment live = attachment(parent);
@@ -343,6 +343,6 @@ final class RememberedStorage {
                 liveStock = InventorySnapshots.combine(playerAndGridStorage, storage.toArray(new ItemStack[0]));
             }
         }
-        return store.accounting(group, playerAndGridStorage, liveStock, this::missing);
+        return store.accounting(group, playerAndGridStorage, liveStock, this::missing, plan::relevantRememberedStock);
     }
 }

@@ -15,10 +15,13 @@ public class CraftingTransactionsTest {
         batch.confirmed((short) 24, true);
         batch.seal();
         assertFalse(batch.finished());
+        assertFalse(batch.requestSnapshot());
+        assertFalse(batch.snapshotRequested());
         batch.confirmed((short) 25, true);
         assertTrue(batch.finished());
         assertFalse(batch.ready());
         assertTrue(batch.requestSnapshot());
+        assertTrue(batch.snapshotRequested());
         batch.contentsApplied();
         assertFalse(batch.ready());
         batch.cursorApplied();
@@ -34,6 +37,8 @@ public class CraftingTransactionsTest {
         batch.confirmed((short) 67, false);
         assertTrue(batch.finished());
         assertTrue(batch.rejected());
+        assertFalse(batch.requestSnapshot());
+        assertFalse(batch.snapshotRequested());
         assertFalse(batch.ready());
     }
 

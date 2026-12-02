@@ -14,7 +14,7 @@ import net.minecraft.network.play.server.S2FPacketSetSlot;
 import net.minecraft.network.play.server.S30PacketWindowItems;
 import net.minecraft.network.play.server.S32PacketConfirmTransaction;
 
-import codechicken.nei.NEICPH;
+import codechicken.lib.packet.PacketCustom;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -30,18 +30,32 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         private final Set<Short> pending = new HashSet<>();
         private boolean sealed;
         private boolean rejected;
+        private boolean rejectionApplied;
         private boolean requested;
         private boolean contents;
         private boolean cursor;
 
         synchronized void sent(short id) {
             // A manual/other-mod click after submission invalidates this request's accounting.
-            if (sealed) rejected = true;
+            if (sealed) {
+                rejected = true;
+                rejectionApplied = true;
+            }
             pending.add(id);
         }
 
-        synchronized void confirmed(short id, boolean accepted) {
-            if (pending.remove(id) && !accepted) rejected = true;
+        synchronized boolean confirmed(short id, boolean accepted) {
+            if (!pending.remove(id) || accepted) return false;
+            rejected = true;
+            return true;
+        }
+
+        synchronized void applyRejection() {
+            rejectionApplied = true;
+        }
+
+        synchronized boolean rejectionApplied() {
+            return rejectionApplied;
         }
 
         synchronized void seal() {
@@ -66,6 +80,10 @@ final class CraftingTransactions extends ChannelDuplexHandler {
             return true;
         }
 
+        synchronized boolean snapshotRequested() {
+            return requested && !rejected;
+        }
+
         synchronized void contentsApplied() {
             if (requested) {
                 contents = true;
@@ -86,7 +104,16 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     private volatile boolean closed;
 
     CraftingTransactions(NetworkManager manager, Container container) {
-        this(manager, container.windowId, container.inventorySlots.size(), NEICPH::sendRequestContainer);
+        this(manager, container.windowId, container.inventorySlots.size());
+    }
+
+    private CraftingTransactions(NetworkManager manager, int window, int slots) {
+        this(manager, window, slots, () -> {
+            // Same window-size request as NEICPH.sendRequestContainer, without reading the GUI from Netty.
+            PacketCustom request = new PacketCustom("NEI", 16);
+            request.writeInt(slots);
+            manager.scheduleOutboundPacket(request.toPacket());
+        });
     }
 
     CraftingTransactions(NetworkManager manager, int window, int slots, Runnable requestSnapshot) {
@@ -112,20 +139,23 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     void seal() {
         Batch current = batch;
         channel.eventLoop()
-            .execute(current::seal);
+            .execute(() -> {
+                current.seal();
+                requestSnapshot(current);
+            });
     }
 
     boolean ready() {
         Batch current = batch;
-        if (closed || current == null) return false;
-        // Called on the client thread. All clicks have now been applied/acknowledged in order.
-        // NEI replies with S30 contents followed by S2F cursor; observe both after vanilla applies them.
-        if (current.requestSnapshot()) requestSnapshot.run();
-        return current.ready();
+        return !closed && current != null && current.ready();
+    }
+
+    private void requestSnapshot(Batch current) {
+        if (!closed && batch == current && current.requestSnapshot()) requestSnapshot.run();
     }
 
     boolean rejected() {
-        return batch != null && batch.rejected();
+        return batch != null && batch.rejectionApplied();
     }
 
     void close() {
@@ -150,9 +180,19 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     public void channelRead(ChannelHandlerContext context, Object message) throws Exception {
         Batch current = batch;
         Object original = message instanceof AppliedPacket ? ((AppliedPacket) message).original : message;
-        if (current != null
-            && (original instanceof S32PacketConfirmTransaction || original instanceof S30PacketWindowItems
-                || original instanceof S2FPacketSetSlot)) {
+        if (current != null && original instanceof S32PacketConfirmTransaction) {
+            S32PacketConfirmTransaction confirmation = (S32PacketConfirmTransaction) original;
+            if (confirmation.func_148889_c() == window) {
+                if (current.confirmed(confirmation.func_148890_d(), confirmation.func_148888_e())) {
+                    super.channelRead(context, new AppliedPacket((Packet) message, current::applyRejection));
+                    return;
+                }
+                // The server has applied the clicks. Request its contents before the next client tick.
+                requestSnapshot(current);
+            }
+        }
+        if (current != null && current.snapshotRequested()
+            && (original instanceof S30PacketWindowItems || original instanceof S2FPacketSetSlot)) {
             // Forward any existing callback too. Both observers run after the same vanilla application.
             super.channelRead(context, new AppliedPacket((Packet) message, () -> applied(current, (Packet) original)));
         } else super.channelRead(context, message);
@@ -160,11 +200,7 @@ final class CraftingTransactions extends ChannelDuplexHandler {
 
     private void applied(Batch current, Packet packet) {
         if (closed || batch != current) return;
-        if (packet instanceof S32PacketConfirmTransaction) {
-            S32PacketConfirmTransaction confirmation = (S32PacketConfirmTransaction) packet;
-            if (confirmation.func_148889_c() == window)
-                current.confirmed(confirmation.func_148890_d(), confirmation.func_148888_e());
-        } else if (packet instanceof S30PacketWindowItems) {
+        if (packet instanceof S30PacketWindowItems) {
             S30PacketWindowItems contents = (S30PacketWindowItems) packet;
             if (contents.func_148911_c() == window && contents.func_148910_d().length == slots)
                 current.contentsApplied();

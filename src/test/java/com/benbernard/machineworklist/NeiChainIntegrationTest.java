@@ -59,6 +59,7 @@ public class NeiChainIntegrationTest {
             "fluidContainersUseMillibucketsAndPreserveRealInventory",
             "multipleInventoryStacksAreAllAvailable",
             "rememberedInventoryUsesCurrentPlayerAndLiveOverrides",
+            "rememberedInventoryPlanningKeepsRelevantStockAfterRefresh",
             "rememberedInventoryRefreshesOnlySavedLocationAndHandlesEmpty",
             "rememberedInventoryDefaultCanBeUnsetOrCleared",
             "rememberedInventoryRoundTripKeepsWorldsAndNbtSeparate",
@@ -775,6 +776,33 @@ public class NeiChainIntegrationTest {
         assertTrue(refresh(storage, saved("chest", 6), true));
         assertEquals(0, storage.selected("example").contents.length);
         assertEquals(6, storage.selected("example").seen);
+    }
+
+    public void rememberedInventoryPlanningKeepsRelevantStockAfterRefresh() {
+        List<BookmarkItem> recipes = new ArrayList<>();
+        RecipeId target = recipe(recipes, "snapshot target", Items.diamond, 1, 12, Items.gold_ingot, 1);
+        WorklistPlan plan = new WorklistPlan(1, recipes);
+        InventorySnapshots storage = new InventorySnapshots();
+        ItemStack[] contents = new ItemStack[400];
+        Arrays.fill(contents, new ItemStack(Items.coal, 64));
+        contents[0] = new ItemStack(Items.gold_ingot, 5);
+        contents[399] = new ItemStack(Items.diamond, 4);
+        storage.capture(saved("chest", 1, contents), "group");
+        ItemStack[] player = { new ItemStack(Items.diamond, 3) };
+        ItemStack[] planning = storage.accounting("group", player, null, stack -> false, plan::relevantRememberedStock);
+        assertEquals(3, planning.length);
+        assertEquals(5, runs(plan.remainingChain(planning), target));
+        assertEquals(400, storage.selected("group").contents.length);
+
+        assertTrue(refresh(storage, saved("chest", 2, new ItemStack(Items.diamond, 1)), true));
+        planning = storage.accounting("group", player, null, stack -> false, plan::relevantRememberedStock);
+        assertEquals(2, planning.length);
+        assertEquals(8, runs(plan.remainingChain(planning), target));
+
+        List<BookmarkItem> fluidRecipes = new ArrayList<>();
+        recipe(fluidRecipes, "fluid target", Items.diamond, 1, 1, Items.water_bucket, 1);
+        ItemStack[] fluidStock = { new ItemStack(Items.potionitem) };
+        assertSame(fluidStock, new WorklistPlan(1, fluidRecipes).relevantRememberedStock(fluidStock));
     }
 
     public void rememberedInventoryDefaultCanBeUnsetOrCleared() {

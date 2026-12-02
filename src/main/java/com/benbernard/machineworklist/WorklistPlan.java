@@ -7,8 +7,10 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
@@ -25,6 +27,8 @@ public final class WorklistPlan {
 
     public final int groupId;
     private final List<BookmarkItem> source;
+    private ItemStack[] rememberedStock;
+    private ItemStack[] relevantRememberedStock;
     private Map<RecipeId, Long> requestedRoots;
     final Map<String, Long> completed = new LinkedHashMap<>();
     String progressWarning;
@@ -37,6 +41,30 @@ public final class WorklistPlan {
         for (BookmarkItem item : source) {
             this.source.add(new MatchingBookmarkItem(item));
         }
+    }
+
+    ItemStack[] relevantRememberedStock(ItemStack[] contents) {
+        if (rememberedStock == contents) return relevantRememberedStock;
+        ItemStack[] relevant = selectRememberedStock(contents);
+        rememberedStock = contents;
+        relevantRememberedStock = relevant;
+        return relevant;
+    }
+
+    private ItemStack[] selectRememberedStock(ItemStack[] contents) {
+        Set<Item> types = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (BookmarkItem item : source) {
+            if (StackInfo.getFluid(item.itemStack) != null) return contents;
+            types.add(item.itemStack.getItem());
+            for (ItemStack alternative : item.permutations.values()) {
+                // Equivalent fluids can come from different container items.
+                if (StackInfo.getFluid(alternative) != null) return contents;
+                types.add(alternative.getItem());
+            }
+        }
+        List<ItemStack> relevant = new ArrayList<>();
+        for (ItemStack stack : contents) if (stack != null && types.contains(stack.getItem())) relevant.add(stack);
+        return relevant.toArray(new ItemStack[0]);
     }
 
     public static WorklistPlan capture(BookmarkGrid grid, int groupId) {
