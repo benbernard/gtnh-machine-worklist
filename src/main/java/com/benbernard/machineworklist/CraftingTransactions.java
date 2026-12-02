@@ -167,6 +167,11 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         if (!closed && batch == current && current.requestSnapshot()) requestSnapshot.run();
     }
 
+    boolean refusing() {
+        Batch current = batch;
+        return current != null && current.rejected();
+    }
+
     boolean rejected() {
         return batch != null && batch.rejectionApplied();
     }

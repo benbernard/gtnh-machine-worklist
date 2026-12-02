@@ -92,7 +92,11 @@ final class CraftingAvailability {
                         "Need " + (needed - available)
                             + " more "
                             + WorklistGui.itemName(input.itemStack)
-                            + (input.factor == 0 ? " (reusable tool)." : " for one batch."));
+                            + (input.factor == 0 || input.permutations.values()
+                                .stream()
+                                .anyMatch(CraftingToolUses::reusable)
+                                    ? " (usable tool). Supply a spare or bookmark its recipe."
+                                    : " for one batch."));
                     named = true;
                 }
             }

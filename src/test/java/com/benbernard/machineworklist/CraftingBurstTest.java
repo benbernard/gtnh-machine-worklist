@@ -1,6 +1,8 @@
 package com.benbernard.machineworklist;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -13,21 +15,21 @@ public class CraftingBurstTest {
     public void yieldsAfterASlowTransferWithoutSubmittingAnother() {
         AtomicLong clock = new AtomicLong();
         AtomicInteger calls = new AtomicInteger();
-        CraftingBurst.run(maximum -> {
+        assertTrue(CraftingBurst.run(maximum -> {
             calls.incrementAndGet();
             clock.addAndGet(CraftingBurst.BUDGET_NANOS + 1);
             return true;
-        }, clock::get);
+        }, clock::get));
         assertEquals(1, calls.get());
     }
 
     @Test
     public void limitsWorkEvenWhenTheClockDoesNotAdvance() {
         AtomicInteger submitted = new AtomicInteger();
-        CraftingBurst.run(maximum -> {
+        assertFalse(CraftingBurst.run(maximum -> {
             submitted.addAndGet(maximum);
             return true;
-        }, () -> 0);
+        }, () -> 0));
         assertEquals(512, submitted.get());
     }
 

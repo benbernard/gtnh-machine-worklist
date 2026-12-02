@@ -14,13 +14,14 @@ final class CraftingBurst {
         boolean craftNext(int maximumBatches);
     }
 
-    static void run(Transfer transfer, LongSupplier clock) {
+    static boolean run(Transfer transfer, LongSupplier clock) {
         long started = clock.getAsLong();
         for (int i = 0; i < MAX_TRANSFERS; i++) {
-            if (!transfer.craftNext(MAX_BATCHES)) return;
+            if (!transfer.craftNext(MAX_BATCHES)) return false;
             // A single NEI call cannot be interrupted; the time budget applies between calls.
-            if (clock.getAsLong() - started >= BUDGET_NANOS) return;
+            if (clock.getAsLong() - started >= BUDGET_NANOS) return i + 1 < MAX_TRANSFERS;
         }
+        return false;
     }
 
     static int verifiedBatches(long before, long after, long outputPerBatch, int requested) {

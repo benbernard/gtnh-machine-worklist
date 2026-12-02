@@ -29,6 +29,7 @@ final class CraftingSession {
 
         final CraftingChain prediction;
         long batches;
+        int transfers;
         ItemStack[] expected;
         boolean started;
         boolean failed;
@@ -225,12 +226,22 @@ final class CraftingSession {
         // Backpack overlays and recorded credits still depend on per-transfer authoritative state.
         if (plan.completed.isEmpty() && (type == ContainerPlayer.class || type == ContainerWorkbench.class
             || CraftingInventory.station(container))) {
-            PendingBurst submission = new PendingBurst(chain);
-            CraftingBurst.run(maximum -> advanceBatch(maximum, submission), System::nanoTime);
+            PendingBurst submission = burst == null ? new PendingBurst(chain) : burst;
+            // A server update may replace some of our prediction between client ticks.
+            // In that case, finish the submitted batch before planning from the new stock.
+            if (submission.started && (transactions.refusing() || !EntryFeedback.reasons(container)
+                .isEmpty() || !matchesWindow(container.inventorySlots, submission.expected))) {
+                awaitTransfer();
+                return;
+            }
+            boolean more = CraftingBurst.run(maximum -> {
+                if (!advanceBatch(maximum, submission)) return false;
+                return ++submission.transfers < CraftingBurst.MAX_TRANSFERS;
+            }, System::nanoTime);
             if (active == this && submission.started) {
                 submission.expected = windowContents(container.inventorySlots);
                 burst = submission;
-                awaitTransfer();
+                if (!more) awaitTransfer();
             }
         } else advanceBatch(CraftingBurst.MAX_BATCHES, null);
     }
@@ -286,7 +297,7 @@ final class CraftingSession {
             net.minecraft.item.ItemStack[] beforeInventory = CraftingInventory.snapshot(container);
             if (submission != null) submission.started = true;
             RecipeHandlerRef handler = RecipeHandlerRef.of(current.id);
-            CraftingToolReturns toolReturns = CraftingToolReturns.capture(container, current, handler);
+            CraftingToolReturns toolReturns = CraftingToolReturns.capture(container, current);
             boolean crafted = CraftingInventory.craft(handler, container, batches);
             if (toolReturns != null) {
                 CraftingToolReturns.Result returned = toolReturns.restore(CraftingSpace.transfer(container), batches);

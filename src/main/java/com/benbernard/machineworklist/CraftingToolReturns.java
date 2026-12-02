@@ -12,7 +12,6 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
 import codechicken.nei.bookmark.BookmarkItem;
-import codechicken.nei.recipe.RecipeHandlerRef;
 
 /** Returns observed reusable tools without taking an indistinguishable tool from player stock. */
 final class CraftingToolReturns {
@@ -33,9 +32,9 @@ final class CraftingToolReturns {
         this.tools = tools;
     }
 
-    static CraftingToolReturns capture(GuiContainer gui, WorklistPlan.Step step, RecipeHandlerRef handler) {
+    static CraftingToolReturns capture(GuiContainer gui, WorklistPlan.Step step) {
         boolean backpack = CraftingInventory.backpack(gui);
-        if ((!backpack && !CraftingInventory.station(gui)) || CraftingSpace.returnedSlots(handler) == 0) return null;
+        if (!backpack && !CraftingInventory.station(gui)) return null;
         EntityPlayer player = gui.mc.thePlayer;
         List<Slot> storage = ContainerStorage.outputSlots(gui.inventorySlots, backpack);
         List<Slot> playerSlots = new ArrayList<>();
@@ -56,17 +55,21 @@ final class CraftingToolReturns {
 
     static CraftingToolReturns capture(List<Slot> playerSlots, List<Slot> storage, EntityPlayer player,
         Predicate<ItemStack> ingredient) {
-        Map<Slot, ItemStack> before = new LinkedHashMap<>();
-        for (Slot slot : playerSlots) before.put(slot, copy(slot.getStack()));
-        for (Slot slot : storage) before.put(slot, copy(slot.getStack()));
         List<Slot> tools = new ArrayList<>();
-        before.forEach(
-            (slot, stack) -> {
-                if (CraftingToolUses.canReturn(stack) && slot.canTakeStack(player) && ingredient.test(stack))
-                    tools.add(slot);
-            });
-        return tools.stream()
-            .anyMatch(storage::contains) ? new CraftingToolReturns(storage, before, tools) : null;
+        for (Slot slot : storage) if (matches(slot, player, ingredient)) tools.add(slot);
+        if (tools.isEmpty()) return null;
+        Map<Slot, ItemStack> before = new LinkedHashMap<>();
+        for (Slot slot : storage) before.put(slot, copy(slot.getStack()));
+        for (Slot slot : playerSlots) {
+            before.put(slot, copy(slot.getStack()));
+            if (matches(slot, player, ingredient)) tools.add(slot);
+        }
+        return new CraftingToolReturns(storage, before, tools);
+    }
+
+    private static boolean matches(Slot slot, EntityPlayer player, Predicate<ItemStack> ingredient) {
+        ItemStack stack = slot.getStack();
+        return CraftingToolUses.canReturn(stack) && slot.canTakeStack(player) && ingredient.test(stack);
     }
 
     Result restore(CraftingSpace.Transfer transfer, int batches) {
