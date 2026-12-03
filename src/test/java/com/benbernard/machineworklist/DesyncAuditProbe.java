@@ -575,7 +575,8 @@ public final class DesyncAuditProbe {
                 Slot second = window.getSlot(1);
                 first.putStack(new net.minecraft.item.ItemStack(tool));
                 second.putStack(new net.minecraft.item.ItemStack(tool));
-                CraftingToolReturns returns = new CraftingToolReturns(window.inventorySlots);
+                CraftingToolReturns returns = CraftingToolReturns.capture(gui);
+                assertNotNull(returns);
                 ToolTrackingOverlay overlay = new ToolTrackingOverlay(5, 11, returns) {
 
                     @Override

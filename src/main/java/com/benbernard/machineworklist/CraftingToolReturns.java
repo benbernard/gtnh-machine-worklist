@@ -42,9 +42,10 @@ final class CraftingToolReturns {
         this.slots = slots;
     }
 
-    static CraftingToolReturns capture(GuiContainer gui, WorklistPlan.Step step) {
-        if (step.inputs.stream()
-            .noneMatch(input -> CraftingToolUses.canReturn(input.itemStack))) return null;
+    static CraftingToolReturns capture(GuiContainer gui) {
+        // Recipe representatives can be disposable ore-equivalent tools. Inspect physical supplies.
+        if (gui.inventorySlots.inventorySlots.stream()
+            .noneMatch(slot -> CraftingToolUses.canReturn(slot.getStack()))) return null;
         return new CraftingToolReturns(gui.inventorySlots.inventorySlots);
     }
 
@@ -58,6 +59,7 @@ final class CraftingToolReturns {
     /** NEI visits one source at a time; all of that source's clicks finish before the next visit. */
     void movingFrom(Slot next) {
         filled();
+        if (!CraftingToolUses.canReturn(next.getStack())) return;
         source = next;
         sourceBefore = copy(next.getStack());
         for (Slot slot : gridBefore.keySet()) gridBefore.put(slot, copy(slot.getStack()));

@@ -303,7 +303,7 @@ final class CraftingSession {
             net.minecraft.item.ItemStack[] beforeInventory = CraftingInventory.snapshot(container);
             if (submission != null) submission.started = true;
             RecipeHandlerRef handler = RecipeHandlerRef.of(current.id);
-            CraftingToolReturns toolReturns = CraftingToolReturns.capture(container, current);
+            CraftingToolReturns toolReturns = CraftingToolReturns.capture(container);
             boolean crafted = CraftingInventory.craft(handler, container, batches, toolReturns);
             if (toolReturns != null) {
                 CraftingToolReturns.Result returned = toolReturns.restore(CraftingSpace.transfer(container), batches);
