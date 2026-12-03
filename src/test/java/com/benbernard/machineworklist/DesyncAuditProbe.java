@@ -112,6 +112,18 @@ public final class DesyncAuditProbe {
             Container window = c.mc.thePlayer.openContainer;
             CraftingBaseline baseline = new CraftingBaseline(c.network);
             baseline.window(window);
+            baselineReply(c, window);
+            assertFalse("An unsolicited full update cannot create an initial baseline", baseline.take(window, null));
+            baselineRequest(c, window);
+            baselineReply(c, window);
+            c.channel.writeInbound(new S30PacketWindowItems(window.windowId, java.util.Collections.emptyList()));
+            c.network.processReceivedPackets();
+            assertFalse("A full refresh still needs its own cursor", baseline.take(window, null));
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            c.network.processReceivedPackets();
+            assertTrue("A server update can refresh an already proven baseline", baseline.take(window, null));
+            baselineReply(c, window);
+            assertFalse("An unsolicited update cannot resurrect a consumed baseline", baseline.take(window, null));
             baselineRequest(c, window); // A
             baselineRequest(c, window); // B
             baselineReply(c, window); // A cannot complete B

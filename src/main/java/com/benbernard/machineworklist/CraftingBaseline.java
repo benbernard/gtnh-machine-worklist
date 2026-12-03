@@ -319,7 +319,24 @@ final class CraftingBaseline extends ChannelDuplexHandler {
                 S30PacketWindowItems full = (S30PacketWindowItems) original;
                 incoming = null;
                 Readback first = readbacks.peekFirst();
-                if (first != null && first.window.windowId == full.func_148911_c()) incoming = readbacks.removeFirst();
+                if (first != null && first.window.windowId == full.func_148911_c()) {
+                    incoming = readbacks.removeFirst();
+                } else if (first == null && container != null
+                    && full.func_148911_c() == container.windowId
+                    && contents != null
+                    && cursorKnown
+                    && !blocked
+                    && !ambiguous
+                    && pending.isEmpty()
+                    && latest != null
+                    && latest.epoch == epoch
+                    && latest.lifetime == lifetime) {
+                        // Like an applied slot delta, a full update may refresh an existing proof.
+                        // It cannot invent a baseline after consumption, mutation or uncertainty.
+                        incoming = latest;
+                        incoming.contents = null;
+                        invalidate(false); // require this update's cursor before publishing it
+                    }
                 response = incoming;
             } else if (original instanceof S2FPacketSetSlot && ((S2FPacketSetSlot) original).func_149175_c() == -1
                 && ((S2FPacketSetSlot) original).func_149173_d() == -1) {
