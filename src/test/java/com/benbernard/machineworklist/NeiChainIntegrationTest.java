@@ -84,6 +84,7 @@ public class NeiChainIntegrationTest {
             "equalReturnedToolsKeepBothRecordedOrigins",
             "playerToolReturnsToItsRecordedSlot",
             "overlayRecordsEqualToolSourcesDuringActualFill",
+            "returnedToolCandidatesExcludeBackpackMirrorsAndUtilitySlots",
             "rememberedToolsRemainSeparateWithoutWithdrawalEvidence",
             "oreToolPermutationsCanSupplyDifferentPhysicalTools",
             "chainRebuildsBrokenToolFromItsBookmarkedRecipe",
@@ -234,6 +235,32 @@ public class NeiChainIntegrationTest {
                 Arrays.asList(65, 66, 67, 73, 74, 75, 81, 82, 83)
                     .contains(i),
                 cleanup.contains(slots.get(i)));
+        }
+    }
+
+    public void returnedToolCandidatesExcludeBackpackMirrorsAndUtilitySlots() {
+        net.minecraft.inventory.Container container = new net.minecraft.inventory.Container() {
+
+            public boolean canInteractWith(net.minecraft.entity.player.EntityPlayer player) {
+                return true;
+            }
+        };
+        for (int i = 0; i < 100; i++) {
+            net.minecraft.inventory.Slot slot = new net.minecraft.inventory.Slot(null, i, 0, 0);
+            slot.slotNumber = i;
+            container.inventorySlots.add(slot);
+        }
+        List<net.minecraft.inventory.Slot> physical = CraftingToolReturns.physicalSlots(container, true);
+        assertEquals(75, physical.size());
+        for (int i = 0; i < 100; i++) assertEquals(
+            i < 36 || i >= 36 && i < 84
+                && !Arrays.asList(65, 66, 67, 73, 74, 75, 81, 82, 83)
+                    .contains(i),
+            physical.contains(container.getSlot(i)));
+        TableFixture table = new TableFixture(122);
+        for (net.minecraft.inventory.Slot slot : CraftingToolReturns.physicalSlots(table, false)) {
+            assertFalse(slot.inventory instanceof net.minecraft.inventory.InventoryCrafting);
+            assertFalse(slot instanceof net.minecraft.inventory.SlotCrafting);
         }
     }
 

@@ -44,9 +44,25 @@ final class CraftingToolReturns {
 
     static CraftingToolReturns capture(GuiContainer gui) {
         // Recipe representatives can be disposable ore-equivalent tools. Inspect physical supplies.
-        if (gui.inventorySlots.inventorySlots.stream()
+        List<Slot> physical = physicalSlots(gui.inventorySlots, CraftingInventory.backpack(gui));
+        if (physical.stream()
             .noneMatch(slot -> CraftingToolUses.canReturn(slot.getStack()))) return null;
-        return new CraftingToolReturns(gui.inventorySlots.inventorySlots);
+        return new CraftingToolReturns(physical);
+    }
+
+    static List<Slot> physicalSlots(net.minecraft.inventory.Container container, boolean backpack) {
+        List<Slot> physical = new ArrayList<>();
+        for (Slot slot : container.inventorySlots) {
+            if (backpack) {
+                // The derived matrix and result are previews, not extra copies of returned tools.
+                if (slot.slotNumber < 36
+                    || BackpackLayout.storage(slot.slotNumber) && !BackpackLayout.craftingStorage(slot.slotNumber))
+                    physical.add(slot);
+            } else if (!(slot instanceof net.minecraft.inventory.SlotCrafting)
+                && !(slot.inventory instanceof net.minecraft.inventory.InventoryCrafting)
+                && !(slot.inventory instanceof net.minecraft.inventory.InventoryCraftResult)) physical.add(slot);
+        }
+        return physical;
     }
 
     void beginFill(Set<Slot> grid) {
