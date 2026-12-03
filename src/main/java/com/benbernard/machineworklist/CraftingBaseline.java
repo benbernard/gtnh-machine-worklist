@@ -13,6 +13,7 @@ import net.minecraft.network.play.client.C00PacketKeepAlive;
 import net.minecraft.network.play.client.C03PacketPlayer;
 import net.minecraft.network.play.client.C0APacketAnimation;
 import net.minecraft.network.play.client.C0EPacketClickWindow;
+import net.minecraft.network.play.client.C0FPacketConfirmTransaction;
 import net.minecraft.network.play.server.S2FPacketSetSlot;
 import net.minecraft.network.play.server.S30PacketWindowItems;
 import net.minecraft.network.play.server.S32PacketConfirmTransaction;
@@ -28,6 +29,7 @@ final class CraftingBaseline extends ChannelDuplexHandler {
     private final NetworkManager network;
     private final CraftingQueries queries = new CraftingQueries();
     private final Set<Integer> pending = new HashSet<>();
+    private final Set<Integer> rejections = new HashSet<>();
     private Container container;
     private long generation;
     private int queued;
@@ -162,6 +164,15 @@ final class CraftingBaseline extends ChannelDuplexHandler {
                 C0EPacketClickWindow click = (C0EPacketClickWindow) message;
                 invalidate(false);
                 if (!pending.add(key(click.func_149548_c(), click.func_149547_f()))) blocked = true;
+            } else if (message instanceof C0FPacketConfirmTransaction) {
+                C0FPacketConfirmTransaction reply = (C0FPacketConfirmTransaction) message;
+                invalidate(true);
+                if (rejections.remove(key(reply.func_149532_c(), reply.func_149533_d()))) {
+                    // Vanilla discards clicks while the rejected window is blocked. This ordered reply
+                    // retires only earlier writes for that window; later clicks retain their own IDs.
+                    // A fresh full-window/cursor readback is still required before any baseline reuse.
+                    pending.removeIf(id -> (id >>> 16) == reply.func_149532_c());
+                }
             } else if (!(message instanceof C00PacketKeepAlive || message instanceof C03PacketPlayer
                 || message instanceof C0APacketAnimation
                 || queries.readOnly(message))) {
@@ -203,6 +214,13 @@ final class CraftingBaseline extends ChannelDuplexHandler {
         }
         final long observed;
         synchronized (this) {
+            if (original instanceof S32PacketConfirmTransaction) {
+                S32PacketConfirmTransaction confirmation = (S32PacketConfirmTransaction) original;
+                if (!confirmation.func_148888_e()) {
+                    rejections.add(key(confirmation.func_148889_c(), confirmation.func_148890_d()));
+                    invalidate(true);
+                }
+            }
             queued++;
             observed = generation;
         }

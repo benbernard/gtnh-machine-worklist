@@ -121,6 +121,7 @@ public class NeiChainIntegrationTest {
             "bulkOutputCapacityHandlesNonStackablesAndHugeCounts",
             "chainCraftsThreeStagesAndStopsAtExactTarget",
             "chainPreviewCanReuseInitialStepsButRechecksPhysicalStock",
+            "selectedStartReusesOnlyExactUnchangedStockOnce",
             "predictedChainDoesNotSpendConfirmedBudget",
             "predictedWindowMustMatchExactSlots",
             "chainBatchesRodsBeforeConsumingPartialSupply",
@@ -2041,6 +2042,31 @@ public class NeiChainIntegrationTest {
         assertEquals(target, chain.inspect(preview, NeiChainIntegrationTest::bulkFixtureAvailability).next.id);
         assertNull(chain.inspect(stock(), NeiChainIntegrationTest::bulkFixtureAvailability).next);
         assertEquals(4, chain.inspect(inventory, NeiChainIntegrationTest::bulkFixtureAvailability).batches);
+    }
+
+    public void selectedStartReusesOnlyExactUnchangedStockOnce() throws Exception {
+        List<BookmarkItem> recipes = new ArrayList<>();
+        RecipeId target = recipe(recipes, "initial", Items.gold_ingot, 1, 4, Items.iron_ingot, 1);
+        registerCrafting(recipes);
+        WorklistPlan plan = new WorklistPlan(1, recipes);
+        ItemStack[] inventory = stock(new ItemStack(Items.iron_ingot, 4));
+        WorklistPlan.Step selected = plan.calculate(inventory)
+            .get(0);
+        CraftingStart initial = new CraftingStart(selected, inventory);
+        assertSame(selected, initial.take(target, inventory));
+        assertNull(initial.take(target, inventory));
+        initial = new CraftingStart(selected, inventory);
+        inventory[0].stackSize--;
+        assertNull(initial.take(target, inventory));
+        inventory[0].stackSize++;
+        assertNull(initial.take(target, inventory));
+        initial = new CraftingStart(selected, inventory);
+        inventory[0].setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+        inventory[0].getTagCompound()
+            .setInteger("changed", 1);
+        assertNull(initial.take(target, inventory));
+        assertNull(new CraftingStart(selected, inventory).take(target, stock()));
+        assertNull(new CraftingStart(selected, inventory).take(null, inventory));
     }
 
     public void predictedChainDoesNotSpendConfirmedBudget() throws Exception {

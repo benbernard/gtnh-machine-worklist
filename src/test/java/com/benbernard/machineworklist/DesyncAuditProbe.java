@@ -246,12 +246,24 @@ public final class DesyncAuditProbe {
             assertTrue(baseline.take(window, null)); // skipped wrappers must not leak queued packet accounting
             refresh.run();
             c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 82));
+            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 83));
+            c.channel
+                .writeOutbound(new net.minecraft.network.play.client.C0FPacketConfirmTransaction(7, (short) 82, true));
+            refresh.run();
+            assertFalse(baseline.take(window, null)); // an unsolicited reply cannot retire pending clicks
             c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 82, false));
             c.network.processReceivedPackets();
             c.channel.writeInbound(new S30PacketWindowItems(7, contents));
             c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
             c.network.processReceivedPackets();
             assertFalse(baseline.take(window, null));
+            refresh.run();
+            assertTrue(baseline.take(window, null)); // discarded pre-reply clicks no longer poison the cache
+            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 84));
+            refresh.run();
+            assertFalse(baseline.take(window, null)); // a new post-reply click still needs its own acknowledgment
+            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 84, true));
+            c.network.processReceivedPackets();
             refresh.run();
             assertTrue(baseline.take(window, null));
             setField(CraftingBaseline.class, null, "active", baseline);

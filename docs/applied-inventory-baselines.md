@@ -8,6 +8,10 @@ The observer recognizes NEI's ordered full-window request. It does not poll the 
 
 The transaction observer is installed before reuse is checked. Its adopted baseline still rejects a competing click, and completion still waits for the final authoritative response. Rejection repair, close-key blocking, exact tool origins and storage snapshot accounting retain their existing paths.
 
+A rejected click can cause vanilla to discard subsequent clicks without acknowledging them. Only the matching outbound rejection reply retires those earlier pending clicks for that window. A fresh explicit full-window and cursor readback is then required; later clicks still need their own acknowledgments.
+
+Selected single crafting also reuses the selection calculated during activation once, provided its copied accounting inventory still matches exactly, including counts and NBT. Any change triggers recalculation. Physical readiness, output space, tool returns and final verification are checked as before.
+
 ## Background query exceptions
 
 Unknown outgoing custom messages invalidate the baseline. Three recurring messages in the tested GTNH versions have narrow exceptions, based on their actual handlers:

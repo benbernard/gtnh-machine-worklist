@@ -673,8 +673,12 @@ public class WorklistScreen extends WorklistGui {
         if (button.id == 7) {
             refresh();
             if (canCraftSelected()) {
-                CraftingSession
-                    .start(this, (net.minecraft.client.gui.inventory.GuiContainer) parent, plan, selected.id, 1);
+                CraftingSession.start(
+                    this,
+                    (net.minecraft.client.gui.inventory.GuiContainer) parent,
+                    plan,
+                    selected,
+                    previousInventory);
             } else mc.displayGuiScreen(
                 new InformationScreen(
                     this,

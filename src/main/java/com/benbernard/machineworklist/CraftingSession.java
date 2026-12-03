@@ -21,6 +21,7 @@ final class CraftingSession {
     private final RecipeId recipe;
     private final long requested;
     private CraftingChain chain;
+    private CraftingStart initial;
     private long completed;
     private PendingTransfer pending;
     private PendingBurst burst;
@@ -115,6 +116,15 @@ final class CraftingSession {
 
     static void start(WorklistScreen owner, GuiContainer container, WorklistPlan plan, RecipeId recipe, long count) {
         if (count >= 1 && open(owner, container, plan, recipe, count) && active.reusedBaseline) active.advance();
+    }
+
+    static void start(WorklistScreen owner, GuiContainer container, WorklistPlan plan, WorklistPlan.Step selected,
+        ItemStack[] inventory) {
+        CraftingStart initial = new CraftingStart(selected, inventory);
+        if (open(owner, container, plan, selected.id, 1)) {
+            active.initial = initial;
+            if (active.reusedBaseline) active.advance();
+        }
     }
 
     static void tick() {
@@ -288,8 +298,13 @@ final class CraftingSession {
                 current = selection.next;
                 availableBatches = selection.batches;
             } else {
-                for (WorklistPlan.Step step : plan.calculate(owner.availableInventory()))
-                    if (step.id.equals(recipe)) current = step;
+                ItemStack[] inventory = owner.availableInventory();
+                if (initial != null) {
+                    current = initial.take(recipe, inventory);
+                    initial = null;
+                }
+                if (current == null)
+                    for (WorklistPlan.Step step : plan.calculate(inventory)) if (step.id.equals(recipe)) current = step;
                 if (current == null) return stopPlanning("No work remains for this recipe.", inBurst);
                 CraftingAvailability available = CraftingAvailability.inspect(container, current);
                 if (!available.reasons.isEmpty()) return stopPlanning(available.reasons.get(0), inBurst);
