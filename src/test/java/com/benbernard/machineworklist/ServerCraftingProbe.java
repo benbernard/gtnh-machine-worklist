@@ -106,6 +106,17 @@ final class ServerCraftingProbe {
     }
 
     static void serverProtocolRejectsMalformedRequests() throws Exception {
+        PacketBuffer hello = CraftingProtocol.start(CraftingProtocol.HELLO);
+        hello.writeLong(123L);
+        byte[] wire = ((net.minecraft.network.play.client.C17PacketCustomPayload) CraftingProtocol.packet(hello)
+            .toC17Packet()).func_149558_e();
+        assertEquals("FML sends the backing array, not just readable bytes", hello.readableBytes(), wire.length);
+        CraftingProtocol.Request maximum = plan();
+        while (maximum.clicks.size() < CraftingProtocol.MAX_CLICKS) maximum.clicks.add(maximum.clicks.get(0));
+        byte[] maximumWire = ((net.minecraft.network.play.client.C17PacketCustomPayload) CraftingProtocol
+            .packet(CraftingProtocol.encode(maximum))
+            .toC17Packet()).func_149558_e();
+        assertTrue(maximumWire.length < 32767);
         PacketBuffer valid = CraftingProtocol.encode(plan());
         PacketBuffer decoded = CraftingProtocol.input(valid);
         assertEquals(CraftingProtocol.EXECUTE, CraftingProtocol.type(decoded));

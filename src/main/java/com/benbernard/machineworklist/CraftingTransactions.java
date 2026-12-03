@@ -158,7 +158,7 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         batch = new Batch();
     }
 
-    boolean adoptBaseline() {
+    boolean admitServerBatch() {
         return assisted != null && assisted.admit();
     }
 

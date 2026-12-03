@@ -154,7 +154,8 @@ public final class DesyncAuditProbe {
             setField(ClientCraftingNetwork.class, protocol, "slots", window.inventorySlots.size());
             CraftingTransactions observer = new CraftingTransactions(c.network, window);
             observer.begin();
-            assertTrue(observer.adoptBaseline()); // admission sends no readback; the server still validates the batch
+            assertTrue(observer.admitServerBatch()); // admission sends no readback; the server still validates the
+                                                     // batch
             observer.begin();
             for (int slot : new int[] { 9, 10 }) {
                 ItemStack returned = window.slotClick(slot, 0, 0, c.mc.thePlayer);

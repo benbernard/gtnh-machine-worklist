@@ -1,4 +1,6 @@
-# Optional server-assisted crafting
+# Optional server-assisted crafting — unfinished sketch
+
+This branch is archived experimental work, not a release candidate. Development stopped before validation completed. The short single-player smoke passed; the first long tool-using chain was refused after partial execution and its cause remains unresolved. Dedicated-server, fault-injection, full timing and compatibility matrices have not been completed. Do not install this sketch in a production world.
 
 Install the same Machine Worklist JAR on the client and server to enable the versioned `MWCraft1` protocol. Single-player uses its integrated server. Clients without a compatible handshake continue using the beta.16 cold NEI path: initial authoritative refresh, checked transfers, final authoritative refresh. No vanilla-packet warm baseline is reused.
 

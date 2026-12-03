@@ -265,6 +265,8 @@ public final class ServerCraftingNetwork {
             if (state.refresh(player) || response.status == CraftingProtocol.RETIRED) state.describe();
             state.send(CraftingProtocol.encode(response));
         } catch (java.io.IOException | RuntimeException malformed) {
+            org.apache.logging.log4j.LogManager.getLogger("machineworklist")
+                .warn("Unable to process tagged crafting request", malformed);
             // If a result cannot be serialized/applied safely, retiring the connection is the
             // only reliable boundary; never unlock an unsynchronized live inventory.
             incoming.manager.closeChannel(

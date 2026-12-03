@@ -18,7 +18,7 @@ final class CraftingProtocol {
     static final int VERSION = 1;
     static final int HELLO = 1, WINDOW = 2, EXECUTE = 3, RESULT = 4, REPAIR = 5;
     static final int OK = 0, REFUSED = 1, RETIRED = 2;
-    static final int MAX_SLOTS = 256, MAX_CLICKS = 2048, MAX_BYTES = 128 * 1024;
+    static final int MAX_SLOTS = 256, MAX_CLICKS = 896, MAX_BYTES = 128 * 1024;
 
     static final class Click {
 
@@ -66,7 +66,11 @@ final class CraftingProtocol {
 
     static FMLProxyPacket packet(PacketBuffer bytes) {
         if (bytes.readableBytes() > MAX_BYTES) throw new IllegalArgumentException("Crafting packet too large");
-        return new FMLProxyPacket(bytes, CHANNEL);
+        // Forge 1.7 converts the entire backing array to C17/S3F, including spare
+        // capacity. A tight copy preserves strict framing on both transports.
+        byte[] payload = new byte[bytes.readableBytes()];
+        bytes.getBytes(bytes.readerIndex(), payload);
+        return new FMLProxyPacket(Unpooled.wrappedBuffer(payload), CHANNEL);
     }
 
     static PacketBuffer input(ByteBuf bytes) {
