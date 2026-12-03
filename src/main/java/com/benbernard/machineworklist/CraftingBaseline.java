@@ -1,5 +1,7 @@
 package com.benbernard.machineworklist;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -30,7 +32,29 @@ final class CraftingBaseline extends ChannelDuplexHandler {
     private final CraftingQueries queries = new CraftingQueries();
     private final Set<Integer> pending = new HashSet<>();
     private final Set<Integer> rejections = new HashSet<>();
+    private final Deque<Readback> readbacks = new ArrayDeque<>();
+    private Readback incoming;
+    private Readback latest;
+    private long epoch;
+    private long lifetime;
+    private boolean ambiguous;
+    private boolean retiring;
     private Container container;
+
+    private static final class Readback {
+
+        final Container window;
+        final long epoch;
+        final long lifetime;
+        ItemStack[] contents;
+
+        Readback(Container window, long epoch, long lifetime) {
+            this.window = window;
+            this.epoch = epoch;
+            this.lifetime = lifetime;
+        }
+    }
+
     private long generation;
     private int queued;
     private boolean blocked;
@@ -61,6 +85,10 @@ final class CraftingBaseline extends ChannelDuplexHandler {
                 .pipeline()
                 .context(current) == null))
             current = null;
+        boolean lostObserver = active != null && active.network == current
+            && active.network.channel()
+                .pipeline()
+                .context(active) == null;
         if (active != null && (active.network != current || active.network.channel()
             .pipeline()
             .context(active) == null)) {
@@ -73,7 +101,10 @@ final class CraftingBaseline extends ChannelDuplexHandler {
             active = null;
         }
         if (current != null && active == null) active = new CraftingBaseline(current);
-        if (active != null) active.window(mc.thePlayer == null ? null : mc.thePlayer.openContainer);
+        if (active != null) {
+            active.window(mc.thePlayer == null ? null : mc.thePlayer.openContainer);
+            if (lostObserver) active.uncertain();
+        }
     }
 
     private static GuiScreen root(GuiScreen screen) {
@@ -86,12 +117,33 @@ final class CraftingBaseline extends ChannelDuplexHandler {
     static void guiOpening(Minecraft mc, GuiScreen next) {
         // In particular, closing/reopening window zero cannot resurrect a retired baseline.
         if (active != null && root(mc.currentScreen) != null && root(mc.currentScreen) != root(next))
-            active.invalidate(true);
+            active.uncertain();
     }
 
     synchronized void window(Container next) {
-        if (container == next) return;
+        if (retiring || container == next) return;
+        retire();
         container = next;
+    }
+
+    private synchronized void retire() {
+        lifetime++;
+        epoch++;
+        pending.clear();
+        rejections.clear();
+        readbacks.clear();
+        incoming = latest = null;
+        ambiguous = false;
+        container = null;
+        invalidate(true);
+    }
+
+    private synchronized void uncertain() {
+        epoch++;
+        // Full-window/cursor replies have no request ID. An unknown command or rejection
+        // can emit an indistinguishable correction, so counting replies cannot restore proof.
+        // Keep this lifetime cold; an authoritative window boundary retires that ambiguity.
+        ambiguous = true;
         invalidate(true);
     }
 
@@ -104,7 +156,15 @@ final class CraftingBaseline extends ChannelDuplexHandler {
 
     synchronized void readbackRequested() {
         invalidate(false);
-        blocked = false;
+        latest = null;
+        if (container == null || retiring || ambiguous) return;
+        if (readbacks.size() >= 64) {
+            uncertain();
+            readbacks.clear();
+            return;
+        }
+        latest = new Readback(container, epoch, lifetime);
+        readbacks.addLast(latest);
     }
 
     static boolean take(NetworkManager network, Container container, ItemStack cursor) {
@@ -138,6 +198,8 @@ final class CraftingBaseline extends ChannelDuplexHandler {
                     .context(this) != null
                 && expected == container
                 && !blocked
+                && !ambiguous
+                && !retiring
                 && pending.isEmpty()
                 && queued == 0
                 && contents != null
@@ -162,11 +224,13 @@ final class CraftingBaseline extends ChannelDuplexHandler {
                 readbackRequested();
             } else if (message instanceof C0EPacketClickWindow) {
                 C0EPacketClickWindow click = (C0EPacketClickWindow) message;
+                epoch++;
                 invalidate(false);
-                if (!pending.add(key(click.func_149548_c(), click.func_149547_f()))) blocked = true;
+                if (container != null && click.func_149548_c() == container.windowId
+                    && !pending.add(key(click.func_149548_c(), click.func_149547_f()))) blocked = true;
             } else if (message instanceof C0FPacketConfirmTransaction) {
                 C0FPacketConfirmTransaction reply = (C0FPacketConfirmTransaction) message;
-                invalidate(true);
+                if (container != null && reply.func_149532_c() == container.windowId) uncertain();
                 if (rejections.remove(key(reply.func_149532_c(), reply.func_149533_d()))) {
                     // Vanilla discards clicks while the rejected window is blocked. This ordered reply
                     // retires only earlier writes for that window; later clicks retain their own IDs.
@@ -178,7 +242,7 @@ final class CraftingBaseline extends ChannelDuplexHandler {
                 || queries.readOnly(message))) {
                     // Includes custom mod commands, creative edits, use/drop/close and rejection replies.
                     // Only an explicitly ordered readback can remove this uncertainty.
-                    invalidate(true);
+                    uncertain();
                 }
         }
         super.write(context, message, promise);
@@ -204,65 +268,118 @@ final class CraftingBaseline extends ChannelDuplexHandler {
     public void channelRead(ChannelHandlerContext context, Object message) throws Exception {
         Packet original = message instanceof Packet ? CraftingTransactions.AppliedPacket.original((Packet) message)
             : null;
-        if (original instanceof net.minecraft.network.play.server.S2DPacketOpenWindow
+        boolean boundary = original instanceof net.minecraft.network.play.server.S2DPacketOpenWindow
             || original instanceof net.minecraft.network.play.server.S2EPacketCloseWindow
-            || original instanceof net.minecraft.network.play.server.S07PacketRespawn) invalidate(true);
+            || original instanceof net.minecraft.network.play.server.S07PacketRespawn;
+        if (boundary) {
+            final long boundaryLifetime;
+            synchronized (this) {
+                retire();
+                boundaryLifetime = lifetime;
+                retiring = true;
+                queued++;
+            }
+            super.channelRead(context, new CraftingTransactions.AppliedPacket((Packet) message, () -> {
+                synchronized (this) {
+                    queued--;
+                    if (boundaryLifetime != lifetime) return;
+                    retiring = false;
+                    Minecraft mc = Minecraft.getMinecraft();
+                    window(mc.thePlayer == null ? null : mc.thePlayer.openContainer);
+                }
+            }, () -> {
+                synchronized (this) {
+                    queued--;
+                    if (boundaryLifetime != lifetime) return;
+                    // A skipped boundary does not establish the new authoritative lifetime.
+                    retiring = true;
+                    uncertain();
+                }
+            }));
+            return;
+        }
         if (!(original instanceof S30PacketWindowItems || original instanceof S2FPacketSetSlot
             || original instanceof S32PacketConfirmTransaction)) {
             super.channelRead(context, message);
             return;
         }
         final long observed;
+        final long observedLifetime;
+        final Readback response;
         synchronized (this) {
             if (original instanceof S32PacketConfirmTransaction) {
                 S32PacketConfirmTransaction confirmation = (S32PacketConfirmTransaction) original;
-                if (!confirmation.func_148888_e()) {
+                if (container != null && confirmation.func_148889_c() == container.windowId
+                    && !confirmation.func_148888_e()) {
                     rejections.add(key(confirmation.func_148889_c(), confirmation.func_148890_d()));
-                    invalidate(true);
+                    uncertain();
                 }
             }
+            if (original instanceof S30PacketWindowItems) {
+                S30PacketWindowItems full = (S30PacketWindowItems) original;
+                incoming = null;
+                Readback first = readbacks.peekFirst();
+                if (first != null && first.window.windowId == full.func_148911_c()) incoming = readbacks.removeFirst();
+                response = incoming;
+            } else if (original instanceof S2FPacketSetSlot && ((S2FPacketSetSlot) original).func_149175_c() == -1
+                && ((S2FPacketSetSlot) original).func_149173_d() == -1) {
+                    response = incoming;
+                    incoming = null;
+                } else response = null;
             queued++;
             observed = generation;
+            observedLifetime = lifetime;
         }
         super.channelRead(
             context,
             new CraftingTransactions.AppliedPacket(
                 (Packet) message,
-                () -> applied(original, observed),
-                () -> skipped()));
+                () -> applied(original, observed, observedLifetime, response),
+                () -> skipped(observedLifetime)));
     }
 
-    private synchronized void skipped() {
+    private synchronized void skipped(long observedLifetime) {
         queued--;
-        invalidate(true);
+        if (observedLifetime == lifetime) uncertain();
     }
 
-    private synchronized void applied(Packet packet, long observed) {
+    private synchronized void applied(Packet packet, long observed, long observedLifetime, Readback response) {
         queued--;
+        if (observedLifetime != lifetime || retiring) return;
         if (packet instanceof S32PacketConfirmTransaction) {
             S32PacketConfirmTransaction ack = (S32PacketConfirmTransaction) packet;
             pending.remove(key(ack.func_148889_c(), ack.func_148890_d()));
-            if (!ack.func_148888_e()) invalidate(true);
+            if (container != null && ack.func_148889_c() == container.windowId && !ack.func_148888_e()) uncertain();
             return;
         }
-        if (observed != generation || blocked || !pending.isEmpty() || container == null) return;
+        if (observed != generation || ambiguous || !pending.isEmpty() || container == null) return;
         if (packet instanceof S30PacketWindowItems) {
             S30PacketWindowItems full = (S30PacketWindowItems) packet;
-            if (full.func_148911_c() != container.windowId
+            // Only the oldest outstanding request can own this full-window/cursor pair.
+            // Never stamp an older reply with the generation of a newer request.
+            if (response == null || response.window != container
+                || response.lifetime != lifetime
+                || response.epoch != epoch
                 || full.func_148910_d().length != container.inventorySlots.size()) {
                 invalidate(true);
                 return;
             }
-            contents = new ItemStack[full.func_148910_d().length];
-            for (int i = 0; i < contents.length; i++) contents[i] = copy(full.func_148910_d()[i]);
-            cursorKnown = false;
+            response.contents = new ItemStack[full.func_148910_d().length];
+            for (int i = 0; i < response.contents.length; i++) response.contents[i] = copy(full.func_148910_d()[i]);
         } else {
             S2FPacketSetSlot slot = (S2FPacketSetSlot) packet;
             int window = slot.func_149175_c();
             int index = slot.func_149173_d();
             if (window == -1 && index == -1) {
+                if (response == null || response != latest
+                    || response.window != container
+                    || response.lifetime != lifetime
+                    || response.epoch != epoch
+                    || response.contents == null) return;
+                contents = response.contents;
                 cursor = copy(slot.func_149174_e());
-                cursorKnown = contents != null;
+                cursorKnown = true;
+                blocked = false;
             } else if (contents != null && window == container.windowId && index >= 0 && index < contents.length) {
                 contents[index] = copy(slot.func_149174_e());
             } else if (contents != null) invalidate(true);

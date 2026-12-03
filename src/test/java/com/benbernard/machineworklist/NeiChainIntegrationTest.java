@@ -45,6 +45,9 @@ public class NeiChainIntegrationTest {
             "baselineRequiresAppliedUnchangedInventory",
             "baselineSkipsOnlyPreflightAndKeepsFinalVerification",
             "baselineCannotSurviveObserverRemovalOrDisconnect",
+            "baselineRejectsLateReadbackAcrossInvalidation",
+            "baselineMatchesReadbackPairsWithoutRelabeling",
+            "baselineRetiresUnacknowledgedWindowClicks",
             "auditAcknowledgmentBeforeQueuedPacketsApplied",
             "auditRecipeReturnRestoresRealContainer",
             "auditSnapshotAndCraftingObserveSameWindowContents",
@@ -180,6 +183,18 @@ public class NeiChainIntegrationTest {
         NeiChainIntegrationTest fixture = new NeiChainIntegrationTest(fixtureName);
         NeiChainIntegrationTest.class.getMethod(fixtureName)
             .invoke(fixture);
+    }
+
+    public void baselineMatchesReadbackPairsWithoutRelabeling() throws Exception {
+        DesyncAuditProbe.baselineMatchesReadbackPairsWithoutRelabeling();
+    }
+
+    public void baselineRejectsLateReadbackAcrossInvalidation() throws Exception {
+        DesyncAuditProbe.baselineRejectsLateReadbackAcrossInvalidation();
+    }
+
+    public void baselineRetiresUnacknowledgedWindowClicks() throws Exception {
+        DesyncAuditProbe.baselineRetiresUnacknowledgedWindowClicks();
     }
 
     public void baselineCannotSurviveObserverRemovalOrDisconnect() throws Exception {

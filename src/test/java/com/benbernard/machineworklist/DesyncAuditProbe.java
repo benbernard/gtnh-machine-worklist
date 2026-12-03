@@ -88,6 +88,98 @@ public final class DesyncAuditProbe {
         }
     }
 
+    private static void baselineRequest(Client c, Container window) {
+        codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
+        request.writeInt(window.inventorySlots.size());
+        c.channel.writeOutbound(request.toPacket());
+    }
+
+    private static void baselineReply(Client c, Container window) {
+        c.channel.writeInbound(new S30PacketWindowItems(window.windowId, java.util.Collections.emptyList()));
+        c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+        c.network.processReceivedPackets();
+    }
+
+    private static void reopenBaseline(Client c, CraftingBaseline baseline, Container window) {
+        c.channel.writeInbound(new net.minecraft.network.play.server.S2EPacketCloseWindow(window.windowId));
+        c.network.processReceivedPackets();
+        c.mc.thePlayer.openContainer = window;
+        baseline.window(window);
+    }
+
+    static void baselineMatchesReadbackPairsWithoutRelabeling() throws Exception {
+        try (Client c = new Client()) {
+            Container window = c.mc.thePlayer.openContainer;
+            CraftingBaseline baseline = new CraftingBaseline(c.network);
+            baseline.window(window);
+            baselineRequest(c, window); // A
+            baselineRequest(c, window); // B
+            baselineReply(c, window); // A cannot complete B
+            assertFalse(baseline.take(window, null));
+            baselineReply(c, window);
+            assertTrue(baseline.take(window, null));
+            baselineRequest(c, window);
+            c.channel.writeInbound(new S30PacketWindowItems(window.windowId, java.util.Collections.emptyList()));
+            c.network.processReceivedPackets();
+            assertFalse(baseline.take(window, null));
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            c.network.processReceivedPackets();
+            assertTrue("The cursor must belong to the applied request pair", baseline.take(window, null));
+        }
+    }
+
+    static void baselineRejectsLateReadbackAcrossInvalidation() throws Exception {
+        try (Client c = new Client()) {
+            Container window = c.mc.thePlayer.openContainer;
+            CraftingBaseline baseline = new CraftingBaseline(c.network);
+            baseline.window(window);
+            baselineRequest(c, window); // A
+            c.channel.writeOutbound(new net.minecraft.network.play.client.C01PacketChatMessage("/clear"));
+            baselineRequest(c, window); // B
+            baselineReply(c, window); // delayed A, matching local state but preceding the command
+            assertFalse("An older reply cannot satisfy the post-command readback", baseline.take(window, null));
+            baselineReply(c, window); // B, or an untagged correction: cannot distinguish safely
+            assertFalse("Ambiguous untagged replies must keep this lifetime cold", baseline.take(window, null));
+            baselineRequest(c, window);
+            baselineReply(c, window); // even extra corrections cannot make a later request trustworthy
+            assertFalse(baseline.take(window, null));
+        }
+    }
+
+    static void baselineRetiresUnacknowledgedWindowClicks() throws Exception {
+        try (Client c = new Client()) {
+            Container old = c.container(7);
+            c.mc.thePlayer.openContainer = old;
+            CraftingBaseline baseline = new CraftingBaseline(c.network);
+            baseline.window(old);
+            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 91));
+            c.channel.writeInbound(new net.minecraft.network.play.server.S2EPacketCloseWindow(7));
+            c.network.processReceivedPackets();
+            // An old queued wrapper can be discarded after the new lifetime begins.
+            c.channel.writeInbound(
+                new CraftingTransactions.AppliedPacket(
+                    new S30PacketWindowItems(7, java.util.Collections.emptyList()),
+                    () -> false,
+                    () -> fail("retired full response applied")));
+            Container next = c.container(8);
+            c.mc.thePlayer.openContainer = next;
+            baseline.window(next);
+            baselineRequest(c, next);
+            baselineReply(c, next);
+            assertTrue("An ignored old-window click cannot poison the new window", baseline.take(next, null));
+            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 92));
+            baselineRequest(c, next);
+            baselineReply(c, next);
+            assertTrue("A late write for the retired window cannot poison its successor", baseline.take(next, null));
+            c.channel.writeOutbound(new C0EPacketClickWindow(8, 0, 0, 0, null, (short) 91));
+            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 91, true));
+            c.network.processReceivedPackets();
+            baselineRequest(c, next);
+            baselineReply(c, next);
+            assertFalse("An old-window ACK cannot accept a new-window click", baseline.take(next, null));
+        }
+    }
+
     static void baselineCannotSurviveObserverRemovalOrDisconnect() throws Exception {
         try (Client c = new Client()) {
             Container window = c.mc.thePlayer.openContainer;
@@ -106,6 +198,11 @@ public final class DesyncAuditProbe {
                 c.channel.pipeline()
                     .get("worklist_baseline"));
             assertFalse(CraftingBaseline.take(c.network, window, null));
+            baselineRequest(c, window);
+            baselineReply(c, window);
+            assertFalse(
+                "Replacement observers cannot identify pre-installation replies",
+                CraftingBaseline.take(c.network, window, null));
             c.channel.pipeline()
                 .remove("worklist_baseline");
             c.mc.thePlayer = null;
@@ -278,6 +375,9 @@ public final class DesyncAuditProbe {
             c.network.processReceivedPackets();
             assertFalse(baseline.take(window, null)); // a snapshot of uncertain ordering is insufficient
             refresh.run();
+            assertFalse(baseline.take(window, null)); // untagged command corrections keep this lifetime cold
+            reopenBaseline(c, baseline, window);
+            refresh.run();
             c.channel.writeInbound(
                 new CraftingTransactions.AppliedPacket(
                     new S30PacketWindowItems(7, contents),
@@ -286,7 +386,10 @@ public final class DesyncAuditProbe {
             c.network.processReceivedPackets();
             assertFalse(baseline.take(window, null));
             refresh.run();
-            assertTrue(baseline.take(window, null)); // skipped wrappers must not leak queued packet accounting
+            assertFalse(baseline.take(window, null)); // skipped responses are also ambiguous
+            reopenBaseline(c, baseline, window);
+            refresh.run();
+            assertTrue(baseline.take(window, null)); // queued packet accounting cannot leak across retirement
             refresh.run();
             c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 82));
             c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 83));
@@ -301,7 +404,14 @@ public final class DesyncAuditProbe {
             c.network.processReceivedPackets();
             assertFalse(baseline.take(window, null));
             refresh.run();
-            assertTrue(baseline.take(window, null)); // discarded pre-reply clicks no longer poison the cache
+            assertFalse(baseline.take(window, null)); // correction replies keep this lifetime cold
+            java.lang.reflect.Field pending = CraftingBaseline.class.getDeclaredField("pending");
+            pending.setAccessible(true);
+            assertTrue(((java.util.Set<?>) pending.get(baseline)).isEmpty()); // matching reply still retires discarded
+                                                                              // clicks
+            reopenBaseline(c, baseline, window);
+            refresh.run();
+            assertTrue(baseline.take(window, null));
             c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 84));
             refresh.run();
             assertFalse(baseline.take(window, null)); // a new post-reply click still needs its own acknowledgment
@@ -310,6 +420,7 @@ public final class DesyncAuditProbe {
             refresh.run();
             assertTrue(baseline.take(window, null));
             setField(CraftingBaseline.class, null, "active", baseline);
+            c.mc.currentScreen = gui;
             refresh.run();
             CraftingBaseline.guiOpening(c.mc, c.worklist(gui));
             assertTrue(baseline.take(window, null)); // worklist navigation retains the same root
