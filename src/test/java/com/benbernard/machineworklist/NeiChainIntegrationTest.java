@@ -50,6 +50,7 @@ public class NeiChainIntegrationTest {
             "auditWorldAndCommandEntryCloseOrphanedContainer",
             "auditStaleWorklistClosesServerWindowAndCannotCraft",
             "auditSessionTimeoutAndContainerChangeStopWithoutClicks",
+            "auditRejectionKeepsInputBlockedUntilRepair",
             "existingIntermediatesReduceUpstreamMachineBatches",
             "finishedTargetEliminatesItsEntireChain",
             "sharedBranchesSpendInventoryOnce",
@@ -80,7 +81,10 @@ public class NeiChainIntegrationTest {
             "usedToolReturnsKeepMaterialAndDamage",
             "toolChecksLeaveRealStackUntouched",
             "returnedToolPrefersItsOriginAndFallsBackSafely",
-            "rememberedToolDoesNotDuplicateAnIndistinguishableCarriedCopy",
+            "equalReturnedToolsKeepBothRecordedOrigins",
+            "playerToolReturnsToItsRecordedSlot",
+            "overlayRecordsEqualToolSourcesDuringActualFill",
+            "rememberedToolsRemainSeparateWithoutWithdrawalEvidence",
             "oreToolPermutationsCanSupplyDifferentPhysicalTools",
             "chainRebuildsBrokenToolFromItsBookmarkedRecipe",
             "chainRebuildsToolsRepeatedlyIncludingTheirIngredients",
@@ -149,6 +153,8 @@ public class NeiChainIntegrationTest {
                 sideClass.getField("CLIENT")
                     .get(null));
             loader.registerTransformer("com.benbernard.machineworklist.NeiTestAccessTransformer");
+            if (fixtureName.equals("overlayRecordsEqualToolSourcesDuringActualFill"))
+                loader.registerTransformer("com.benbernard.machineworklist.NeiManagerTestTransformer");
             Class<?> forgeLoader = loader.loadClass("cpw.mods.fml.common.Loader");
             forgeLoader.getMethod("injectData", Object[].class)
                 .invoke(
@@ -198,6 +204,14 @@ public class NeiChainIntegrationTest {
 
     public void auditStaleWorklistClosesServerWindowAndCannotCraft() throws Exception {
         DesyncAuditProbe.staleWorklistClosesServerWindowAndCannotCraft();
+    }
+
+    public void overlayRecordsEqualToolSourcesDuringActualFill() throws Exception {
+        DesyncAuditProbe.overlayRecordsEqualToolSourcesDuringActualFill();
+    }
+
+    public void auditRejectionKeepsInputBlockedUntilRepair() throws Exception {
+        DesyncAuditProbe.rejectionKeepsInputBlockedUntilRepair();
     }
 
     public void auditSessionTimeoutAndContainerChangeStopWithoutClicks() throws Exception {
@@ -1409,8 +1423,7 @@ public class NeiChainIntegrationTest {
                 .putStack(new ItemStack(tool, 1, 120));
             fixture.sources.get(2)
                 .putStack(new ItemStack(tool, 1, 700));
-            CraftingToolReturns returns = CraftingToolReturns
-                .capture(fixture.sources, fixture.targets, null, stack -> stack.getItem() == tool);
+            CraftingToolReturns returns = recordedTools(fixture, fixture.targets.get(1));
             fixture.targets.get(1)
                 .putStack(mode == 0 ? null : new ItemStack(Items.gold_ingot));
             fixture.sources.get(3)
@@ -1419,7 +1432,7 @@ public class NeiChainIntegrationTest {
                 slot.putStack(new ItemStack(Items.gold_ingot));
             if (mode == 3) fixture.closeAfter = 0;
             assertEquals(
-                mode < 2 ? CraftingToolReturns.Result.RETURNED : CraftingToolReturns.Result.KEPT_IN_PLAYER,
+                mode == 0 ? CraftingToolReturns.Result.RETURNED : CraftingToolReturns.Result.KEPT_IN_PLAYER,
                 returns.restore(fixture, 1));
             assertEquals(
                 700,
@@ -1427,7 +1440,7 @@ public class NeiChainIntegrationTest {
                     .getStack()
                     .getItemDamage());
             assertNull(fixture.cursor());
-            if (mode < 2) {
+            if (mode == 0) {
                 assertNull(
                     fixture.sources.get(3)
                         .getStack());
@@ -1448,10 +1461,93 @@ public class NeiChainIntegrationTest {
         }
     }
 
-    public void rememberedToolDoesNotDuplicateAnIndistinguishableCarriedCopy() throws Exception {
+    private static CraftingToolReturns recordedTools(OverflowFixture fixture, net.minecraft.inventory.Slot... origins) {
+        List<net.minecraft.inventory.Slot> all = new ArrayList<>(fixture.sources);
+        all.addAll(fixture.targets);
+        net.minecraft.inventory.InventoryBasic matrix = new net.minecraft.inventory.InventoryBasic("Grid", false, 9);
+        java.util.Set<net.minecraft.inventory.Slot> grid = new java.util.LinkedHashSet<>();
+        for (int i = 0; i < 9; i++) grid.add(new net.minecraft.inventory.Slot(matrix, i, 0, 0));
+        all.addAll(grid);
+        CraftingToolReturns returns = new CraftingToolReturns(all);
+        returns.beginFill(grid);
+        int index = 0;
+        for (net.minecraft.inventory.Slot origin : origins) {
+            returns.movingFrom(origin);
+            matrix.setInventorySlotContents(index++, origin.getStack());
+            origin.putStack(null);
+        }
+        returns.filled();
+        for (net.minecraft.inventory.Slot slot : grid) slot.putStack(null);
+        return returns;
+    }
+
+    public void equalReturnedToolsKeepBothRecordedOrigins() {
+        Item tool = new ReturningTool();
+        OverflowFixture fixture = new OverflowFixture();
+        fixture.targets.get(0)
+            .putStack(new ItemStack(tool, 1, 120));
+        fixture.targets.get(1)
+            .putStack(new ItemStack(tool, 1, 120));
+        CraftingToolReturns returns = recordedTools(fixture, fixture.targets.get(0), fixture.targets.get(1));
+        fixture.targets.get(0)
+            .putStack(null);
+        fixture.targets.get(1)
+            .putStack(null);
+        fixture.sources.get(2)
+            .putStack(new ItemStack(tool, 1, 121));
+        fixture.sources.get(3)
+            .putStack(new ItemStack(tool, 1, 121));
+        assertEquals(CraftingToolReturns.Result.RETURNED, returns.restore(fixture, 1));
+        assertEquals(
+            121,
+            fixture.targets.get(0)
+                .getStack()
+                .getItemDamage());
+        assertEquals(
+            121,
+            fixture.targets.get(1)
+                .getStack()
+                .getItemDamage());
+        assertNull(
+            fixture.sources.get(2)
+                .getStack());
+        assertNull(
+            fixture.sources.get(3)
+                .getStack());
+    }
+
+    public void playerToolReturnsToItsRecordedSlot() {
+        Item tool = new ReturningTool();
+        OverflowFixture fixture = new OverflowFixture();
+        fixture.targets.get(0)
+            .putStack(new ItemStack(tool, 1, 700));
+        fixture.sources.get(1)
+            .putStack(new ItemStack(tool, 1, 120));
+        CraftingToolReturns returns = recordedTools(fixture, fixture.sources.get(1));
+        fixture.sources.get(1)
+            .putStack(null);
+        fixture.sources.get(3)
+            .putStack(new ItemStack(tool, 1, 121));
+        assertEquals(CraftingToolReturns.Result.RETURNED, returns.restore(fixture, 1));
+        assertEquals(
+            121,
+            fixture.sources.get(1)
+                .getStack()
+                .getItemDamage());
+        assertEquals(
+            700,
+            fixture.targets.get(0)
+                .getStack()
+                .getItemDamage());
+        assertNull(
+            fixture.sources.get(3)
+                .getStack());
+    }
+
+    public void rememberedToolsRemainSeparateWithoutWithdrawalEvidence() throws Exception {
         Item tool = new ReturningTool();
         registerFixtureItem(tool, "fixture:snapshot_tool");
-        ItemStack worn = new ItemStack(tool, 1, 17);
+        ItemStack worn = new ItemStack(tool);
         ItemStack savedCopy = new ItemStack(tool);
         ItemStack differentTool = new ItemStack(tool);
         differentTool.setTagCompound(new net.minecraft.nbt.NBTTagCompound());
@@ -1461,10 +1557,13 @@ public class NeiChainIntegrationTest {
         storage.capture(saved("chest", 1, savedCopy, differentTool), "tools");
         ItemStack[] physical = { worn };
         ItemStack[] mixed = storage.accounting("tools", physical, null, snapshot -> false);
-        assertEquals(17, mixed[0].getItemDamage());
-        assertNull(mixed[1]);
+        assertEquals(0, mixed[0].getItemDamage());
+        assertTrue(ItemStack.areItemStacksEqual(savedCopy, mixed[1]));
         assertTrue(ItemStack.areItemStacksEqual(differentTool, mixed[2]));
         assertTrue(ItemStack.areItemStacksEqual(savedCopy, storage.selected("tools").contents[0]));
+        storage.defaultLocation = "chest";
+        ItemStack[] defaultStock = storage.accounting("other-group", physical, null, snapshot -> false);
+        assertTrue(ItemStack.areItemStacksEqual(savedCopy, defaultStock[1]));
         ItemStack[] live = InventorySnapshots.combine(physical, new ItemStack[] { savedCopy });
         assertSame(live, storage.accounting("tools", physical, live, snapshot -> false));
     }

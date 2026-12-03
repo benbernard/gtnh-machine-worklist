@@ -158,7 +158,7 @@ final class CraftingSession {
                 + reason;
         // Like native NEI, leave the real container open. Never close it on a predicted empty cursor/grid.
         if (keptReturnedTool)
-            message += " A returned tool stayed in player inventory because its original storage could not take it safely.";
+            message += " A returned tool could not be restored to its exact original slot and was left in the player inventory or crafting grid.";
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == player) player.addChatMessage(new net.minecraft.util.ChatComponentText(message));
         if (mc.ingameGUI != null) mc.ingameGUI.func_110326_a(message, false);
@@ -198,11 +198,17 @@ final class CraftingSession {
     private void settleTransfer() {
         if (transactions.rejected()) {
             finish(
-                "The server rejected an inventory transfer. Let the inventory refresh, then reopen the worklist "
-                    + "to recalculate actual stock. This transfer's output is unconfirmed.");
+                "The server rejected an inventory transfer and the inventory has refreshed. Partial crafting may remain. "
+                    + "Clear the crafting grid and cursor before reopening the worklist. This transfer's output is unconfirmed.");
             return;
         }
         if (!transactions.ready()) {
+            if (transactions.refusing()) {
+                if (++confirmationTicks == CraftingTransactions.MAX_TICKS) player.addChatMessage(
+                    new net.minecraft.util.ChatComponentText(
+                        "Waiting for the server to repair a rejected transfer. Crafting input remains locked."));
+                return;
+            }
             if (++confirmationTicks > CraftingTransactions.MAX_TICKS) finish(
                 "The server has not refreshed the inventory. Reopen the container before retrying. Output is unconfirmed.");
             return;
@@ -298,7 +304,7 @@ final class CraftingSession {
             if (submission != null) submission.started = true;
             RecipeHandlerRef handler = RecipeHandlerRef.of(current.id);
             CraftingToolReturns toolReturns = CraftingToolReturns.capture(container, current);
-            boolean crafted = CraftingInventory.craft(handler, container, batches);
+            boolean crafted = CraftingInventory.craft(handler, container, batches, toolReturns);
             if (toolReturns != null) {
                 CraftingToolReturns.Result returned = toolReturns.restore(CraftingSpace.transfer(container), batches);
                 keptReturnedTool |= returned == CraftingToolReturns.Result.KEPT_IN_PLAYER;

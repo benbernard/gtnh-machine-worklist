@@ -39,7 +39,9 @@ final class CraftingTransactions extends ChannelDuplexHandler {
             // A manual/other-mod click after submission invalidates this request's accounting.
             if (sealed) {
                 rejected = true;
-                rejectionApplied = true;
+                rejectionApplied = false;
+                contents = false;
+                cursor = false;
             }
             pending.add(id);
         }
@@ -47,15 +49,20 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         synchronized boolean confirmed(short id, boolean accepted) {
             if (!pending.remove(id) || accepted) return false;
             rejected = true;
+            contents = false;
+            cursor = false;
             return true;
         }
 
         synchronized void applyRejection() {
             rejectionApplied = true;
+            requested = false;
+            contents = false;
+            cursor = false;
         }
 
         synchronized boolean rejectionApplied() {
-            return rejectionApplied;
+            return rejectionApplied && contents && cursor;
         }
 
         synchronized void seal() {
@@ -79,13 +86,14 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         }
 
         synchronized boolean requestSnapshot(boolean afterOrderedWrites) {
-            if (!sealed || (!afterOrderedWrites && !finished()) || rejected || requested) return false;
+            if (!sealed || (!afterOrderedWrites && !finished()) || (rejected && !rejectionApplied) || requested)
+                return false;
             requested = true;
             return true;
         }
 
         synchronized boolean snapshotRequested() {
-            return requested && finished() && !rejected;
+            return requested && finished();
         }
 
         synchronized void contentsApplied() {
@@ -202,7 +210,12 @@ final class CraftingTransactions extends ChannelDuplexHandler {
             S32PacketConfirmTransaction confirmation = (S32PacketConfirmTransaction) original;
             if (confirmation.func_148889_c() == window) {
                 if (current.confirmed(confirmation.func_148890_d(), confirmation.func_148888_e())) {
-                    super.channelRead(context, new AppliedPacket((Packet) message, current::applyRejection));
+                    super.channelRead(context, new AppliedPacket((Packet) message, () -> {
+                        current.applyRejection();
+                        // Vanilla has queued its rejection acknowledgement first. Ask for fresh state
+                        // behind it, and keep the session locked until the full repair is applied.
+                        requestSnapshot(current);
+                    }));
                     return;
                 }
                 // The server has applied the clicks. Request its contents before the next client tick.
