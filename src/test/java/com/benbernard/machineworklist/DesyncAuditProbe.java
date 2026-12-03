@@ -88,6 +88,32 @@ public final class DesyncAuditProbe {
         }
     }
 
+    static void baselineCannotSurviveObserverRemovalOrDisconnect() throws Exception {
+        try (Client c = new Client()) {
+            Container window = c.mc.thePlayer.openContainer;
+            CraftingBaseline.tick(c.mc);
+            codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
+            request.writeInt(0);
+            c.channel.writeOutbound(request.toPacket());
+            c.channel.writeInbound(new S30PacketWindowItems(0, java.util.Collections.emptyList()));
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            c.network.processReceivedPackets();
+            c.channel.pipeline()
+                .remove("worklist_baseline");
+            assertFalse(CraftingBaseline.take(c.network, window, null));
+            CraftingBaseline.tick(c.mc);
+            assertNotNull(
+                c.channel.pipeline()
+                    .get("worklist_baseline"));
+            assertFalse(CraftingBaseline.take(c.network, window, null));
+            c.channel.pipeline()
+                .remove("worklist_baseline");
+            c.mc.thePlayer = null;
+            CraftingBaseline.tick(c.mc);
+            assertFalse(CraftingBaseline.take(c.network, window, null));
+        }
+    }
+
     static void baselineSkipsOnlyPreflightAndKeepsFinalVerification() throws Exception {
         try (Client c = new Client()) {
             GuiContainer gui = c.gui(c.container(7));

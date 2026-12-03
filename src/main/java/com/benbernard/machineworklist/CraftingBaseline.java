@@ -53,10 +53,21 @@ final class CraftingBaseline extends ChannelDuplexHandler {
         NetworkManager current = mc.getNetHandler() == null ? null
             : mc.getNetHandler()
                 .getNetworkManager();
-        if (active != null && active.network != current) {
-            active.network.channel()
+        if (current != null && (!current.channel()
+            .isOpen()
+            || current.channel()
                 .pipeline()
-                .remove(active);
+                .context(current) == null))
+            current = null;
+        if (active != null && (active.network != current || active.network.channel()
+            .pipeline()
+            .context(active) == null)) {
+            if (active.network.channel()
+                .pipeline()
+                .context(active) != null)
+                active.network.channel()
+                    .pipeline()
+                    .remove(active);
             active = null;
         }
         if (current != null && active == null) active = new CraftingBaseline(current);
@@ -100,6 +111,14 @@ final class CraftingBaseline extends ChannelDuplexHandler {
     }
 
     boolean take(Container expected, ItemStack actualCursor) {
+        if (!network.channel()
+            .isOpen()
+            || network.channel()
+                .pipeline()
+                .context(this) == null) {
+            invalidate(true);
+            return false;
+        }
         // Drain earlier scheduled writes before trusting the tracked click generation. No Minecraft work
         // runs on Netty, and this fence never waits for a server response or a client packet callback.
         if (!network.channel()
@@ -110,7 +129,13 @@ final class CraftingBaseline extends ChannelDuplexHandler {
                 .submit(() -> {})
                 .syncUninterruptibly();
         synchronized (this) {
-            boolean valid = expected == container && !blocked
+            boolean valid = network.channel()
+                .isOpen()
+                && network.channel()
+                    .pipeline()
+                    .context(this) != null
+                && expected == container
+                && !blocked
                 && pending.isEmpty()
                 && queued == 0
                 && contents != null
@@ -120,6 +145,12 @@ final class CraftingBaseline extends ChannelDuplexHandler {
             invalidate(false); // one activation owns the baseline
             return valid;
         }
+    }
+
+    @Override
+    public void handlerRemoved(ChannelHandlerContext context) throws Exception {
+        invalidate(true);
+        super.handlerRemoved(context);
     }
 
     @Override

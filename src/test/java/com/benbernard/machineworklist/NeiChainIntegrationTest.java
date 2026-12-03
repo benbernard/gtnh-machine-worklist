@@ -44,6 +44,7 @@ public class NeiChainIntegrationTest {
             "auditAcknowledgmentBeforeDelayedSlots",
             "baselineRequiresAppliedUnchangedInventory",
             "baselineSkipsOnlyPreflightAndKeepsFinalVerification",
+            "baselineCannotSurviveObserverRemovalOrDisconnect",
             "auditAcknowledgmentBeforeQueuedPacketsApplied",
             "auditRecipeReturnRestoresRealContainer",
             "auditSnapshotAndCraftingObserveSameWindowContents",
@@ -177,6 +178,10 @@ public class NeiChainIntegrationTest {
         NeiChainIntegrationTest fixture = new NeiChainIntegrationTest(fixtureName);
         NeiChainIntegrationTest.class.getMethod(fixtureName)
             .invoke(fixture);
+    }
+
+    public void baselineCannotSurviveObserverRemovalOrDisconnect() throws Exception {
+        DesyncAuditProbe.baselineCannotSurviveObserverRemovalOrDisconnect();
     }
 
     public void baselineSkipsOnlyPreflightAndKeepsFinalVerification() throws Exception {
