@@ -111,23 +111,32 @@ final class CraftingToolReturns {
         List<Slot> claimed = new ArrayList<>();
         for (Map.Entry<Slot, Origin> entry : origins.entrySet()) {
             Origin origin = entry.getValue();
+            // This is the exact batch count returned by NEI's fill, not an upper wear range.
+            // Overlapping wear ranges can otherwise swap two tools with different starting damage.
+            ItemStack expected = CraftingToolUses.returnedAfter(origin.stack, batches);
+            if (expected == null) continue; // exhausted or consumed tool
             Slot returned = null;
+            if (!claimed.contains(origin.source) && ItemStack.areItemStacksEqual(expected, origin.source.getStack()))
+                returned = origin.source;
             // A tool which stays in its crafting slot has an exact recorded location.
-            if (CraftingToolUses.matchesReturn(
-                origin.stack,
+            if (returned == null && ItemStack.areItemStacksEqual(
+                expected,
                 entry.getKey()
-                    .getStack(),
-                batches)) returned = entry.getKey();
+                    .getStack()))
+                returned = entry.getKey();
             if (returned == null) for (Slot slot : slots) {
                 // Equal returned tools are a multiset: claim each new physical stack only once.
                 // Unmoved player tools are excluded, even if their material and wear match.
                 if (!claimed.contains(slot) && !ItemStack.areItemStacksEqual(before.get(slot), slot.getStack())
-                    && CraftingToolUses.matchesReturn(origin.stack, slot.getStack(), batches)) {
+                    && ItemStack.areItemStacksEqual(expected, slot.getStack())) {
                     returned = slot;
-                    if (slot == origin.source) break;
+                    break;
                 }
             }
-            if (returned == null) continue; // exhausted tool
+            if (returned == null) {
+                result = Result.KEPT_IN_PLAYER;
+                continue;
+            }
             claimed.add(returned);
             if (returned == origin.source) continue;
             ItemStack stack = returned.getStack();

@@ -51,21 +51,23 @@ final class CraftingToolUses {
             .getContainerItem(original.copy());
     }
 
-    static boolean matchesReturn(ItemStack original, ItemStack actual, int maximum) {
-        if (actual == null || !sameTool(original, actual) || !canReturn(original)) return false;
+    static boolean matchesReturn(ItemStack original, ItemStack actual, int uses) {
+        return actual != null && ItemStack.areItemStacksEqual(returnedAfter(original, uses), actual);
+    }
+
+    static ItemStack returnedAfter(ItemStack original, int uses) {
+        if (!canReturn(original) || uses < 0) return null;
         boolean paused = StackInfo.isPausedItemDamageSound();
         StackInfo.pauseItemDamageSound(true);
         try {
             ItemStack current = original.copy();
-            for (int i = 0; i < maximum; i++) {
+            for (int i = 0; i < uses; i++) {
                 current = next(current);
                 if (current == null || !sameTool(original, current)
                     || current.stackSize <= 0
-                    || current.isItemStackDamageable() && current.getItemDamage() > current.getMaxDamage())
-                    return false;
-                if (ItemStack.areItemStacksEqual(current, actual)) return true;
+                    || current.isItemStackDamageable() && current.getItemDamage() > current.getMaxDamage()) return null;
             }
-            return false;
+            return current;
         } finally {
             StackInfo.pauseItemDamageSound(paused);
         }

@@ -82,6 +82,7 @@ public class NeiChainIntegrationTest {
             "toolChecksLeaveRealStackUntouched",
             "returnedToolPrefersItsOriginAndFallsBackSafely",
             "equalReturnedToolsKeepBothRecordedOrigins",
+            "overlappingToolWearRangesDoNotSwapOrigins",
             "playerToolReturnsToItsRecordedSlot",
             "overlayRecordsEqualToolSourcesDuringActualFill",
             "returnedToolCandidatesExcludeBackpackMirrorsAndUtilitySlots",
@@ -1430,7 +1431,9 @@ public class NeiChainIntegrationTest {
     public void usedToolReturnsKeepMaterialAndDamage() {
         Item tool = new ReturningTool();
         ItemStack original = new ItemStack(tool, 1, 997);
+        assertTrue(CraftingToolUses.matchesReturn(original, new ItemStack(tool, 1, 997), 0));
         assertTrue(CraftingToolUses.matchesReturn(original, new ItemStack(tool, 1, 998), 1));
+        assertFalse(CraftingToolUses.matchesReturn(original, new ItemStack(tool, 1, 998), 2));
         assertFalse(CraftingToolUses.matchesReturn(original, new ItemStack(tool, 1, 999), 1));
         assertTrue(CraftingToolUses.matchesReturn(original, new ItemStack(tool, 1, 999), 2));
         assertFalse(CraftingToolUses.matchesReturn(original, new ItemStack(tool, 1, 1000), 3));
@@ -1527,6 +1530,37 @@ public class NeiChainIntegrationTest {
         assertEquals(CraftingToolReturns.Result.RETURNED, returns.restore(fixture, 1));
         assertEquals(
             121,
+            fixture.targets.get(0)
+                .getStack()
+                .getItemDamage());
+        assertEquals(
+            121,
+            fixture.targets.get(1)
+                .getStack()
+                .getItemDamage());
+        assertNull(
+            fixture.sources.get(2)
+                .getStack());
+        assertNull(
+            fixture.sources.get(3)
+                .getStack());
+    }
+
+    public void overlappingToolWearRangesDoNotSwapOrigins() {
+        Item tool = new ReturningTool();
+        OverflowFixture fixture = new OverflowFixture();
+        fixture.targets.get(0)
+            .putStack(new ItemStack(tool, 1, 120));
+        fixture.targets.get(1)
+            .putStack(new ItemStack(tool, 1, 119));
+        CraftingToolReturns returns = recordedTools(fixture, fixture.targets.get(0), fixture.targets.get(1));
+        fixture.sources.get(2)
+            .putStack(new ItemStack(tool, 1, 122));
+        fixture.sources.get(3)
+            .putStack(new ItemStack(tool, 1, 121));
+        assertEquals(CraftingToolReturns.Result.RETURNED, returns.restore(fixture, 2));
+        assertEquals(
+            122,
             fixture.targets.get(0)
                 .getStack()
                 .getItemDamage());
