@@ -83,6 +83,7 @@ public class NeiChainIntegrationTest {
             "rememberedToolDoesNotDuplicateAnIndistinguishableCarriedCopy",
             "oreToolPermutationsCanSupplyDifferentPhysicalTools",
             "chainRebuildsBrokenToolFromItsBookmarkedRecipe",
+            "chainRebuildsToolsRepeatedlyIncludingTheirIngredients",
             "consumedContainersDoNotBecomeReusableTools",
             "cyclicRecipesLeaveAFiniteExternalSeedRequirement",
             "reusableConfigurationMustMatchMetadataAndNbt",
@@ -1541,6 +1542,67 @@ public class NeiChainIntegrationTest {
             assertEquals(replacement, next.next.id);
         } else {
             assertEquals(replacement, initial.next.id);
+        }
+    }
+
+    public void chainRebuildsToolsRepeatedlyIncludingTheirIngredients() throws Exception {
+        Item tool = new ReturningTool().setMaxDamage(2);
+        registerFixtureItem(tool, "fixture:short_lived_tool");
+        List<BookmarkItem> recipes = new ArrayList<>();
+        RecipeId material = recipe(recipes, "replacement-material", Items.gold_ingot, 2, 1, Items.gold_nugget, 1);
+        RecipeId replacement = recipe(recipes, "replacement", tool, 1, 1, Items.gold_ingot, 2);
+        RecipeId target = recipe(
+            recipes,
+            "uses-replacement",
+            Items.diamond,
+            1,
+            6,
+            new ItemStack(Items.iron_ingot),
+            new ItemStack(tool));
+        registerCrafting(recipes);
+        for (boolean initiallyOwned : new boolean[] { false, true }) {
+            ItemStack[] inventory = stock(
+                new ItemStack(Items.iron_ingot, 6),
+                new ItemStack(Items.gold_nugget, 6),
+                initiallyOwned ? new ItemStack(tool) : null);
+            WorklistPlan plan = new WorklistPlan(1, recipes);
+            CraftingChain chain = new CraftingChain(plan, inventory);
+            chain.reserveReplacements(inventory);
+            int outputs = 0;
+            for (int iteration = 0; iteration < 20 && outputs < 6; iteration++) {
+                if (chain.needsReplacementBudget()) chain.reserveReplacements(inventory);
+                CraftingChain.Selection next = chain.inspect(inventory, NeiChainIntegrationTest::fixtureAvailability);
+                assertNotNull(
+                    "iteration=" + iteration
+                        + " outputs="
+                        + outputs
+                        + " owned="
+                        + initiallyOwned
+                        + " "
+                        + next.stoppedReason(),
+                    next.next);
+                if (next.next.id.equals(material)) {
+                    assertTrue(inventory[1].stackSize > 0);
+                    inventory[1].stackSize--;
+                    inventory[3] = new ItemStack(
+                        Items.gold_ingot,
+                        2 + (inventory[3] == null ? 0 : inventory[3].stackSize));
+                } else if (next.next.id.equals(replacement)) {
+                    assertNull(inventory[2]);
+                    assertTrue(inventory[3].stackSize >= 2);
+                    inventory[3].stackSize -= 2;
+                    if (inventory[3].stackSize == 0) inventory[3] = null;
+                    inventory[2] = new ItemStack(tool);
+                } else {
+                    assertEquals(target, next.next.id);
+                    assertEquals(2, next.batches);
+                    inventory[0].stackSize -= 2;
+                    inventory[2] = null;
+                    inventory[4] = new ItemStack(Items.diamond, outputs += 2);
+                }
+                chain.record(next.next.id, next.next.id.equals(target) ? 2 : 1);
+            }
+            assertEquals(6, outputs);
         }
     }
 
