@@ -128,16 +128,17 @@ public class WorklistScreen extends WorklistGui {
         return error == null && chainSelection != null && chainSelection.next != null && !CraftingSession.running();
     }
 
-    private void inspectChain() {
+    private void inspectChain(boolean refreshed) {
         chainPreview = null;
         chainSelection = null;
         if (error != null || mc.thePlayer == null) return;
         try {
-            ItemStack[] inventory = availableInventory();
-            chainPreview = new CraftingChain(
-                plan.chainRequest(selected == null ? null : selected.id, inventory),
-                inventory);
-            chainSelection = chainPreview.inspect(inventory, step -> CraftingAvailability.inspect(parent, step));
+            ItemStack[] inventory = refreshed ? previousInventory : availableInventory();
+            WorklistPlan request = plan.chainRequest(selected == null ? null : selected.id, inventory);
+            // The whole-group request has the same recipes and recorded stock as the freshly calculated view.
+            List<WorklistPlan.Step> pending = refreshed && selected == null ? allSteps : request.calculate(inventory);
+            chainPreview = new CraftingChain(request, pending);
+            chainSelection = chainPreview.inspect(pending, step -> CraftingAvailability.inspect(parent, step));
         } catch (RuntimeException failure) {
             chainSelection = new CraftingChain.Selection();
             chainSelection.reasons.add(
@@ -176,7 +177,7 @@ public class WorklistScreen extends WorklistGui {
 
     private void buttons() {
         crafting = selected != null && selected.crafting ? CraftingAvailability.inspect(parent, selected) : null;
-        inspectChain();
+        inspectChain(false);
         buttonList.clear();
         buttonList.add(new GuiButton(13, width - 230, 10, 56, 20, "Help [H]"));
         buttonList.add(new GuiButton(6, width - 170, 10, 96, 20, "Stock [C]"));
@@ -322,7 +323,8 @@ public class WorklistScreen extends WorklistGui {
     private void refresh() {
         try {
             if (mc.thePlayer == null) return;
-            List<WorklistPlan.Step> all = plan.calculate(availableInventory());
+            ItemStack[] inventory = availableInventory();
+            List<WorklistPlan.Step> all = plan.calculate(inventory);
             if (selected != null) {
                 WorklistPlan.Step replacement = null;
                 for (WorklistPlan.Step step : all) if (step.id.equals(selected.id)) replacement = step;
@@ -339,7 +341,7 @@ public class WorklistScreen extends WorklistGui {
             if (tab == 1) steps.removeIf(step -> !step.crafting);
             if (readyOnly) steps.removeIf(step -> step.readyRuns == 0);
             WorklistOrder.sortMachineRows(steps);
-            previousInventory = copyInventory();
+            previousInventory = inventory;
             error = null;
             crafting = selected != null && selected.crafting ? CraftingAvailability.inspect(parent, selected) : null;
             explainSelection();
@@ -357,10 +359,6 @@ public class WorklistScreen extends WorklistGui {
 
     ItemStack[] availableInventory() {
         return storage.accounting(parent, inventoryGroup(), plan);
-    }
-
-    private ItemStack[] copyInventory() {
-        return availableInventory();
     }
 
     private boolean inventoryChanged() {
@@ -658,7 +656,7 @@ public class WorklistScreen extends WorklistGui {
                         java.util.Collections.singletonList("No work remains for the selected recipe.")));
                 return;
             }
-            inspectChain();
+            inspectChain(true);
             if (canCraftChain()) CraftingSession
                 .startChain(this, (net.minecraft.client.gui.inventory.GuiContainer) parent, chainPreview);
             else mc.displayGuiScreen(

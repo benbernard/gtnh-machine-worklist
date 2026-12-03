@@ -98,7 +98,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     @Override
     public boolean lastKeyTyped(GuiContainer gui, char character, int key) {
-        if (CraftingSession.blocksInput(gui)) return !closingKey(key);
+        if (CraftingSession.blocksInput(gui)) return CraftingSession.blocksClosing(gui) || !closingKey(key);
         if (Keyboard.isRepeatEvent() || !isOpenKey(key)) return false;
         if (Minecraft.getMinecraft().currentScreen != gui) return false;
         open(gui, net.minecraft.client.gui.GuiScreen.isShiftKeyDown(), true);
@@ -274,7 +274,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     @Override
     public boolean keyTyped(GuiContainer gui, char character, int key) {
-        return CraftingSession.blocksInput(gui) && !closingKey(key);
+        return CraftingSession.blocksInput(gui) && (CraftingSession.blocksClosing(gui) || !closingKey(key));
     }
 
     private static boolean closingKey(int key) {

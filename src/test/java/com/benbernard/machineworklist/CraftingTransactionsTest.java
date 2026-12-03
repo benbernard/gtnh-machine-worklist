@@ -29,6 +29,25 @@ public class CraftingTransactionsTest {
     }
 
     @Test
+    public void orderedRequestRequiresAllConfirmationsBeforeAcceptingContents() {
+        CraftingTransactions.Batch batch = new CraftingTransactions.Batch();
+        batch.sent((short) 24);
+        batch.sent((short) 25);
+        batch.seal();
+        assertTrue(batch.requestSnapshot(true));
+        batch.confirmed((short) 24, true);
+        assertFalse(batch.snapshotRequested());
+        batch.contentsApplied();
+        batch.cursorApplied();
+        batch.confirmed((short) 25, true);
+        assertFalse(batch.ready());
+        assertFalse(batch.requestSnapshot());
+        batch.contentsApplied();
+        batch.cursorApplied();
+        assertTrue(batch.ready());
+    }
+
+    @Test
     public void rejectedClickFinishesWithoutWaitingForClicksTheServerDiscarded() {
         CraftingTransactions.Batch batch = new CraftingTransactions.Batch();
         batch.sent((short) 67);
@@ -83,4 +102,25 @@ public class CraftingTransactionsTest {
         assertFalse(batch.requestSnapshot());
         assertFalse(batch.ready());
     }
+
+    @Test
+    public void acceptedExternalClickRecoversWithoutWaitingForANegativeAcknowledgement() {
+        CraftingTransactions.Batch batch = new CraftingTransactions.Batch();
+        batch.seal();
+        assertTrue(batch.requestSnapshot());
+        batch.sent((short) 99);
+        assertFalse(batch.snapshotRequested());
+        batch.contentsApplied();
+        batch.cursorApplied();
+        assertFalse(batch.recovered());
+        assertTrue(batch.confirmed((short) 99, true));
+        batch.applyRejection();
+        assertTrue(batch.requestSnapshot());
+        batch.contentsApplied();
+        assertFalse(batch.recovered());
+        batch.cursorApplied();
+        assertTrue(batch.recovered());
+        assertFalse(batch.ready());
+    }
+
 }

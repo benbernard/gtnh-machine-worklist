@@ -19,15 +19,41 @@ final class CraftingChain {
     private final Map<RecipeId, Long> remainingBudget = new LinkedHashMap<>();
     private final Set<RecipeId> craftedRecipes = new LinkedHashSet<>();
     long completed;
+    private boolean replacementsReserved;
 
     CraftingChain(WorklistPlan plan, ItemStack[] inventory) {
+        this(plan, plan.calculate(inventory));
+    }
+
+    CraftingChain(WorklistPlan plan, List<WorklistPlan.Step> initialSteps) {
         this.plan = plan;
-        for (WorklistPlan.Step step : plan.calculate(inventory))
-            if (step.crafting) remainingBudget.put(step.id, step.runs);
+        for (WorklistPlan.Step step : initialSteps) if (step.crafting) remainingBudget.put(step.id, step.runs);
+    }
+
+    CraftingChain(CraftingChain source) {
+        plan = source.plan;
+        remainingBudget.putAll(source.remainingBudget);
+        craftedRecipes.addAll(source.craftedRecipes);
+        completed = source.completed;
+        replacementsReserved = source.replacementsReserved;
+    }
+
+    boolean needsReplacementBudget() {
+        return !replacementsReserved;
+    }
+
+    void reserveReplacements(ItemStack[] inventory) {
+        if (replacementsReserved) return;
+        for (WorklistPlan.Step step : plan.replacementSteps(inventory))
+            if (step.crafting) remainingBudget.merge(step.id, step.runs, Math::max);
+        replacementsReserved = true;
     }
 
     Selection inspect(ItemStack[] inventory, Function<WorklistPlan.Step, CraftingAvailability> inspect) {
-        List<WorklistPlan.Step> pending = plan.calculate(inventory);
+        return inspect(plan.calculate(inventory), inspect);
+    }
+
+    Selection inspect(List<WorklistPlan.Step> pending, Function<WorklistPlan.Step, CraftingAvailability> inspect) {
         Selection result = new Selection();
         result.remainingRecipes = pending.size();
         for (WorklistPlan.Step step : pending) if (step.crafting) result.craftingRecipes++;

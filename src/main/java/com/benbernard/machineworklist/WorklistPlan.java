@@ -475,6 +475,26 @@ public final class WorklistPlan {
         return result;
     }
 
+    List<Step> replacementSteps(ItemStack[] inventory) {
+        List<ItemStack> producedTools = new ArrayList<>();
+        for (BookmarkItem item : source) if (item.type == BookmarkItem.BookmarkItemType.RESULT && item.factor > 0
+            && CraftingToolUses.available(item.itemStack) > 0) producedTools.add(item.itemStack);
+        if (producedTools.isEmpty()) return Collections.emptyList();
+        ItemStack[] withoutTools = inventory.clone();
+        boolean removed = false;
+        for (int i = 0; i < inventory.length; i++) {
+            ItemStack stack = inventory[i];
+            if (!CraftingToolUses.canReturn(stack)) continue;
+            if (producedTools.stream()
+                .anyMatch(tool -> CraftingToolUses.sameTool(tool, stack))) {
+                withoutTools[i] = null;
+                removed = true;
+            }
+        }
+        // Reserve only recipes reachable in the original request, even if all matching tools wear out.
+        return removed ? calculate(withoutTools) : Collections.emptyList();
+    }
+
     static long physicalReadiness(Step step, ItemStack[] inventory) {
         return new Readiness(0, inventory).maximum(step, false);
     }
@@ -505,7 +525,7 @@ public final class WorklistPlan {
                     .filter(index -> matchesInput(input, stockItems.get(index)))
                     .toArray();
                 boolean reusable = input.factor == 0;
-                if (step.crafting && !reusable && matches.length > 0) {
+                if (step.crafting && matches.length > 0) {
                     int limit = CraftingBurst.MAX_BATCHES;
                     for (int slot : matches) {
                         if (toolUses[slot] < 0)

@@ -2,6 +2,11 @@ package com.benbernard.machineworklist;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.inventory.Container;
+import net.minecraft.inventory.ContainerPlayer;
+import net.minecraft.inventory.ContainerWorkbench;
+import net.minecraft.inventory.Slot;
+import net.minecraft.item.ItemStack;
 
 import codechicken.nei.recipe.Recipe.RecipeId;
 import codechicken.nei.recipe.RecipeHandlerRef;
@@ -18,11 +23,28 @@ final class CraftingSession {
     private CraftingChain chain;
     private long completed;
     private PendingTransfer pending;
+    private PendingBurst burst;
+
+    private static final class PendingBurst {
+
+        final CraftingChain prediction;
+        long batches;
+        int transfers;
+        ItemStack[] expected;
+        boolean started;
+        boolean failed;
+
+        PendingBurst(CraftingChain chain) {
+            prediction = chain == null ? null : new CraftingChain(chain);
+        }
+    }
+
     private final CraftingTransactions transactions;
     private final net.minecraft.client.entity.EntityClientPlayerMP player;
     private final net.minecraft.network.NetworkManager connection;
     private boolean waitingForInventory = true;
     private int confirmationTicks;
+    private boolean keptReturnedTool;
     private final long started = System.nanoTime();
 
     private static final class PendingTransfer {
@@ -71,6 +93,11 @@ final class CraftingSession {
 
     static boolean blocksInput(GuiContainer gui) {
         return active != null && active.container == gui;
+    }
+
+    static boolean blocksClosing(GuiContainer gui) {
+        // Closing window zero can reopen the same inventory before delayed correction arrives.
+        return blocksInput(gui) && active.transactions.refusing();
     }
 
     private static boolean canStart(WorklistScreen owner, GuiContainer gui) {
@@ -135,6 +162,8 @@ final class CraftingSession {
                 + (chain.craftedRecipes() == 1 ? " recipe. " : " recipes. ")
                 + reason;
         // Like native NEI, leave the real container open. Never close it on a predicted empty cursor/grid.
+        if (keptReturnedTool)
+            message += " A returned tool could not be restored to its exact original slot and was left in the player inventory or crafting grid.";
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == player) player.addChatMessage(new net.minecraft.util.ChatComponentText(message));
         if (mc.ingameGUI != null) mc.ingameGUI.func_110326_a(message, false);
@@ -144,7 +173,7 @@ final class CraftingSession {
         if (!validContainer()) return;
         try {
             if (waitingForInventory) settleTransfer();
-            else CraftingBurst.run(this::advanceBatch, System::nanoTime);
+            else submitTransfers();
         } catch (RuntimeException failure) {
             finish(
                 "Crafting stopped while synchronizing inventory. Inspect the grid/cursor: " + failure.getClass()
@@ -174,11 +203,17 @@ final class CraftingSession {
     private void settleTransfer() {
         if (transactions.rejected()) {
             finish(
-                "The server rejected an inventory transfer. Let the inventory refresh, then reopen the worklist "
-                    + "to recalculate actual stock. This transfer's output is unconfirmed.");
+                "An inventory transfer was rejected or changed unexpectedly. The inventory has refreshed. Partial crafting may remain. "
+                    + "Clear the crafting grid and cursor before reopening the worklist. This transfer's output is unconfirmed.");
             return;
         }
         if (!transactions.ready()) {
+            if (transactions.refusing()) {
+                if (++confirmationTicks == CraftingTransactions.MAX_TICKS) player.addChatMessage(
+                    new net.minecraft.util.ChatComponentText(
+                        "Waiting for the server to repair a rejected transfer. Crafting input remains locked."));
+                return;
+            }
             if (++confirmationTicks > CraftingTransactions.MAX_TICKS) finish(
                 "The server has not refreshed the inventory. Reopen the container before retrying. Output is unconfirmed.");
             return;
@@ -191,69 +226,95 @@ final class CraftingSession {
         } else {
             PendingTransfer transfer = pending;
             pending = null;
-            if (transfer == null || acceptTransfer(transfer, CraftingInventory.snapshot(container)))
-                CraftingBurst.run(this::advanceBatch, System::nanoTime);
+            if (burst != null && !acceptBurst()) return;
+            if (transfer == null || acceptTransfer(transfer, CraftingInventory.snapshot(container))) submitTransfers();
         }
     }
 
-    private boolean advanceBatch(int maximumBatches) {
+    private void submitTransfers() {
+        if (chain != null && chain.needsReplacementBudget()) chain.reserveReplacements(owner.availableInventory());
+        Class<?> type = container.inventorySlots.getClass();
+        // Backpack overlays and recorded credits still depend on per-transfer authoritative state.
+        if (plan.completed.isEmpty() && (type == ContainerPlayer.class || type == ContainerWorkbench.class
+            || CraftingInventory.station(container))) {
+            PendingBurst submission = burst == null ? new PendingBurst(chain) : burst;
+            // A server update may replace some of our prediction between client ticks.
+            // In that case, finish the submitted batch before planning from the new stock.
+            if (submission.started && (transactions.refusing() || !EntryFeedback.reasons(container)
+                .isEmpty() || !matchesWindow(container.inventorySlots, submission.expected))) {
+                awaitTransfer();
+                return;
+            }
+            boolean more = CraftingBurst.run(maximum -> {
+                if (!advanceBatch(maximum, submission)) return false;
+                return ++submission.transfers < CraftingBurst.MAX_TRANSFERS;
+            }, System::nanoTime);
+            if (active == this && submission.started) {
+                submission.expected = windowContents(container.inventorySlots);
+                burst = submission;
+                if (!more) awaitTransfer();
+            }
+        } else advanceBatch(CraftingBurst.MAX_BATCHES, null);
+    }
+
+    private void awaitTransfer() {
+        if (burst == null) transactions.seal();
+        else transactions.sealOrderedTransfer();
+        waitingForInventory = true;
+        confirmationTicks = 0;
+    }
+
+    private boolean advanceBatch(int maximumBatches, PendingBurst submission) {
         if (!validContainer()) return false;
-        if (chain == null && completed >= requested) {
-            finish("Request complete.");
-            return false;
-        }
+        boolean inBurst = submission != null && submission.started;
+        long submitted = completed + (submission == null ? 0 : submission.batches);
+        CraftingChain candidate = submission == null ? chain : submission.prediction;
+        if (candidate == null && submitted >= requested) return stopPlanning("Request complete.", inBurst);
         try {
             WorklistPlan.Step current = null;
             long availableBatches;
-            if (chain != null) {
-                CraftingChain.Selection selection = chain
+            if (candidate != null) {
+                CraftingChain.Selection selection = candidate
                     .inspect(owner.availableInventory(), step -> CraftingAvailability.inspect(container, step));
-                if (selection.next == null) {
-                    finish(selection.stoppedReason());
-                    return false;
-                }
+                if (selection.next == null) return stopPlanning(selection.stoppedReason(), inBurst);
                 current = selection.next;
                 availableBatches = selection.batches;
             } else {
                 for (WorklistPlan.Step step : plan.calculate(owner.availableInventory()))
                     if (step.id.equals(recipe)) current = step;
-                if (current == null) {
-                    finish("No work remains for this recipe.");
-                    return false;
-                }
+                if (current == null) return stopPlanning("No work remains for this recipe.", inBurst);
                 CraftingAvailability available = CraftingAvailability.inspect(container, current);
-                if (!available.reasons.isEmpty()) {
-                    finish(available.reasons.get(0));
-                    return false;
-                }
-                availableBatches = Math.min(requested - completed, available.batches);
+                if (!available.reasons.isEmpty()) return stopPlanning(available.reasons.get(0), inBurst);
+                availableBatches = Math.min(requested - submitted, available.batches);
             }
             int batches = (int) Math.min(maximumBatches, availableBatches);
-            if (batches < 1) {
-                finish("No more batches are ready. Check the inputs and available output space.");
-                return false;
-            }
+            if (batches < 1)
+                return stopPlanning("No more batches are ready. Check the inputs and available output space.", inBurst);
             CraftingSpace.Plan space = CraftingSpace.plan(container, current, batches);
             batches = (int) Math.min(batches, space.batches);
-            if (batches < 1) {
-                finish("Storage changed or refused a transfer. Check the cursor and available storage space.");
-                return false;
-            }
-            transactions.begin();
+            if (batches < 1) return stopPlanning(
+                "Storage changed or refused a transfer. Check the cursor and available storage space.",
+                inBurst);
+            if (inBurst && !space.moves.isEmpty()) return false;
+            if (!inBurst) transactions.begin();
             if (!space.moves.isEmpty()) {
                 boolean moved = CraftingSpace.execute(space, container);
-                transactions.seal();
-                waitingForInventory = true;
-                confirmationTicks = 0;
+                awaitTransfer();
                 if (!moved)
                     finish("Storage changed or refused a transfer. Inspect the real container before retrying.");
                 // Never craft from a predicted storage move. Replan after the server's full refresh.
                 return false;
             }
             net.minecraft.item.ItemStack[] beforeInventory = CraftingInventory.snapshot(container);
-            boolean crafted = CraftingInventory.craft(RecipeHandlerRef.of(current.id), container, batches);
-            transactions.seal();
-            confirmationTicks = 0;
+            if (submission != null) submission.started = true;
+            RecipeHandlerRef handler = RecipeHandlerRef.of(current.id);
+            CraftingToolReturns toolReturns = CraftingToolReturns.capture(container);
+            boolean crafted = CraftingInventory.craft(handler, container, batches, toolReturns);
+            if (toolReturns != null) {
+                CraftingToolReturns.Result returned = toolReturns.restore(CraftingSpace.transfer(container), batches);
+                keptReturnedTool |= returned == CraftingToolReturns.Result.KEPT_IN_PLAYER;
+                crafted &= returned != CraftingToolReturns.Result.STOPPED;
+            }
             CraftingDiagnostics.event(
                 "Submitted " + batches
                     + " batches of "
@@ -261,11 +322,26 @@ final class CraftingSession {
                     + "; NEI success="
                     + crafted);
             PendingTransfer transfer = new PendingTransfer(current, beforeInventory, batches, crafted);
-            // A clean prediction is not proof that the server has processed the bulk transfer.
-            pending = transfer;
-            waitingForInventory = true;
-            return false;
+            if (submission == null) {
+                pending = transfer;
+                awaitTransfer();
+                return false;
+            }
+            boolean clean = EntryFeedback.reasons(container)
+                .isEmpty();
+            int predicted = transferredBatches(transfer, CraftingInventory.snapshot(container));
+            if (!crafted || !clean || predicted != batches) {
+                submission.failed = true;
+                return false;
+            }
+            submission.batches += batches;
+            if (candidate != null) candidate.record(current.id, batches);
+            return true;
         } catch (RuntimeException failure) {
+            if (submission != null && submission.started) {
+                submission.failed = true;
+                return false;
+            }
             finish(
                 "Crafting stopped. Check the container before retrying: " + failure.getClass()
                     .getSimpleName());
@@ -273,13 +349,52 @@ final class CraftingSession {
         }
     }
 
+    private boolean stopPlanning(String reason, boolean inBurst) {
+        if (!inBurst) finish(reason);
+        return false;
+    }
+
+    private boolean acceptBurst() {
+        PendingBurst settled = burst;
+        burst = null;
+        if (settled.failed || !matchesWindow(container.inventorySlots, settled.expected)) {
+            finish("The verified inventory differs from the predicted transfer. Check the inventory before retrying.");
+            return false;
+        }
+        completed += settled.batches;
+        chain = settled.prediction;
+        return true;
+    }
+
+    private static ItemStack[] windowContents(Container window) {
+        ItemStack[] items = new ItemStack[window.inventorySlots.size()];
+        for (int i = 0; i < items.length; i++) {
+            ItemStack stack = ((Slot) window.inventorySlots.get(i)).getStack();
+            items[i] = stack == null ? null : stack.copy();
+        }
+        return items;
+    }
+
+    static boolean matchesWindow(Container window, ItemStack[] expected) {
+        if (window.inventorySlots.size() != expected.length) return false;
+        for (int i = 0; i < expected.length; i++) {
+            ItemStack actual = ((Slot) window.inventorySlots.get(i)).getStack();
+            if (!ItemStack.areItemStacksEqual(expected[i], actual)) return false;
+        }
+        return true;
+    }
+
+    private int transferredBatches(PendingTransfer transfer, ItemStack[] afterInventory) {
+        return CraftingBurst.verifiedBatches(
+            visibleOutput(transfer.step, transfer.before),
+            visibleOutput(transfer.step, afterInventory),
+            transfer.step.outputs.get(0).factor,
+            transfer.batches);
+    }
+
     private boolean acceptTransfer(PendingTransfer transfer, net.minecraft.item.ItemStack[] afterInventory) {
         WorklistPlan.Step current = transfer.step;
-        int verified = CraftingBurst.verifiedBatches(
-            visibleOutput(current, transfer.before),
-            visibleOutput(current, afterInventory),
-            current.outputs.get(0).factor,
-            transfer.batches);
+        int verified = transferredBatches(transfer, afterInventory);
         if (verified < 0) {
             finish("The output change did not match the requested batches. Check the inventory before retrying.");
             return false;

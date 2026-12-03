@@ -7,14 +7,17 @@ import java.util.Set;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.inventory.Slot;
 
-import codechicken.nei.recipe.DefaultOverlayHandler;
 import codechicken.nei.recipe.IRecipeHandler;
 
 /** NEI's rectangular grid discovery otherwise includes all adjacent backpack storage. */
-final class BackpackCraftingOverlay extends DefaultOverlayHandler {
+final class BackpackCraftingOverlay extends ToolTrackingOverlay {
 
     BackpackCraftingOverlay() {
-        super(127, 55);
+        this(null);
+    }
+
+    BackpackCraftingOverlay(CraftingToolReturns tools) {
+        super(127, 55, tools);
     }
 
     static Set<Slot> craftingSlots(List<Slot> slots) {
@@ -30,6 +33,7 @@ final class BackpackCraftingOverlay extends DefaultOverlayHandler {
 
     @Override
     public boolean canMoveFrom(Slot slot, GuiContainer gui) {
+        observeSource(slot);
         return (slot.slotNumber >= 0 && slot.slotNumber < 36 || BackpackLayout.storage(slot.slotNumber))
             && ContainerStorage.canTake(slot, gui);
     }

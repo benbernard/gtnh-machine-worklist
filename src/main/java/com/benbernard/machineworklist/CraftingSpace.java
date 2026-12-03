@@ -112,8 +112,12 @@ final class CraftingSpace {
             transfer.click(source);
     }
 
-    static boolean execute(Plan plan, final GuiContainer gui) {
-        return plan.execute(new Transfer() {
+    static boolean execute(Plan plan, GuiContainer gui) {
+        return plan.execute(transfer(gui));
+    }
+
+    static Transfer transfer(GuiContainer gui) {
+        return new Transfer() {
 
             public EntityPlayer player() {
                 return Minecraft.getMinecraft().thePlayer;
@@ -134,7 +138,7 @@ final class CraftingSpace {
             public void click(Slot slot) {
                 FastTransferManager.clickSlot(gui, slot.slotNumber, 0, 0);
             }
-        });
+        };
     }
 
     static int returnedSlots(RecipeHandlerRef handler) {
@@ -142,7 +146,7 @@ final class CraftingSpace {
         if (handler != null) for (codechicken.nei.PositionedStack ingredient : handler.handler
             .getIngredientStacks(handler.recipeIndex)) {
                 for (ItemStack option : ingredient.items) if (option.getItem()
-                    .hasContainerItem(option) || option.stackSize == 0) {
+                    .hasContainerItem(option.copy()) || option.stackSize == 0) {
                         slots++;
                         break;
                     }

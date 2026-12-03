@@ -7,20 +7,21 @@ final class CraftingBurst {
 
     static final int MAX_BATCHES = 64;
     static final int MAX_TRANSFERS = 8;
-    static final long BUDGET_NANOS = 8_000_000L;
+    static final long BUDGET_NANOS = 50_000_000L;
 
     interface Transfer {
 
         boolean craftNext(int maximumBatches);
     }
 
-    static void run(Transfer transfer, LongSupplier clock) {
+    static boolean run(Transfer transfer, LongSupplier clock) {
         long started = clock.getAsLong();
         for (int i = 0; i < MAX_TRANSFERS; i++) {
-            if (!transfer.craftNext(MAX_BATCHES)) return;
+            if (!transfer.craftNext(MAX_BATCHES)) return false;
             // A single NEI call cannot be interrupted; the time budget applies between calls.
-            if (clock.getAsLong() - started >= BUDGET_NANOS) return;
+            if (clock.getAsLong() - started >= BUDGET_NANOS) return i + 1 < MAX_TRANSFERS;
         }
+        return false;
     }
 
     static int verifiedBatches(long before, long after, long outputPerBatch, int requested) {

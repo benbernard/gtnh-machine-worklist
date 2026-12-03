@@ -32,17 +32,27 @@ final class CraftingInventory {
             && new BackpackCraftingOverlay().canCraft(gui, handler.handler, handler.recipeIndex);
     }
 
-    static boolean craft(codechicken.nei.recipe.RecipeHandlerRef handler, GuiContainer gui, int batches) {
+    static boolean craft(codechicken.nei.recipe.RecipeHandlerRef handler, GuiContainer gui, int batches,
+        CraftingToolReturns tools) {
         Minecraft mc = Minecraft.getMinecraft();
         if (batches < 1 || batches > CraftingBurst.MAX_BATCHES
             || handler == null
             || mc.currentScreen != gui
             || !usableFrom(gui, mc.currentScreen, mc.thePlayer)) return false;
-        if (station(gui)) return handler.getOverlayHandler(gui) != null
-            && new StationCraftingOverlay(gui.inventorySlots).craft(gui, handler.handler, handler.recipeIndex, batches);
-        if (!backpack(gui)) return handler.craft(gui, batches);
+        if (station(gui))
+            return handler.getOverlayHandler(gui) != null && new StationCraftingOverlay(gui.inventorySlots, tools)
+                .craft(gui, handler.handler, handler.recipeIndex, batches);
+        if (!backpack(gui)) {
+            codechicken.nei.api.IOverlayHandler overlay = handler.getOverlayHandler(gui);
+            if (overlay != null && overlay.getClass() == codechicken.nei.recipe.DefaultOverlayHandler.class) {
+                codechicken.nei.recipe.DefaultOverlayHandler original = (codechicken.nei.recipe.DefaultOverlayHandler) overlay;
+                return new ToolTrackingOverlay(original.offsetx, original.offsety, tools)
+                    .craft(gui, handler.handler, handler.recipeIndex, batches);
+            }
+            return handler.craft(gui, batches);
+        }
         return handler.getOverlayHandler(gui) != null
-            && new BackpackCraftingOverlay().craft(gui, handler.handler, handler.recipeIndex, batches);
+            && new BackpackCraftingOverlay(tools).craft(gui, handler.handler, handler.recipeIndex, batches);
     }
 
     static boolean backpack(GuiScreen screen) {

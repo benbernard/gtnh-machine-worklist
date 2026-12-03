@@ -10,16 +10,20 @@ import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.inventory.Slot;
 
 import codechicken.nei.PositionedStack;
-import codechicken.nei.recipe.DefaultOverlayHandler;
 import codechicken.nei.recipe.IRecipeHandler;
 
 /** Tinkers' station moves its grid when a chest is attached. Resolve it for every preview/transfer. */
-final class StationCraftingOverlay extends DefaultOverlayHandler {
+final class StationCraftingOverlay extends ToolTrackingOverlay {
 
     private final Set<Slot> matrix = new HashSet<>();
     private final Set<Slot> storage;
 
     StationCraftingOverlay(Container container) {
+        this(container, null);
+    }
+
+    StationCraftingOverlay(Container container, CraftingToolReturns tools) {
+        super(5, 11, tools);
         storage = new HashSet<>(ContainerStorage.slots(container, false));
         for (Slot slot : container.inventorySlots) if (slot.inventory instanceof InventoryCrafting) {
             matrix.add(slot);

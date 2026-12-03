@@ -332,9 +332,14 @@ public final class DesyncAuditProbe {
             c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 24, false));
             assertFalse(c.transactions.rejected()); // rejection is not acted upon before vanilla sees it
             c.network.processReceivedPackets();
+            assertFalse(c.transactions.rejected());
+            assertFalse(c.transactions.ready());
+            assertEquals(2, c.requests);
+            c.snapshot(7, 1);
+            c.cursor();
+            c.network.processReceivedPackets();
             assertTrue(c.transactions.rejected());
             assertFalse(c.transactions.ready());
-            assertEquals(1, c.requests);
         } finally {
             c.close();
         }
@@ -397,6 +402,9 @@ public final class DesyncAuditProbe {
             field.setAccessible(true);
             sun.misc.Unsafe unsafe = (sun.misc.Unsafe) field.get(null);
             mc = (HeadlessMinecraft) unsafe.allocateInstance(HeadlessMinecraft.class);
+            mc.gameSettings = (net.minecraft.client.settings.GameSettings) unsafe
+                .allocateInstance(net.minecraft.client.settings.GameSettings.class);
+            mc.gameSettings.keyBindInventory = new net.minecraft.client.settings.KeyBinding("inventory", 18, "test");
             mc.thePlayer = (HeadlessPlayer) unsafe.allocateInstance(HeadlessPlayer.class);
             mc.thePlayer.inventory = new net.minecraft.entity.player.InventoryPlayer(mc.thePlayer);
             mc.thePlayer.inventoryContainer = container(0);
@@ -509,6 +517,190 @@ public final class DesyncAuditProbe {
         }
     }
 
+    static void overlayRecordsEqualToolSourcesDuringActualFill() throws Exception {
+        try (Client c = new Client()) {
+            net.minecraft.item.Item tool = new NeiChainIntegrationTest.ReturningTool() {
+
+                @Override
+                public net.minecraft.item.ItemStack getContainerItem(net.minecraft.item.ItemStack stack) {
+                    return super.getContainerItem(stack.copy());
+                }
+            };
+            net.minecraft.inventory.InventoryBasic storage = new net.minecraft.inventory.InventoryBasic(
+                "Storage",
+                false,
+                4);
+            net.minecraft.inventory.InventoryBasic matrix = new net.minecraft.inventory.InventoryBasic(
+                "Grid",
+                false,
+                2);
+            Container window = new Container() {
+
+                {
+                    addSlotToContainer(new Slot(storage, 0, 0, 0));
+                    addSlotToContainer(new Slot(storage, 1, 0, 0));
+                    addSlotToContainer(new Slot(c.mc.thePlayer.inventory, 9, 0, 0));
+                    addSlotToContainer(new Slot(c.mc.thePlayer.inventory, 10, 0, 0));
+                    addSlotToContainer(new Slot(matrix, 0, 30, 17));
+                    addSlotToContainer(new Slot(matrix, 1, 48, 17));
+                }
+
+                public boolean canInteractWith(EntityPlayer player) {
+                    return true;
+                }
+            };
+            GuiContainer gui = c.gui(window);
+            c.mc.currentScreen = gui;
+            c.mc.thePlayer.openContainer = window;
+            c.mc.playerController = new net.minecraft.client.multiplayer.PlayerControllerMP(
+                c.mc,
+                c.mc.thePlayer.sendQueue) {
+
+                @Override
+                public net.minecraft.item.ItemStack windowClick(int id, int slot, int button, int mode,
+                    EntityPlayer player) {
+                    return player.openContainer.slotClick(slot, button, mode, player);
+                }
+            };
+            codechicken.nei.recipe.IRecipeHandler recipe = new NeiChainIntegrationTest.ShapedRecipeHandler(
+                new net.minecraft.item.ItemStack(net.minecraft.init.Items.gold_ingot)) {
+
+                @Override
+                public java.util.List<codechicken.nei.PositionedStack> getIngredientStacks(int index) {
+                    return java.util.Arrays.asList(
+                        new codechicken.nei.PositionedStack(new net.minecraft.item.ItemStack(tool), 25, 6),
+                        new codechicken.nei.PositionedStack(new net.minecraft.item.ItemStack(tool), 43, 6));
+                }
+            };
+            for (boolean playerOrigin : new boolean[] { false, true }) {
+                for (Slot slot : window.inventorySlots) slot.putStack(null);
+                Slot first = window.getSlot(playerOrigin ? 2 : 0);
+                Slot second = window.getSlot(1);
+                first.putStack(new net.minecraft.item.ItemStack(tool));
+                second.putStack(new net.minecraft.item.ItemStack(tool));
+                CraftingToolReturns returns = CraftingToolReturns.capture(gui);
+                assertNotNull(returns);
+                ToolTrackingOverlay overlay = new ToolTrackingOverlay(5, 11, returns) {
+
+                    @Override
+                    public boolean canMoveFrom(Slot slot, GuiContainer screen) {
+                        super.canMoveFrom(slot, screen);
+                        return slot.inventory != matrix;
+                    }
+                };
+                assertEquals(1, overlay.transferRecipe(gui, recipe, 0, 1));
+                assertNull(first.getStack());
+                assertNull(second.getStack());
+                assertNotNull(matrix.getStackInSlot(0));
+                assertNotNull(matrix.getStackInSlot(1));
+                // Simulate the two ordinary container-item returns with equal wear.
+                for (int i = 0; i < 2; i++) {
+                    net.minecraft.item.ItemStack used = tool.getContainerItem(matrix.getStackInSlot(i));
+                    matrix.setInventorySlotContents(i, null);
+                    window.getSlot(2 + i)
+                        .putStack(used);
+                }
+                assertEquals(CraftingToolReturns.Result.RETURNED, returns.restore(CraftingSpace.transfer(gui), 1));
+                assertEquals(
+                    1,
+                    first.getStack()
+                        .getItemDamage());
+                assertEquals(
+                    1,
+                    second.getStack()
+                        .getItemDamage());
+                assertNull(c.mc.thePlayer.inventory.getItemStack());
+            }
+        }
+    }
+
+    static void rejectionKeepsInputBlockedUntilRepair() throws Exception {
+        rejectionKeepsInputBlockedUntilRepair(false, false);
+    }
+
+    static void rejectionBlocksCloseAndReopenUntilRepair() throws Exception {
+        rejectionKeepsInputBlockedUntilRepair(true, false);
+        rejectionKeepsInputBlockedUntilRepair(true, true);
+    }
+
+    private static void rejectionKeepsInputBlockedUntilRepair(boolean closeKeys, boolean disconnect) throws Exception {
+        try (Client c = new Client()) {
+            codechicken.nei.NEIClientConfig.hasSMPCounterpart = true;
+            int window = closeKeys ? 0 : 7;
+            GuiContainer original = c.gui(closeKeys ? c.mc.thePlayer.inventoryContainer : c.container(window));
+            WorklistScreen owner = c.worklist(original);
+            c.mc.thePlayer.openContainer = original.inventorySlots;
+            c.mc.currentScreen = owner;
+            CraftingSession.start(owner, original, null, null, 1);
+            CraftingTransactions observer = (CraftingTransactions) c.channel.pipeline()
+                .get("worklist_transactions");
+            setField(CraftingTransactions.class, observer, "requestSnapshot", (Runnable) () -> {});
+            c.channel.runPendingTasks();
+            c.channel.writeInbound(new S30PacketWindowItems(window, java.util.Collections.emptyList()));
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            c.network.processReceivedPackets();
+            assertTrue(observer.ready());
+            observer.begin();
+            c.channel.writeOutbound(new C0EPacketClickWindow(window, 0, 0, 0, null, (short) 41));
+            observer.sealOrderedTransfer();
+            c.channel.runPendingTasks();
+            c.channel.writeInbound(new S32PacketConfirmTransaction(window, (short) 41, false));
+            c.network.processReceivedPackets();
+            CraftingSession.tick();
+            assertTrue(CraftingSession.blocksInput(original));
+            if (closeKeys) {
+                ClientProxy input = new ClientProxy();
+                for (boolean late : new boolean[] { false, true }) {
+                    for (int key : new int[] { org.lwjgl.input.Keyboard.KEY_ESCAPE,
+                        c.mc.gameSettings.keyBindInventory.getKeyCode() }) {
+                        boolean consumed = late ? input.lastKeyTyped(original, ' ', key)
+                            : input.keyTyped(original, ' ', key);
+                        if (!consumed) {
+                            c.mc.thePlayer.closeScreen();
+                            // Reopening personal inventory keeps window zero, so window ID alone is insufficient.
+                            c.mc.displayGuiScreen(c.gui(c.mc.thePlayer.inventoryContainer));
+                        }
+                        CraftingSession.tick();
+                        assertSame(original, c.mc.currentScreen);
+                        assertTrue(CraftingSession.blocksInput(original));
+                        assertTrue(consumed);
+                    }
+                }
+                assertFalse(
+                    c.sent.stream()
+                        .anyMatch(packet -> packet instanceof net.minecraft.network.play.client.C0DPacketCloseWindow));
+            }
+            if (disconnect) {
+                c.mc.thePlayer = null;
+                CraftingSession.tick();
+                assertFalse(CraftingSession.running());
+                assertNull(
+                    c.channel.pipeline()
+                        .get("worklist_transactions"));
+                return;
+            }
+            // A wrong window, cursor alone, and merely queued repair must not release the guard.
+            c.channel.writeInbound(new S30PacketWindowItems(8, java.util.Collections.emptyList()));
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            c.network.processReceivedPackets();
+            CraftingSession.tick();
+            assertTrue(CraftingSession.blocksInput(original));
+            c.channel.writeInbound(new S30PacketWindowItems(window, java.util.Collections.emptyList()));
+            CraftingSession.tick();
+            assertTrue(CraftingSession.blocksInput(original));
+            c.network.processReceivedPackets();
+            CraftingSession.tick();
+            assertTrue(CraftingSession.blocksInput(original));
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            c.network.processReceivedPackets();
+            CraftingSession.tick();
+            assertFalse(CraftingSession.running());
+            assertSame(original, c.mc.currentScreen);
+            assertFalse(new ClientProxy().keyTyped(original, ' ', org.lwjgl.input.Keyboard.KEY_ESCAPE));
+            assertFalse(new ClientProxy().keyTyped(original, ' ', c.mc.gameSettings.keyBindInventory.getKeyCode()));
+        }
+    }
+
     static void sessionTimeoutAndContainerChangeStopWithoutClicks() throws Exception {
         try (Client c = new Client()) {
             codechicken.nei.NEIClientConfig.hasSMPCounterpart = true;
@@ -540,6 +732,9 @@ public final class DesyncAuditProbe {
             c.mc.currentScreen = owner;
             CraftingSession.start(owner, original, null, null, 1);
             assertTrue(CraftingSession.running());
+            assertFalse(new ClientProxy().keyTyped(original, ' ', org.lwjgl.input.Keyboard.KEY_ESCAPE));
+            assertFalse(new ClientProxy().lastKeyTyped(original, ' ', org.lwjgl.input.Keyboard.KEY_ESCAPE));
+            assertFalse(new ClientProxy().keyTyped(original, ' ', c.mc.gameSettings.keyBindInventory.getKeyCode()));
             c.mc.thePlayer.closeScreen(); // actual Escape behavior
             CraftingSession.tick();
             assertFalse(CraftingSession.running());

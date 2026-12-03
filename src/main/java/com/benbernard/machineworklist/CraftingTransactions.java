@@ -39,23 +39,34 @@ final class CraftingTransactions extends ChannelDuplexHandler {
             // A manual/other-mod click after submission invalidates this request's accounting.
             if (sealed) {
                 rejected = true;
-                rejectionApplied = true;
+                rejectionApplied = false;
+                requested = false;
+                contents = false;
+                cursor = false;
             }
             pending.add(id);
         }
 
         synchronized boolean confirmed(short id, boolean accepted) {
-            if (!pending.remove(id) || accepted) return false;
+            if (!pending.remove(id)) return false;
+            // A late external click invalidates accounting even if the server accepts it.
+            // Its last acknowledgement still gives us an ordered point to request repair.
+            if (accepted) return rejected && !rejectionApplied && pending.isEmpty();
             rejected = true;
+            contents = false;
+            cursor = false;
             return true;
         }
 
         synchronized void applyRejection() {
             rejectionApplied = true;
+            requested = false;
+            contents = false;
+            cursor = false;
         }
 
-        synchronized boolean rejectionApplied() {
-            return rejectionApplied;
+        synchronized boolean recovered() {
+            return rejectionApplied && contents && cursor;
         }
 
         synchronized void seal() {
@@ -75,17 +86,22 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         }
 
         synchronized boolean requestSnapshot() {
-            if (!finished() || rejected || requested) return false;
+            return requestSnapshot(false);
+        }
+
+        synchronized boolean requestSnapshot(boolean afterOrderedWrites) {
+            if (!sealed || (!afterOrderedWrites && !finished()) || (rejected && !rejectionApplied) || requested)
+                return false;
             requested = true;
             return true;
         }
 
         synchronized boolean snapshotRequested() {
-            return requested && !rejected;
+            return requested && finished();
         }
 
         synchronized void contentsApplied() {
-            if (requested) {
+            if (snapshotRequested()) {
                 contents = true;
                 cursor = false;
             }
@@ -137,11 +153,20 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     }
 
     void seal() {
+        seal(false);
+    }
+
+    void sealOrderedTransfer() {
+        seal(true);
+    }
+
+    private void seal(boolean afterOrderedWrites) {
         Batch current = batch;
         channel.eventLoop()
             .execute(() -> {
                 current.seal();
-                requestSnapshot(current);
+                // Clicks and this request share the server's ordered packet queue.
+                if (!closed && batch == current && current.requestSnapshot(afterOrderedWrites)) requestSnapshot.run();
             });
     }
 
@@ -154,8 +179,13 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         if (!closed && batch == current && current.requestSnapshot()) requestSnapshot.run();
     }
 
+    boolean refusing() {
+        Batch current = batch;
+        return current != null && current.rejected();
+    }
+
     boolean rejected() {
-        return batch != null && batch.rejectionApplied();
+        return batch != null && batch.recovered();
     }
 
     void close() {
@@ -184,7 +214,12 @@ final class CraftingTransactions extends ChannelDuplexHandler {
             S32PacketConfirmTransaction confirmation = (S32PacketConfirmTransaction) original;
             if (confirmation.func_148889_c() == window) {
                 if (current.confirmed(confirmation.func_148890_d(), confirmation.func_148888_e())) {
-                    super.channelRead(context, new AppliedPacket((Packet) message, current::applyRejection));
+                    super.channelRead(context, new AppliedPacket((Packet) message, () -> {
+                        current.applyRejection();
+                        // Vanilla has queued its rejection acknowledgement first. Ask for fresh state
+                        // behind it, and keep the session locked until the full repair is applied.
+                        requestSnapshot(current);
+                    }));
                     return;
                 }
                 // The server has applied the clicks. Request its contents before the next client tick.
