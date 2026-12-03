@@ -264,6 +264,11 @@ final class CraftingBaseline extends ChannelDuplexHandler {
                     // Vanilla discards clicks while the rejected window is blocked. This ordered reply
                     // retires only earlier writes for that window; later clicks retain their own IDs.
                     // A fresh full-window/cursor readback is still required before any baseline reuse.
+                    // These discarded clicks have no individual ACK. Their window ID must
+                    // remain unsafe to reuse even after the pending set is retired here.
+                    for (int id : pending) {
+                        if ((id >>> 16) == reply.func_149532_c()) retiredClickWindows.add(id >>> 16);
+                    }
                     pending.removeIf(id -> (id >>> 16) == reply.func_149532_c());
                 }
             } else if (!(message instanceof C00PacketKeepAlive || message instanceof C03PacketPlayer

@@ -217,7 +217,7 @@ public final class DesyncAuditProbe {
     }
 
     static void baselineRetirementKeepsUnscopedWritesAndReusedClickIdsCold() throws Exception {
-        for (int mode = 0; mode < 3; mode++) {
+        for (int mode : new int[] { 3, 0, 1, 2 }) {
             try (Client c = new Client()) {
                 Container old = c.mc.thePlayer.openContainer;
                 CraftingBaseline baseline = new CraftingBaseline(c.network);
@@ -225,7 +225,14 @@ public final class DesyncAuditProbe {
                 if (mode == 0) {
                     c.channel.writeOutbound(new net.minecraft.network.play.client.C01PacketChatMessage("/clear"));
                 } else {
-                    c.channel.writeOutbound(new C0EPacketClickWindow(mode == 1 ? 0 : 7, 0, 0, 0, null, (short) 9));
+                    c.channel.writeOutbound(new C0EPacketClickWindow(mode == 2 ? 7 : 0, 0, 0, 0, null, (short) 9));
+                }
+                if (mode == 3) {
+                    c.channel.writeOutbound(new C0EPacketClickWindow(0, 0, 0, 0, null, (short) 10));
+                    c.channel.writeInbound(new S32PacketConfirmTransaction(0, (short) 9, false));
+                    c.network.processReceivedPackets();
+                    c.channel.writeOutbound(
+                        new net.minecraft.network.play.client.C0FPacketConfirmTransaction(0, (short) 9, true));
                 }
                 c.channel.writeInbound(new net.minecraft.network.play.server.S2EPacketCloseWindow(0));
                 c.network.processReceivedPackets();

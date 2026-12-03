@@ -38,7 +38,7 @@ Additional regressions cover request A / invalidating command / request B / dela
 | NEI type 16, other size, null container, boundary application pending, or ambiguous observer | Recognized independently of the current container; untracked request history is retained and fences successors. |
 | More than 64 tracked requests | Bounded queue is discarded only after setting the connection fence. |
 | Click with window/action ID | Pending clicks prevent reuse; retirement records unresolved IDs. Different IDs do not inherit pending clicks; reused IDs remain cold. Off-window writes also record their IDs. |
-| Rejection confirmation | Only the matching recorded rejection retires earlier clicks; current-window replies invalidate reuse. It cannot publish a baseline or clear a connection fence. |
+| Rejection confirmation | Only the matching recorded rejection retires earlier clicks; discarded click IDs remain recorded for future window-ID reuse, and current-window replies invalidate reuse. It cannot publish a baseline or clear a connection fence. |
 | Unknown vanilla/custom outgoing action | Current lifetime is invalidated, and unresolved effects/corrections also fence later lifetimes. This includes commands, use/drop, creative edits and close requests. |
 | Keepalive, movement, animation, audited version-specific queries | No inventory readback response is assigned to them. Normal queued inventory updates still prevent reuse until applied. |
 | Full-window response | FIFO owner, exact object/epoch/lifetime/size checks; no successor publication once unresolved traffic crosses a boundary. An unsolicited full may only refresh existing proof. |
