@@ -122,6 +122,7 @@ public class NeiChainIntegrationTest {
             "chainCraftsThreeStagesAndStopsAtExactTarget",
             "chainPreviewCanReuseInitialStepsButRechecksPhysicalStock",
             "selectedStartReusesOnlyExactUnchangedStockOnce",
+            "selectedActivationRefreshesOnlyChangedInventory",
             "predictedChainDoesNotSpendConfirmedBudget",
             "predictedWindowMustMatchExactSlots",
             "chainBatchesRodsBeforeConsumingPartialSupply",
@@ -2042,6 +2043,13 @@ public class NeiChainIntegrationTest {
         assertEquals(target, chain.inspect(preview, NeiChainIntegrationTest::bulkFixtureAvailability).next.id);
         assertNull(chain.inspect(stock(), NeiChainIntegrationTest::bulkFixtureAvailability).next);
         assertEquals(4, chain.inspect(inventory, NeiChainIntegrationTest::bulkFixtureAvailability).batches);
+    }
+
+    public void selectedActivationRefreshesOnlyChangedInventory() throws Exception {
+        List<BookmarkItem> recipes = new ArrayList<>();
+        recipe(recipes, "activation", Items.gold_ingot, 1, 4, Items.iron_ingot, 1);
+        registerCrafting(recipes);
+        DesyncAuditProbe.selectedActivationRefreshesOnlyChangedInventory(new WorklistPlan(1, recipes));
     }
 
     public void selectedStartReusesOnlyExactUnchangedStockOnce() throws Exception {

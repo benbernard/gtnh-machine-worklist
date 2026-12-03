@@ -361,6 +361,11 @@ public class WorklistScreen extends WorklistGui {
         return storage.accounting(parent, inventoryGroup(), plan);
     }
 
+    void refreshSelected() {
+        if (error != null || inventoryChanged()) refresh();
+        crafting = selected != null && selected.crafting ? CraftingAvailability.inspect(parent, selected) : null;
+    }
+
     private boolean inventoryChanged() {
         ItemStack[] items = availableInventory();
         if (previousInventory == null || items.length != previousInventory.length) return true;
@@ -671,7 +676,7 @@ public class WorklistScreen extends WorklistGui {
             return;
         }
         if (button.id == 7) {
-            refresh();
+            refreshSelected();
             if (canCraftSelected()) {
                 CraftingSession.start(
                     this,

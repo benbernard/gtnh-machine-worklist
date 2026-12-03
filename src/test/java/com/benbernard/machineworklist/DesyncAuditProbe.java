@@ -114,6 +114,49 @@ public final class DesyncAuditProbe {
         }
     }
 
+    static void selectedActivationRefreshesOnlyChangedInventory(WorklistPlan plan) throws Exception {
+        try (Client c = new Client()) {
+            net.minecraft.item.ItemStack[] inventory = {
+                new net.minecraft.item.ItemStack(net.minecraft.init.Items.iron_ingot, 4) };
+            WorklistScreen owner = new WorklistScreen(null, plan) {
+
+                @Override
+                net.minecraft.item.ItemStack[] availableInventory() {
+                    return new net.minecraft.item.ItemStack[] { inventory[0].copy() };
+                }
+            };
+            owner.mc = c.mc;
+            java.lang.reflect.Field unsafeField = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+            unsafeField.setAccessible(true);
+            sun.misc.Unsafe unsafe = (sun.misc.Unsafe) unsafeField.get(null);
+            setField(GuiScreen.class, owner, "fontRendererObj", unsafe.allocateInstance(HeadlessFont.class));
+            WorklistPlan.Step selected = plan.calculate(inventory)
+                .get(0);
+            setField(WorklistScreen.class, owner, "selected", selected);
+            setField(WorklistScreen.class, owner, "previousInventory", owner.availableInventory());
+            java.lang.reflect.Field selection = WorklistScreen.class.getDeclaredField("selected");
+            selection.setAccessible(true);
+            owner.refreshSelected();
+            assertSame(selected, selection.get(owner));
+            inventory[0].stackSize--;
+            owner.refreshSelected();
+            assertNotSame(selected, selection.get(owner));
+            selected = (WorklistPlan.Step) selection.get(owner);
+            inventory[0].setTagCompound(new net.minecraft.nbt.NBTTagCompound());
+            inventory[0].getTagCompound()
+                .setInteger("changed", 1);
+            owner.refreshSelected();
+            assertNotSame(selected, selection.get(owner));
+            selected = (WorklistPlan.Step) selection.get(owner);
+            owner.refreshSelected();
+            assertSame(selected, selection.get(owner));
+            // A displayed error must be retried, even if stock happens to be unchanged.
+            setField(WorklistScreen.class, owner, "error", "previous calculation failed");
+            owner.refreshSelected();
+            assertNotSame(selected, selection.get(owner));
+        }
+    }
+
     static void baselineSkipsOnlyPreflightAndKeepsFinalVerification() throws Exception {
         try (Client c = new Client()) {
             GuiContainer gui = c.gui(c.container(7));
@@ -545,6 +588,18 @@ public final class DesyncAuditProbe {
         assertFalse(c.transactions.ready());
         assertEquals(0, c.requests);
         c.channel.finish();
+    }
+
+    private static final class HeadlessFont extends net.minecraft.client.gui.FontRenderer {
+
+        private HeadlessFont() {
+            super(null, null, null, false);
+        }
+
+        @Override
+        public java.util.List<String> listFormattedStringToWidth(String text, int width) {
+            return java.util.Collections.singletonList(text);
+        }
     }
 
     /** Only rendering is replaced. Container closing and packet handlers are the real Minecraft code. */

@@ -10,7 +10,7 @@ The transaction observer is installed before reuse is checked. Its adopted basel
 
 A rejected click can cause vanilla to discard subsequent clicks without acknowledging them. Only the matching outbound rejection reply retires those earlier pending clicks for that window. A fresh explicit full-window and cursor readback is then required; later clicks still need their own acknowledgments.
 
-Selected single crafting also reuses the selection calculated during activation once, provided its copied accounting inventory still matches exactly, including counts and NBT. Any change triggers recalculation. Physical readiness, output space, tool returns and final verification are checked as before.
+Selected single crafting checks the displayed inventory again at activation and recalculates only when it changed or the previous calculation failed. It then reuses that selection once, provided its copied accounting inventory still matches exactly, including counts and NBT. Any change triggers recalculation. Physical readiness, output space, tool returns and final verification are checked as before.
 
 ## Background query exceptions
 
