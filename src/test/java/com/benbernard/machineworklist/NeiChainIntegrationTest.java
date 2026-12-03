@@ -41,16 +41,17 @@ public class NeiChainIntegrationTest {
     public static List<String> fixtures() {
         return Arrays.asList(
             "recipeCompletionCreditsInventoryAndResets",
+            "assistedResultsRequireExactNonceAndAppliedRepair",
+            "assistedRetirementRequiresRepairBeforeNewWindowInput",
+            "serverFingerprintPreservesExactNBTAndLargeCounts",
+            "serverProtocolRejectsMalformedRequests",
+            "serverBatchExecutesOnlyValidatedContainerClicks",
+            "serverBatchRefusesChangedStateBeforeAnyWrite",
+            "serverBatchRefusesPermissionsAndInvalidSlots",
+            "serverBatchStopsAfterMismatchAndRepairs",
+            "serverBatchRequiresVanillaReachAndOpenContainer",
+            "serverWindowTokensRejectOldAndReplayedRequests",
             "auditAcknowledgmentBeforeDelayedSlots",
-            "baselineRequiresAppliedUnchangedInventory",
-            "baselineSkipsOnlyPreflightAndKeepsFinalVerification",
-            "baselineCannotSurviveObserverRemovalOrDisconnect",
-            "baselineRejectsLateReadbackAcrossInvalidation",
-            "baselineMatchesReadbackPairsWithoutRelabeling",
-            "baselineRetiresUnacknowledgedWindowClicks",
-            "baselineRetirementCannotRelabelSizeOnlyReadback",
-            "baselineRetirementTracksAllReadbackStates",
-            "baselineRetirementKeepsUnscopedWritesAndReusedClickIdsCold",
             "auditAcknowledgmentBeforeQueuedPacketsApplied",
             "auditRecipeReturnRestoresRealContainer",
             "auditSnapshotAndCraftingObserveSameWindowContents",
@@ -188,40 +189,44 @@ public class NeiChainIntegrationTest {
             .invoke(fixture);
     }
 
-    public void baselineMatchesReadbackPairsWithoutRelabeling() throws Exception {
-        DesyncAuditProbe.baselineMatchesReadbackPairsWithoutRelabeling();
+    public void serverFingerprintPreservesExactNBTAndLargeCounts() throws Exception {
+        ServerCraftingProbe.serverFingerprintPreservesExactNBTAndLargeCounts();
     }
 
-    public void baselineRejectsLateReadbackAcrossInvalidation() throws Exception {
-        DesyncAuditProbe.baselineRejectsLateReadbackAcrossInvalidation();
+    public void serverProtocolRejectsMalformedRequests() throws Exception {
+        ServerCraftingProbe.serverProtocolRejectsMalformedRequests();
     }
 
-    public void baselineRetirementCannotRelabelSizeOnlyReadback() throws Exception {
-        DesyncAuditProbe.baselineRetirementCannotRelabelSizeOnlyReadback();
+    public void serverBatchExecutesOnlyValidatedContainerClicks() throws Exception {
+        ServerCraftingProbe.serverBatchExecutesOnlyValidatedContainerClicks();
     }
 
-    public void baselineRetirementTracksAllReadbackStates() throws Exception {
-        DesyncAuditProbe.baselineRetirementTracksAllReadbackStates();
+    public void serverBatchRefusesChangedStateBeforeAnyWrite() throws Exception {
+        ServerCraftingProbe.serverBatchRefusesChangedStateBeforeAnyWrite();
     }
 
-    public void baselineRetirementKeepsUnscopedWritesAndReusedClickIdsCold() throws Exception {
-        DesyncAuditProbe.baselineRetirementKeepsUnscopedWritesAndReusedClickIdsCold();
+    public void serverBatchRefusesPermissionsAndInvalidSlots() throws Exception {
+        ServerCraftingProbe.serverBatchRefusesPermissionsAndInvalidSlots();
     }
 
-    public void baselineRetiresUnacknowledgedWindowClicks() throws Exception {
-        DesyncAuditProbe.baselineRetiresUnacknowledgedWindowClicks();
+    public void serverBatchRequiresVanillaReachAndOpenContainer() throws Exception {
+        ServerCraftingProbe.serverBatchRequiresVanillaReachAndOpenContainer();
     }
 
-    public void baselineCannotSurviveObserverRemovalOrDisconnect() throws Exception {
-        DesyncAuditProbe.baselineCannotSurviveObserverRemovalOrDisconnect();
+    public void serverBatchStopsAfterMismatchAndRepairs() throws Exception {
+        ServerCraftingProbe.serverBatchStopsAfterMismatchAndRepairs();
     }
 
-    public void baselineSkipsOnlyPreflightAndKeepsFinalVerification() throws Exception {
-        DesyncAuditProbe.baselineSkipsOnlyPreflightAndKeepsFinalVerification();
+    public void serverWindowTokensRejectOldAndReplayedRequests() throws Exception {
+        ServerCraftingProbe.serverWindowTokensRejectOldAndReplayedRequests();
     }
 
-    public void baselineRequiresAppliedUnchangedInventory() throws Exception {
-        DesyncAuditProbe.baselineRequiresAppliedUnchangedInventory();
+    public void assistedResultsRequireExactNonceAndAppliedRepair() throws Exception {
+        DesyncAuditProbe.assistedResultsRequireExactNonceAndAppliedRepair();
+    }
+
+    public void assistedRetirementRequiresRepairBeforeNewWindowInput() throws Exception {
+        DesyncAuditProbe.assistedRetirementRequiresRepairBeforeNewWindowInput();
     }
 
     public void auditAcknowledgmentBeforeDelayedSlots() throws Exception {

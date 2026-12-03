@@ -35,15 +35,6 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         private boolean contents;
         private boolean cursor;
 
-        synchronized boolean adoptBaseline() {
-            if (sealed || rejected || !pending.isEmpty()) return false;
-            sealed = true;
-            requested = true;
-            contents = true;
-            cursor = true;
-            return true;
-        }
-
         synchronized void sent(short id) {
             // A manual/other-mod click after submission invalidates this request's accounting.
             if (sealed) {
@@ -121,6 +112,7 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         }
     }
 
+    private ClientCraftingNetwork.Transfer assisted;
     private final Channel channel;
     private final int window;
     private final int slots;
@@ -130,6 +122,7 @@ final class CraftingTransactions extends ChannelDuplexHandler {
 
     CraftingTransactions(NetworkManager manager, Container container) {
         this(manager, container.windowId, container.inventorySlots.size());
+        assisted = ClientCraftingNetwork.attach(manager, container);
     }
 
     private CraftingTransactions(NetworkManager manager, int window, int slots) {
@@ -156,13 +149,17 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     }
 
     void begin() {
+        if (assisted != null) {
+            assisted.begin();
+            return;
+        }
         if (closed || batch != null && !batch.ready())
             throw new IllegalStateException("Inventory transfer still pending");
         batch = new Batch();
     }
 
     boolean adoptBaseline() {
-        return !closed && batch != null && batch.adoptBaseline();
+        return assisted != null && assisted.admit();
     }
 
     void seal() {
@@ -174,6 +171,10 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     }
 
     private void seal(boolean afterOrderedWrites) {
+        if (assisted != null) {
+            assisted.seal();
+            return;
+        }
         Batch current = batch;
         channel.eventLoop()
             .execute(() -> {
@@ -184,6 +185,7 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     }
 
     boolean ready() {
+        if (assisted != null) return assisted.ready();
         Batch current = batch;
         return !closed && current != null && current.ready();
     }
@@ -193,15 +195,22 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     }
 
     boolean refusing() {
+        if (assisted != null) return assisted.refusing();
         Batch current = batch;
         return current != null && current.rejected();
     }
 
     boolean rejected() {
+        if (assisted != null) return assisted.rejected();
         return batch != null && batch.recovered();
     }
 
+    boolean deferFinish() {
+        return assisted != null && assisted.deferFinish();
+    }
+
     void close() {
+        if (assisted != null) assisted.close();
         closed = true;
         if (channel.pipeline()
             .context(this) != null)
@@ -211,6 +220,11 @@ final class CraftingTransactions extends ChannelDuplexHandler {
 
     @Override
     public void write(ChannelHandlerContext context, Object message, ChannelPromise promise) throws Exception {
+        if (assisted != null && message instanceof C0EPacketClickWindow
+            && assisted.capture((C0EPacketClickWindow) message)) {
+            promise.setSuccess();
+            return;
+        }
         Batch current = batch;
         if (current != null && message instanceof C0EPacketClickWindow) {
             C0EPacketClickWindow click = (C0EPacketClickWindow) message;

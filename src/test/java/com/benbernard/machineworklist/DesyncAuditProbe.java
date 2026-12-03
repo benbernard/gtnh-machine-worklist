@@ -11,6 +11,7 @@ import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.INetHandlerPlayClient;
 import net.minecraft.network.play.client.C0EPacketClickWindow;
@@ -88,229 +89,6 @@ public final class DesyncAuditProbe {
         }
     }
 
-    private static void baselineRequest(Client c, Container window) {
-        codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
-        request.writeInt(window.inventorySlots.size());
-        c.channel.writeOutbound(request.toPacket());
-    }
-
-    private static void baselineReply(Client c, Container window) {
-        c.channel.writeInbound(new S30PacketWindowItems(window.windowId, java.util.Collections.emptyList()));
-        c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
-        c.network.processReceivedPackets();
-    }
-
-    private static void reopenBaseline(Client c, CraftingBaseline baseline, Container window) {
-        c.channel.writeInbound(new net.minecraft.network.play.server.S2EPacketCloseWindow(window.windowId));
-        c.network.processReceivedPackets();
-        c.mc.thePlayer.openContainer = window;
-        baseline.window(window);
-    }
-
-    static void baselineMatchesReadbackPairsWithoutRelabeling() throws Exception {
-        try (Client c = new Client()) {
-            Container window = c.mc.thePlayer.openContainer;
-            CraftingBaseline baseline = new CraftingBaseline(c.network);
-            baseline.window(window);
-            baselineReply(c, window);
-            assertFalse("An unsolicited full update cannot create an initial baseline", baseline.take(window, null));
-            baselineRequest(c, window);
-            baselineReply(c, window);
-            c.channel.writeInbound(new S30PacketWindowItems(window.windowId, java.util.Collections.emptyList()));
-            c.network.processReceivedPackets();
-            assertFalse("A full refresh still needs its own cursor", baseline.take(window, null));
-            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
-            c.network.processReceivedPackets();
-            assertTrue("A server update can refresh an already proven baseline", baseline.take(window, null));
-            baselineReply(c, window);
-            assertFalse("An unsolicited update cannot resurrect a consumed baseline", baseline.take(window, null));
-            baselineRequest(c, window); // A
-            baselineRequest(c, window); // B
-            baselineReply(c, window); // A cannot complete B
-            assertFalse(baseline.take(window, null));
-            baselineReply(c, window);
-            assertTrue(baseline.take(window, null));
-            baselineRequest(c, window);
-            c.channel.writeInbound(new S30PacketWindowItems(window.windowId, java.util.Collections.emptyList()));
-            c.network.processReceivedPackets();
-            assertFalse(baseline.take(window, null));
-            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
-            c.network.processReceivedPackets();
-            assertTrue("The cursor must belong to the applied request pair", baseline.take(window, null));
-        }
-    }
-
-    static void baselineRejectsLateReadbackAcrossInvalidation() throws Exception {
-        try (Client c = new Client()) {
-            Container window = c.mc.thePlayer.openContainer;
-            CraftingBaseline baseline = new CraftingBaseline(c.network);
-            baseline.window(window);
-            baselineRequest(c, window); // A
-            c.channel.writeOutbound(new net.minecraft.network.play.client.C01PacketChatMessage("/clear"));
-            baselineRequest(c, window); // B
-            baselineReply(c, window); // delayed A, matching local state but preceding the command
-            assertFalse("An older reply cannot satisfy the post-command readback", baseline.take(window, null));
-            baselineReply(c, window); // B, or an untagged correction: cannot distinguish safely
-            assertFalse("Ambiguous untagged replies must keep this lifetime cold", baseline.take(window, null));
-            baselineRequest(c, window);
-            baselineReply(c, window); // even extra corrections cannot make a later request trustworthy
-            assertFalse(baseline.take(window, null));
-        }
-    }
-
-    static void baselineRetirementCannotRelabelSizeOnlyReadback() throws Exception {
-        try (Client c = new Client()) {
-            Container old = c.mc.thePlayer.openContainer;
-            CraftingBaseline baseline = new CraftingBaseline(c.network);
-            baseline.window(old);
-            baselineRequest(c, old); // A can still be in flight when the server changes containers.
-            c.channel.writeInbound(new net.minecraft.network.play.server.S2EPacketCloseWindow(0));
-            c.network.processReceivedPackets();
-            Container next = c.container(0); // same ID and size, different authoritative lifetime
-            c.mc.thePlayer.openContainer = next;
-            baseline.window(next);
-            baselineRequest(c, next); // B
-            baselineReply(c, next); // A was handled against the successor, not the old container.
-            assertFalse("An old size-only request must not become the successor's proof", baseline.take(next, null));
-            baselineReply(c, next); // B or another untagged correction cannot clear the fence.
-            assertFalse(baseline.take(next, null));
-            reopenBaseline(c, baseline, next);
-            baselineRequest(c, next);
-            baselineReply(c, next);
-            assertFalse("Another boundary cannot erase unresolved request history", baseline.take(next, null));
-        }
-    }
-
-    static void baselineRetirementTracksAllReadbackStates() throws Exception {
-        for (int mode = 0; mode < 6; mode++) {
-            try (Client c = new Client()) {
-                Container old = c.mc.thePlayer.openContainer;
-                CraftingBaseline baseline = new CraftingBaseline(c.network);
-                baseline.window(old);
-                if (mode == 0) {
-                    baselineRequest(c, old);
-                    c.channel.writeInbound(new S30PacketWindowItems(0, java.util.Collections.emptyList()));
-                    c.network.processReceivedPackets(); // full arrived, cursor still in flight
-                } else if (mode == 1) {
-                    c.channel.writeOutbound(new net.minecraft.network.play.client.C01PacketChatMessage("/clear"));
-                    baselineRequest(c, old); // cannot be tracked while ambiguous
-                } else if (mode == 2) {
-                    codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
-                    request.writeInt(123); // wrong size here, but may address a later server container
-                    c.channel.writeOutbound(request.toPacket());
-                } else if (mode == 3) {
-                    for (int n = 0; n < 65; n++) baselineRequest(c, old); // bounded FIFO overflow
-                } else if (mode == 4) {
-                    c.channel.writeInbound(new net.minecraft.network.play.server.S2EPacketCloseWindow(0));
-                    baselineRequest(c, old); // boundary received but not applied; container is null
-                    c.network.processReceivedPackets();
-                } else {
-                    baselineRequest(c, old);
-                    baselineReply(c, old); // fully received/applied: no unresolved request at retirement
-                }
-                reopenBaseline(c, baseline, old);
-                baselineRequest(c, old);
-                baselineReply(c, old);
-                assertEquals("Readback state " + mode, mode == 5, baseline.take(old, null));
-            }
-        }
-    }
-
-    static void baselineRetirementKeepsUnscopedWritesAndReusedClickIdsCold() throws Exception {
-        for (int mode : new int[] { 3, 0, 1, 2 }) {
-            try (Client c = new Client()) {
-                Container old = c.mc.thePlayer.openContainer;
-                CraftingBaseline baseline = new CraftingBaseline(c.network);
-                baseline.window(old);
-                if (mode == 0) {
-                    c.channel.writeOutbound(new net.minecraft.network.play.client.C01PacketChatMessage("/clear"));
-                } else {
-                    c.channel.writeOutbound(new C0EPacketClickWindow(mode == 2 ? 7 : 0, 0, 0, 0, null, (short) 9));
-                }
-                if (mode == 3) {
-                    c.channel.writeOutbound(new C0EPacketClickWindow(0, 0, 0, 0, null, (short) 10));
-                    c.channel.writeInbound(new S32PacketConfirmTransaction(0, (short) 9, false));
-                    c.network.processReceivedPackets();
-                    c.channel.writeOutbound(
-                        new net.minecraft.network.play.client.C0FPacketConfirmTransaction(0, (short) 9, true));
-                }
-                c.channel.writeInbound(new net.minecraft.network.play.server.S2EPacketCloseWindow(0));
-                c.network.processReceivedPackets();
-                Container next = c.container(mode == 2 ? 7 : 0);
-                c.mc.thePlayer.openContainer = next;
-                baseline.window(next);
-                baselineRequest(c, next);
-                baselineReply(c, next);
-                assertFalse("Unresolved traffic can address successor: " + mode, baseline.take(next, null));
-            }
-        }
-    }
-
-    static void baselineRetiresUnacknowledgedWindowClicks() throws Exception {
-        try (Client c = new Client()) {
-            Container old = c.container(7);
-            c.mc.thePlayer.openContainer = old;
-            CraftingBaseline baseline = new CraftingBaseline(c.network);
-            baseline.window(old);
-            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 91));
-            c.channel.writeInbound(new net.minecraft.network.play.server.S2EPacketCloseWindow(7));
-            c.network.processReceivedPackets();
-            // An old queued wrapper can be discarded after the new lifetime begins.
-            c.channel.writeInbound(
-                new CraftingTransactions.AppliedPacket(
-                    new S30PacketWindowItems(7, java.util.Collections.emptyList()),
-                    () -> false,
-                    () -> fail("retired full response applied")));
-            Container next = c.container(8);
-            c.mc.thePlayer.openContainer = next;
-            baseline.window(next);
-            baselineRequest(c, next);
-            baselineReply(c, next);
-            assertTrue("An ignored old-window click cannot poison the new window", baseline.take(next, null));
-            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 92));
-            baselineRequest(c, next);
-            baselineReply(c, next);
-            assertTrue("A late write for the retired window cannot poison its successor", baseline.take(next, null));
-            c.channel.writeOutbound(new C0EPacketClickWindow(8, 0, 0, 0, null, (short) 91));
-            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 91, true));
-            c.network.processReceivedPackets();
-            baselineRequest(c, next);
-            baselineReply(c, next);
-            assertFalse("An old-window ACK cannot accept a new-window click", baseline.take(next, null));
-        }
-    }
-
-    static void baselineCannotSurviveObserverRemovalOrDisconnect() throws Exception {
-        try (Client c = new Client()) {
-            Container window = c.mc.thePlayer.openContainer;
-            CraftingBaseline.tick(c.mc);
-            codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
-            request.writeInt(0);
-            c.channel.writeOutbound(request.toPacket());
-            c.channel.writeInbound(new S30PacketWindowItems(0, java.util.Collections.emptyList()));
-            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
-            c.network.processReceivedPackets();
-            c.channel.pipeline()
-                .remove("worklist_baseline");
-            assertFalse(CraftingBaseline.take(c.network, window, null));
-            CraftingBaseline.tick(c.mc);
-            assertNotNull(
-                c.channel.pipeline()
-                    .get("worklist_baseline"));
-            assertFalse(CraftingBaseline.take(c.network, window, null));
-            baselineRequest(c, window);
-            baselineReply(c, window);
-            assertFalse(
-                "Replacement observers cannot identify pre-installation replies",
-                CraftingBaseline.take(c.network, window, null));
-            c.channel.pipeline()
-                .remove("worklist_baseline");
-            c.mc.thePlayer = null;
-            CraftingBaseline.tick(c.mc);
-            assertFalse(CraftingBaseline.take(c.network, window, null));
-        }
-    }
-
     static void selectedActivationRefreshesOnlyChangedInventory(WorklistPlan plan) throws Exception {
         try (Client c = new Client()) {
             net.minecraft.item.ItemStack[] inventory = {
@@ -354,205 +132,158 @@ public final class DesyncAuditProbe {
         }
     }
 
-    static void baselineSkipsOnlyPreflightAndKeepsFinalVerification() throws Exception {
+    static void assistedResultsRequireExactNonceAndAppliedRepair() throws Exception {
         try (Client c = new Client()) {
-            GuiContainer gui = c.gui(c.container(7));
-            c.mc.thePlayer.openContainer = gui.inventorySlots;
-            c.mc.currentScreen = gui;
-            CraftingBaseline.tick(c.mc);
-            codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
-            request.writeInt(0);
-            c.channel.writeOutbound(request.toPacket());
-            c.channel.writeInbound(new S30PacketWindowItems(7, java.util.Collections.emptyList()));
-            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
-            c.network.processReceivedPackets();
-            while (c.channel.readOutbound() != null) {}
-            java.lang.reflect.Constructor<CraftingSession> constructor = CraftingSession.class.getDeclaredConstructor(
-                WorklistScreen.class,
-                GuiContainer.class,
-                WorklistPlan.class,
-                codechicken.nei.recipe.Recipe.RecipeId.class,
-                long.class);
-            constructor.setAccessible(true);
-            Object session = constructor.newInstance(c.worklist(gui), gui, null, null, 1L);
-            java.lang.reflect.Field reused = CraftingSession.class.getDeclaredField("reusedBaseline");
-            reused.setAccessible(true);
-            assertTrue(reused.getBoolean(session));
+            Container window = new net.minecraft.inventory.ContainerPlayer(
+                c.mc.thePlayer.inventory,
+                false,
+                c.mc.thePlayer);
+            c.mc.thePlayer.inventoryContainer = window;
+            c.mc.thePlayer.openContainer = window;
+            c.mc.thePlayer.inventory.mainInventory[9] = new ItemStack(net.minecraft.init.Items.iron_ingot, 16);
+            java.util.List<net.minecraft.network.PacketBuffer> sent = new java.util.ArrayList<>();
+            ClientCraftingNetwork protocol = new ClientCraftingNetwork(
+                c.network,
+                out -> sent.add(new net.minecraft.network.PacketBuffer(out.copy())));
+            setField(ClientCraftingNetwork.class, null, "active", protocol);
+            setField(ClientCraftingNetwork.class, protocol, "window", window);
+            setField(ClientCraftingNetwork.class, protocol, "executionSupported", true);
+            setField(ClientCraftingNetwork.class, protocol, "session", 11L);
+            setField(ClientCraftingNetwork.class, protocol, "token", 12L);
+            setField(ClientCraftingNetwork.class, protocol, "windowId", 0);
+            setField(ClientCraftingNetwork.class, protocol, "slots", window.inventorySlots.size());
+            CraftingTransactions observer = new CraftingTransactions(c.network, window);
+            observer.begin();
+            assertTrue(observer.adoptBaseline()); // admission sends no readback; the server still validates the batch
+            observer.begin();
+            for (int slot : new int[] { 9, 10 }) {
+                ItemStack returned = window.slotClick(slot, 0, 0, c.mc.thePlayer);
+                c.channel.writeOutbound(new C0EPacketClickWindow(0, slot, 0, 0, returned, (short) slot));
+            }
+            assertNull(c.channel.readOutbound()); // prediction clicks never reached the server as vanilla writes
+            assertTrue(observer.refusing()); // even an unsealed prediction holds the close lock
+            observer.sealOrderedTransfer();
             c.channel.runPendingTasks();
-            assertNull(c.channel.readOutbound()); // no initial server round trip
-            CraftingTransactions transaction = (CraftingTransactions) c.channel.pipeline()
-                .get("worklist_transactions");
-            assertTrue(transaction.ready());
-            transaction.begin();
-            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 9));
-            transaction.sealOrderedTransfer();
+            net.minecraft.network.PacketBuffer wire = sent.get(sent.size() - 1);
+            assertEquals(CraftingProtocol.EXECUTE, CraftingProtocol.type(wire));
+            CraftingProtocol.Request request = CraftingProtocol.decode(wire, false);
+            assertEquals(2, request.clicks.size());
+            java.lang.reflect.Field assisted = CraftingTransactions.class.getDeclaredField("assisted");
+            assisted.setAccessible(true);
+            ClientCraftingNetwork.Transfer transfer = (ClientCraftingNetwork.Transfer) assisted.get(observer);
+            CraftingProtocol.Response stale = new CraftingProtocol.Response();
+            stale.session = 11;
+            stale.token = 12;
+            stale.nonce = request.nonce + 1;
+            stale.window = 0;
+            stale.status = CraftingProtocol.OK;
+            stale.contents = new ItemStack[window.inventorySlots.size()];
+            stale.contents[9] = new ItemStack(net.minecraft.init.Items.diamond, 64);
+            byte[] predicted = InventoryFingerprint.window(window, null);
+            transfer.apply(stale);
+            assertFalse(observer.ready());
+            assertTrue(observer.refusing());
+            assertArrayEquals(predicted, InventoryFingerprint.window(window, null));
+            stale.nonce = request.nonce;
+            stale.executed = 2;
+            stale.contents[9] = null;
+            stale.contents[10] = new ItemStack(net.minecraft.init.Items.iron_ingot, 16);
+            transfer.apply(stale);
+            assertTrue(observer.ready());
+            assertFalse(observer.refusing());
+            observer.begin();
+            for (int slot : new int[] { 10, 9 }) {
+                ItemStack returned = window.slotClick(slot, 0, 0, c.mc.thePlayer);
+                c.channel.writeOutbound(new C0EPacketClickWindow(0, slot, 0, 0, returned, (short) (slot + 100)));
+            }
+            observer.sealOrderedTransfer();
             c.channel.runPendingTasks();
-            assertFalse(transaction.ready());
-            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 9, true));
-            c.channel.writeInbound(new S30PacketWindowItems(7, java.util.Collections.emptyList()));
-            c.network.processReceivedPackets();
-            assertFalse(transaction.ready());
-            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
-            assertFalse(transaction.ready());
-            c.network.processReceivedPackets();
-            assertTrue(transaction.ready());
-            transaction.close();
-            setField(CraftingBaseline.class, null, "active", null);
+            net.minecraft.network.PacketBuffer secondWire = sent.get(sent.size() - 1);
+            assertEquals(CraftingProtocol.EXECUTE, CraftingProtocol.type(secondWire));
+            CraftingProtocol.Request second = CraftingProtocol.decode(secondWire, false);
+            transfer.apply(stale); // a previously accepted result cannot satisfy another batch
+            assertFalse(observer.ready());
+            assertTrue(observer.refusing());
+            assertEquals(16, c.mc.thePlayer.inventory.mainInventory[9].stackSize);
+            // A matching refusal applies the server snapshot before reporting recovery/unlocking.
+            stale.contents = new ItemStack[window.inventorySlots.size()];
+            stale.contents[10] = new ItemStack(net.minecraft.init.Items.iron_ingot, 16);
+            stale.nonce = second.nonce;
+            stale.status = CraftingProtocol.REFUSED;
+            stale.executed = 0;
+            transfer.apply(stale);
+            assertTrue(observer.rejected());
+            assertFalse(observer.refusing());
+            assertNull(c.mc.thePlayer.inventory.mainInventory[9]);
+            assertEquals(16, c.mc.thePlayer.inventory.mainInventory[10].stackSize);
+            observer.close();
+            setField(ClientCraftingNetwork.class, null, "active", null);
         }
     }
 
-    static void baselineRequiresAppliedUnchangedInventory() throws Exception {
-        for (int phase = 0; phase < 4; phase++) {
-            try (Client c = new Client()) {
-                GuiContainer gui = new net.minecraft.client.gui.inventory.GuiChest(
-                    c.mc.thePlayer.inventory,
-                    new net.minecraft.inventory.InventoryBasic("Baseline", false, 1));
-                Container window = gui.inventorySlots;
-                window.windowId = 7;
-                c.mc.thePlayer.openContainer = window;
-                c.mc.currentScreen = gui;
-                CraftingBaseline baseline = new CraftingBaseline(c.network);
-                baseline.window(window);
-                java.util.List<net.minecraft.item.ItemStack> contents = new java.util.ArrayList<>(
-                    java.util.Collections.nCopies(window.inventorySlots.size(), null));
-                contents.set(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 3));
-                Runnable refresh = () -> {
-                    codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
-                    request.writeInt(window.inventorySlots.size());
-                    c.channel.writeOutbound(request.toPacket());
-                    c.channel.writeInbound(new S30PacketWindowItems(7, contents));
-                    c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
-                    c.network.processReceivedPackets();
-                };
-                if (phase == 0) {
-                    assertFalse(baseline.take(window, null));
-                    codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
-                    request.writeInt(window.inventorySlots.size());
-                    c.channel.writeOutbound(request.toPacket());
-                    c.channel.writeInbound(new S30PacketWindowItems(7, contents));
-                    c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
-                    assertFalse(baseline.take(window, null)); // receipt is not application
-                    c.network.processReceivedPackets();
-                    refresh.run();
-                    assertTrue(baseline.take(window, null));
-                    assertFalse(baseline.take(window, null)); // consumed baseline is not reusable
-                    refresh.run();
-                    window.getSlot(0)
-                        .getStack().stackSize++;
-                    assertFalse(baseline.take(window, null));
-                    refresh.run();
-                    net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
-                    tag.setInteger("wear", 1);
-                    window.getSlot(0)
-                        .getStack()
-                        .setTagCompound(tag);
-                    assertFalse(baseline.take(window, null));
-                    refresh.run();
-                    assertFalse(
-                        baseline.take(window, new net.minecraft.item.ItemStack(net.minecraft.init.Items.stick)));
-                    refresh.run();
-                    assertFalse(baseline.take(c.container(7), null)); // equal ID is not object identity
-                    refresh.run();
-                    c.channel.writeInbound(
-                        new S2FPacketSetSlot(
-                            7,
-                            0,
-                            new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 4)));
-                    assertFalse(baseline.take(window, null)); // even one queued authoritative delta invalidates reuse
-                    c.network.processReceivedPackets();
-                    refresh.run();
-                    c.channel.writeInbound(
-                        new S2FPacketSetSlot(
-                            7,
-                            0,
-                            new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 4)));
-                    c.network.processReceivedPackets();
-                    assertTrue(baseline.take(window, null)); // applied delta updates the server copy, not a prediction
-                    refresh.run();
-                    c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 81));
-                    assertFalse(baseline.take(window, null)); // a net-zero predicted click still invalidates it
-                    refresh.run();
-                    assertFalse(baseline.take(window, null)); // old full contents cannot bypass an outstanding click
-                    c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 81, true));
-                    c.network.processReceivedPackets();
-                    refresh.run();
-                    assertTrue(baseline.take(window, null));
-                    refresh.run();
-                    c.channel.writeOutbound(new net.minecraft.network.play.client.C01PacketChatMessage("/clear"));
-                    c.channel.writeInbound(new S30PacketWindowItems(7, contents));
-                    c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
-                    c.network.processReceivedPackets();
-                    assertFalse(baseline.take(window, null)); // a snapshot of uncertain ordering is insufficient
-                    refresh.run();
-                    assertFalse(baseline.take(window, null)); // untagged command corrections keep this lifetime cold
-                    reopenBaseline(c, baseline, window);
-                    refresh.run();
-                    assertFalse("Untracked readbacks keep the successor cold", baseline.take(window, null));
-                }
-                if (phase == 1) {
-                    refresh.run();
-                    c.channel.writeInbound(
-                        new CraftingTransactions.AppliedPacket(
-                            new S30PacketWindowItems(7, contents),
-                            () -> false,
-                            () -> fail("retired packet applied")));
-                    c.network.processReceivedPackets();
-                    assertFalse(baseline.take(window, null));
-                    refresh.run();
-                    assertFalse(baseline.take(window, null)); // skipped responses are also ambiguous
-                    reopenBaseline(c, baseline, window);
-                    refresh.run();
-                    assertFalse(
-                        "Skipped/untracked replies cannot be cleared by retirement",
-                        baseline.take(window, null));
-                }
-                if (phase == 2) {
-                    refresh.run();
-                    c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 82));
-                    c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 83));
-                    c.channel.writeOutbound(
-                        new net.minecraft.network.play.client.C0FPacketConfirmTransaction(7, (short) 82, true));
-                    refresh.run();
-                    assertFalse(baseline.take(window, null)); // an unsolicited reply cannot retire pending clicks
-                    c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 82, false));
-                    c.network.processReceivedPackets();
-                    c.channel.writeInbound(new S30PacketWindowItems(7, contents));
-                    c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
-                    c.network.processReceivedPackets();
-                    assertFalse(baseline.take(window, null));
-                    refresh.run();
-                    assertFalse(baseline.take(window, null)); // correction replies keep this lifetime cold
-                    java.lang.reflect.Field pending = CraftingBaseline.class.getDeclaredField("pending");
-                    pending.setAccessible(true);
-                    assertTrue(((java.util.Set<?>) pending.get(baseline)).isEmpty()); // matching reply still retires
-                                                                                      // discarded
-                                                                                      // clicks
-                    reopenBaseline(c, baseline, window);
-                    refresh.run();
-                    assertFalse(baseline.take(window, null));
-                }
-                if (phase == 3) {
-                    refresh.run();
-                    assertTrue(baseline.take(window, null));
-                    c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 84));
-                    refresh.run();
-                    assertFalse(baseline.take(window, null)); // a new post-reply click still needs its own
-                                                              // acknowledgment
-                    c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 84, true));
-                    c.network.processReceivedPackets();
-                    refresh.run();
-                    assertTrue(baseline.take(window, null));
-                    setField(CraftingBaseline.class, null, "active", baseline);
-                    c.mc.currentScreen = gui;
-                    refresh.run();
-                    CraftingBaseline.guiOpening(c.mc, c.worklist(gui));
-                    assertTrue(baseline.take(window, null)); // worklist navigation retains the same root
-                    refresh.run();
-                    CraftingBaseline.guiOpening(c.mc, null);
-                    assertFalse(baseline.take(window, null));
-                    setField(CraftingBaseline.class, null, "active", null);
-                }
-            }
+    static void assistedRetirementRequiresRepairBeforeNewWindowInput() throws Exception {
+        try (Client c = new Client()) {
+            Container window = new net.minecraft.inventory.ContainerPlayer(
+                c.mc.thePlayer.inventory,
+                false,
+                c.mc.thePlayer);
+            c.mc.thePlayer.inventoryContainer = window;
+            c.mc.thePlayer.openContainer = window;
+            c.mc.thePlayer.inventory.mainInventory[9] = new ItemStack(net.minecraft.init.Items.iron_ingot, 16);
+            java.util.List<net.minecraft.network.PacketBuffer> sent = new java.util.ArrayList<>();
+            ClientCraftingNetwork protocol = new ClientCraftingNetwork(
+                c.network,
+                out -> sent.add(new net.minecraft.network.PacketBuffer(out.copy())));
+            setField(ClientCraftingNetwork.class, null, "active", protocol);
+            setField(ClientCraftingNetwork.class, protocol, "window", window);
+            setField(ClientCraftingNetwork.class, protocol, "executionSupported", true);
+            setField(ClientCraftingNetwork.class, protocol, "session", 11L);
+            setField(ClientCraftingNetwork.class, protocol, "token", 12L);
+            setField(ClientCraftingNetwork.class, protocol, "windowId", 0);
+            setField(ClientCraftingNetwork.class, protocol, "slots", window.inventorySlots.size());
+            ClientCraftingNetwork.Transfer transfer = ClientCraftingNetwork.attach(c.network, window);
+            transfer.begin();
+            ItemStack returned = window.slotClick(9, 0, 0, c.mc.thePlayer);
+            transfer.capture(new C0EPacketClickWindow(0, 9, 0, 0, returned, (short) 1));
+            transfer.seal();
+            c.channel.runPendingTasks();
+            c.channel.writeInbound(new net.minecraft.network.play.server.S2EPacketCloseWindow(0));
+            c.network.processReceivedPackets();
+            GuiContainer gui = new net.minecraft.client.gui.inventory.GuiInventory(c.mc.thePlayer);
+            assertTrue(ClientCraftingNetwork.blocksInput(gui));
+            CraftingProtocol.Response old = new CraftingProtocol.Response();
+            old.session = 11;
+            old.token = 12;
+            old.nonce = 1;
+            old.window = 0;
+            old.status = CraftingProtocol.OK;
+            old.contents = new ItemStack[window.inventorySlots.size()];
+            old.contents[9] = new ItemStack(net.minecraft.init.Items.diamond);
+            transfer.apply(old);
+            assertTrue(ClientCraftingNetwork.blocksInput(gui));
+            assertNull(c.mc.thePlayer.inventory.mainInventory[9]); // old response did not overwrite predicted state
+            setField(ClientCraftingNetwork.class, protocol, "token", 13L);
+            ClientCraftingNetwork.tick(c.mc);
+            c.channel.runPendingTasks();
+            net.minecraft.network.PacketBuffer wire = sent.get(sent.size() - 1);
+            assertEquals(CraftingProtocol.REPAIR, CraftingProtocol.type(wire));
+            CraftingProtocol.Request request = CraftingProtocol.decode(wire, true);
+            java.lang.reflect.Field pending = ClientCraftingNetwork.class.getDeclaredField("transfer");
+            pending.setAccessible(true);
+            ClientCraftingNetwork.Transfer repair = (ClientCraftingNetwork.Transfer) pending.get(protocol);
+            CraftingProtocol.Response fixed = new CraftingProtocol.Response();
+            fixed.session = request.session;
+            fixed.token = request.token;
+            fixed.nonce = request.nonce;
+            fixed.window = 0;
+            fixed.status = CraftingProtocol.REFUSED;
+            fixed.contents = new ItemStack[window.inventorySlots.size()];
+            fixed.contents[9] = new ItemStack(net.minecraft.init.Items.iron_ingot, 16);
+            repair.apply(fixed);
+            assertFalse(ClientCraftingNetwork.blocksInput(gui));
+            assertNull(c.mc.thePlayer.inventory.getItemStack());
+            assertEquals(16, c.mc.thePlayer.inventory.mainInventory[9].stackSize);
+            setField(ClientCraftingNetwork.class, null, "active", null);
         }
     }
 

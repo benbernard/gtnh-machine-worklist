@@ -8,22 +8,6 @@ import org.junit.Test;
 public class CraftingTransactionsTest {
 
     @Test
-    public void reusedBaselineCannotCoverAnUnacknowledgedClickAndStillGuardsLaterClicks() {
-        CraftingTransactions.Batch pending = new CraftingTransactions.Batch();
-        pending.sent((short) 1);
-        assertFalse(pending.adoptBaseline());
-        assertFalse(pending.ready());
-        CraftingTransactions.Batch baseline = new CraftingTransactions.Batch();
-        assertTrue(baseline.adoptBaseline());
-        assertTrue(baseline.ready());
-        baseline.sent((short) 2);
-        assertTrue(baseline.rejected());
-        assertFalse(baseline.ready());
-        assertFalse(baseline.recovered());
-        assertFalse(baseline.requestSnapshot());
-    }
-
-    @Test
     public void cleanPredictionMustWaitForEveryClickIncludingCleanup() {
         CraftingTransactions.Batch batch = new CraftingTransactions.Batch();
         batch.sent((short) 24);

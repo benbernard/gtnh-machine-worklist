@@ -23,6 +23,7 @@ final class CraftingSession {
     private CraftingChain chain;
     private CraftingStart initial;
     private long completed;
+    private String deferredFinish;
     private PendingTransfer pending;
     private PendingBurst burst;
 
@@ -77,9 +78,7 @@ final class CraftingSession {
         // Reuse only a complete applied baseline with unchanged window, slots, cursor and click generation.
         try {
             transactions.begin();
-            reusedBaseline = CraftingBaseline
-                .take(connection, container.inventorySlots, player.inventory.getItemStack())
-                && transactions.adoptBaseline();
+            reusedBaseline = transactions.adoptBaseline();
             if (!reusedBaseline) transactions.seal();
         } catch (RuntimeException failure) {
             transactions.close();
@@ -90,7 +89,7 @@ final class CraftingSession {
                 + " in "
                 + container.inventorySlots.getClass()
                     .getSimpleName()
-                + (reusedBaseline ? " / applied baseline" : " / fresh baseline"));
+                + (reusedBaseline ? " / server-validated batch" : " / fresh baseline"));
     }
 
     static boolean running() {
@@ -98,12 +97,13 @@ final class CraftingSession {
     }
 
     static boolean blocksInput(GuiContainer gui) {
-        return active != null && active.container == gui;
+        return active != null && active.container == gui || ClientCraftingNetwork.blocksInput(gui);
     }
 
     static boolean blocksClosing(GuiContainer gui) {
         // Closing window zero can reopen the same inventory before delayed correction arrives.
-        return blocksInput(gui) && active.transactions.refusing();
+        return ClientCraftingNetwork.blocksInput(gui)
+            || active != null && active.container == gui && active.transactions.refusing();
     }
 
     private static boolean canStart(WorklistScreen owner, GuiContainer gui) {
@@ -160,6 +160,11 @@ final class CraftingSession {
     }
 
     private void finish(String reason) {
+        if (transactions.deferFinish()) {
+            deferredFinish = reason;
+            waitingForInventory = true;
+            return;
+        }
         active = null;
         transactions.close();
         CraftingDiagnostics.event(
@@ -219,6 +224,10 @@ final class CraftingSession {
     }
 
     private void settleTransfer() {
+        if (deferredFinish != null && (transactions.rejected() || transactions.ready())) {
+            finish(deferredFinish + " The server inventory has refreshed; partial output may remain unconfirmed.");
+            return;
+        }
         if (transactions.rejected()) {
             finish(
                 "An inventory transfer was rejected or changed unexpectedly. The inventory has refreshed. Partial crafting may remain. "

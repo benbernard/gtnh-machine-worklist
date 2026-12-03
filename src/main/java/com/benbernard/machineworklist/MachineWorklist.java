@@ -19,6 +19,7 @@ public class MachineWorklist {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        ServerCraftingNetwork.init();
         proxy.init();
     }
 }
