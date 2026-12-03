@@ -48,6 +48,9 @@ public class NeiChainIntegrationTest {
             "baselineRejectsLateReadbackAcrossInvalidation",
             "baselineMatchesReadbackPairsWithoutRelabeling",
             "baselineRetiresUnacknowledgedWindowClicks",
+            "baselineRetirementCannotRelabelSizeOnlyReadback",
+            "baselineRetirementTracksAllReadbackStates",
+            "baselineRetirementKeepsUnscopedWritesAndReusedClickIdsCold",
             "auditAcknowledgmentBeforeQueuedPacketsApplied",
             "auditRecipeReturnRestoresRealContainer",
             "auditSnapshotAndCraftingObserveSameWindowContents",
@@ -191,6 +194,18 @@ public class NeiChainIntegrationTest {
 
     public void baselineRejectsLateReadbackAcrossInvalidation() throws Exception {
         DesyncAuditProbe.baselineRejectsLateReadbackAcrossInvalidation();
+    }
+
+    public void baselineRetirementCannotRelabelSizeOnlyReadback() throws Exception {
+        DesyncAuditProbe.baselineRetirementCannotRelabelSizeOnlyReadback();
+    }
+
+    public void baselineRetirementTracksAllReadbackStates() throws Exception {
+        DesyncAuditProbe.baselineRetirementTracksAllReadbackStates();
+    }
+
+    public void baselineRetirementKeepsUnscopedWritesAndReusedClickIdsCold() throws Exception {
+        DesyncAuditProbe.baselineRetirementKeepsUnscopedWritesAndReusedClickIdsCold();
     }
 
     public void baselineRetiresUnacknowledgedWindowClicks() throws Exception {

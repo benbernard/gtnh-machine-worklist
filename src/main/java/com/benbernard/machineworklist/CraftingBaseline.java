@@ -32,12 +32,16 @@ final class CraftingBaseline extends ChannelDuplexHandler {
     private final CraftingQueries queries = new CraftingQueries();
     private final Set<Integer> pending = new HashSet<>();
     private final Set<Integer> rejections = new HashSet<>();
+    private final Set<Integer> retiredClickWindows = new HashSet<>();
     private final Deque<Readback> readbacks = new ArrayDeque<>();
     private Readback incoming;
     private Readback latest;
     private long epoch;
     private long lifetime;
     private boolean ambiguous;
+    private boolean connectionAmbiguous;
+    private boolean untrackedReadback;
+    private boolean unscopedWrite;
     private boolean retiring;
     private Container container;
 
@@ -103,7 +107,7 @@ final class CraftingBaseline extends ChannelDuplexHandler {
         if (current != null && active == null) active = new CraftingBaseline(current);
         if (active != null) {
             active.window(mc.thePlayer == null ? null : mc.thePlayer.openContainer);
-            if (lostObserver) active.uncertain();
+            if (lostObserver) active.lostHistory();
         }
     }
 
@@ -124,9 +128,15 @@ final class CraftingBaseline extends ChannelDuplexHandler {
         if (retiring || container == next) return;
         retire();
         container = next;
+        if (next != null && retiredClickWindows.contains(next.windowId)) connectionAmbiguous = true;
     }
 
     private synchronized void retire() {
+        // NEI requests carry a size, not a window ID. An old write may be handled
+        // against any successor, even window zero. No later untagged reply can
+        // prove which request it answered once this history crosses a boundary.
+        connectionAmbiguous |= !readbacks.isEmpty() || incoming != null || untrackedReadback || unscopedWrite;
+        for (int id : pending) retiredClickWindows.add(id >>> 16);
         lifetime++;
         epoch++;
         pending.clear();
@@ -138,11 +148,16 @@ final class CraftingBaseline extends ChannelDuplexHandler {
         invalidate(true);
     }
 
+    private synchronized void lostHistory() {
+        connectionAmbiguous = true;
+        uncertain();
+    }
+
     private synchronized void uncertain() {
         epoch++;
         // Full-window/cursor replies have no request ID. An unknown command or rejection
         // can emit an indistinguishable correction, so counting replies cannot restore proof.
-        // Keep this lifetime cold; an authoritative window boundary retires that ambiguity.
+        // Keep this lifetime cold; unresolved network history also fences later lifetimes.
         ambiguous = true;
         invalidate(true);
     }
@@ -157,9 +172,12 @@ final class CraftingBaseline extends ChannelDuplexHandler {
     synchronized void readbackRequested() {
         invalidate(false);
         latest = null;
-        if (container == null || retiring || ambiguous) return;
+        if (container == null || retiring || ambiguous || connectionAmbiguous) {
+            untrackedReadback = true;
+            return;
+        }
         if (readbacks.size() >= 64) {
-            uncertain();
+            lostHistory();
             readbacks.clear();
             return;
         }
@@ -199,6 +217,7 @@ final class CraftingBaseline extends ChannelDuplexHandler {
                 && expected == container
                 && !blocked
                 && !ambiguous
+                && !connectionAmbiguous
                 && !retiring
                 && pending.isEmpty()
                 && queued == 0
@@ -221,13 +240,23 @@ final class CraftingBaseline extends ChannelDuplexHandler {
     public void write(ChannelHandlerContext context, Object message, ChannelPromise promise) throws Exception {
         synchronized (this) {
             if (readback(message)) {
-                readbackRequested();
+                cpw.mods.fml.common.network.internal.FMLProxyPacket packet = (cpw.mods.fml.common.network.internal.FMLProxyPacket) message;
+                if (container == null || packet.payload()
+                    .getInt(
+                        packet.payload()
+                            .readerIndex() + 1)
+                    != container.inventorySlots.size()) {
+                    // A request for another size can still address a later container.
+                    untrackedReadback = true;
+                    uncertain();
+                } else readbackRequested();
             } else if (message instanceof C0EPacketClickWindow) {
                 C0EPacketClickWindow click = (C0EPacketClickWindow) message;
                 epoch++;
                 invalidate(false);
-                if (container != null && click.func_149548_c() == container.windowId
-                    && !pending.add(key(click.func_149548_c(), click.func_149547_f()))) blocked = true;
+                if (container != null && click.func_149548_c() == container.windowId) {
+                    if (!pending.add(key(click.func_149548_c(), click.func_149547_f()))) blocked = true;
+                } else retiredClickWindows.add(click.func_149548_c());
             } else if (message instanceof C0FPacketConfirmTransaction) {
                 C0FPacketConfirmTransaction reply = (C0FPacketConfirmTransaction) message;
                 if (container != null && reply.func_149532_c() == container.windowId) uncertain();
@@ -240,8 +269,9 @@ final class CraftingBaseline extends ChannelDuplexHandler {
             } else if (!(message instanceof C00PacketKeepAlive || message instanceof C03PacketPlayer
                 || message instanceof C0APacketAnimation
                 || queries.readOnly(message))) {
-                    // Includes custom mod commands, creative edits, use/drop/close and rejection replies.
-                    // Only an explicitly ordered readback can remove this uncertainty.
+                    // Unknown inventory effects/corrections may cross a boundary too.
+                    // Do not use a window transition as an acknowledgment of these writes.
+                    unscopedWrite = true;
                     uncertain();
                 }
         }
@@ -249,15 +279,12 @@ final class CraftingBaseline extends ChannelDuplexHandler {
     }
 
     private boolean readback(Object message) {
-        if (!(message instanceof cpw.mods.fml.common.network.internal.FMLProxyPacket) || container == null)
-            return false;
+        if (!(message instanceof cpw.mods.fml.common.network.internal.FMLProxyPacket)) return false;
         cpw.mods.fml.common.network.internal.FMLProxyPacket packet = (cpw.mods.fml.common.network.internal.FMLProxyPacket) message;
         io.netty.buffer.ByteBuf bytes = packet.payload();
         int offset = bytes.readerIndex();
         // NEI's read-only, ordered full-window + cursor request. Do not consume its buffer.
-        return "NEI".equals(packet.channel()) && bytes.readableBytes() == 5
-            && bytes.getUnsignedByte(offset) == 16
-            && bytes.getInt(offset + 1) == container.inventorySlots.size();
+        return "NEI".equals(packet.channel()) && bytes.readableBytes() == 5 && bytes.getUnsignedByte(offset) == 16;
     }
 
     private static int key(int window, short action) {
@@ -327,6 +354,7 @@ final class CraftingBaseline extends ChannelDuplexHandler {
                     && cursorKnown
                     && !blocked
                     && !ambiguous
+                    && !connectionAmbiguous
                     && pending.isEmpty()
                     && latest != null
                     && latest.epoch == epoch
@@ -369,7 +397,8 @@ final class CraftingBaseline extends ChannelDuplexHandler {
             if (container != null && ack.func_148889_c() == container.windowId && !ack.func_148888_e()) uncertain();
             return;
         }
-        if (observed != generation || ambiguous || !pending.isEmpty() || container == null) return;
+        if (observed != generation || ambiguous || connectionAmbiguous || !pending.isEmpty() || container == null)
+            return;
         if (packet instanceof S30PacketWindowItems) {
             S30PacketWindowItems full = (S30PacketWindowItems) packet;
             // Only the oldest outstanding request can own this full-window/cursor pair.
