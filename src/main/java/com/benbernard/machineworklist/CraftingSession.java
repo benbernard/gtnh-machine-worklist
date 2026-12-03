@@ -198,7 +198,7 @@ final class CraftingSession {
     private void settleTransfer() {
         if (transactions.rejected()) {
             finish(
-                "The server rejected an inventory transfer and the inventory has refreshed. Partial crafting may remain. "
+                "An inventory transfer was rejected or changed unexpectedly. The inventory has refreshed. Partial crafting may remain. "
                     + "Clear the crafting grid and cursor before reopening the worklist. This transfer's output is unconfirmed.");
             return;
         }

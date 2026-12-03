@@ -102,4 +102,25 @@ public class CraftingTransactionsTest {
         assertFalse(batch.requestSnapshot());
         assertFalse(batch.ready());
     }
+
+    @Test
+    public void acceptedExternalClickRecoversWithoutWaitingForANegativeAcknowledgement() {
+        CraftingTransactions.Batch batch = new CraftingTransactions.Batch();
+        batch.seal();
+        assertTrue(batch.requestSnapshot());
+        batch.sent((short) 99);
+        assertFalse(batch.snapshotRequested());
+        batch.contentsApplied();
+        batch.cursorApplied();
+        assertFalse(batch.recovered());
+        assertTrue(batch.confirmed((short) 99, true));
+        batch.applyRejection();
+        assertTrue(batch.requestSnapshot());
+        batch.contentsApplied();
+        assertFalse(batch.recovered());
+        batch.cursorApplied();
+        assertTrue(batch.recovered());
+        assertFalse(batch.ready());
+    }
+
 }

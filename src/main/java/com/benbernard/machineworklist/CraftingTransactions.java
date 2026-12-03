@@ -40,6 +40,7 @@ final class CraftingTransactions extends ChannelDuplexHandler {
             if (sealed) {
                 rejected = true;
                 rejectionApplied = false;
+                requested = false;
                 contents = false;
                 cursor = false;
             }
@@ -47,7 +48,10 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         }
 
         synchronized boolean confirmed(short id, boolean accepted) {
-            if (!pending.remove(id) || accepted) return false;
+            if (!pending.remove(id)) return false;
+            // A late external click invalidates accounting even if the server accepts it.
+            // Its last acknowledgement still gives us an ordered point to request repair.
+            if (accepted) return rejected && !rejectionApplied && pending.isEmpty();
             rejected = true;
             contents = false;
             cursor = false;
@@ -61,7 +65,7 @@ final class CraftingTransactions extends ChannelDuplexHandler {
             cursor = false;
         }
 
-        synchronized boolean rejectionApplied() {
+        synchronized boolean recovered() {
             return rejectionApplied && contents && cursor;
         }
 
@@ -181,7 +185,7 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     }
 
     boolean rejected() {
-        return batch != null && batch.rejectionApplied();
+        return batch != null && batch.recovered();
     }
 
     void close() {
