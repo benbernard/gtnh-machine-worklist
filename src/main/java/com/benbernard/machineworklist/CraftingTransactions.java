@@ -35,6 +35,15 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         private boolean contents;
         private boolean cursor;
 
+        synchronized boolean adoptBaseline() {
+            if (sealed || rejected || !pending.isEmpty()) return false;
+            sealed = true;
+            requested = true;
+            contents = true;
+            cursor = true;
+            return true;
+        }
+
         synchronized void sent(short id) {
             // A manual/other-mod click after submission invalidates this request's accounting.
             if (sealed) {
@@ -152,6 +161,10 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         batch = new Batch();
     }
 
+    boolean adoptBaseline() {
+        return !closed && batch != null && batch.adoptBaseline();
+    }
+
     void seal() {
         seal(false);
     }
@@ -209,7 +222,7 @@ final class CraftingTransactions extends ChannelDuplexHandler {
     @Override
     public void channelRead(ChannelHandlerContext context, Object message) throws Exception {
         Batch current = batch;
-        Object original = message instanceof AppliedPacket ? ((AppliedPacket) message).original : message;
+        Object original = message instanceof Packet ? AppliedPacket.original((Packet) message) : message;
         if (current != null && original instanceof S32PacketConfirmTransaction) {
             S32PacketConfirmTransaction confirmation = (S32PacketConfirmTransaction) original;
             if (confirmation.func_148889_c() == window) {
@@ -250,15 +263,31 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         private final Packet original;
         private final java.util.function.BooleanSupplier allowed;
         private final Runnable after;
+        private final Runnable skipped;
 
         AppliedPacket(Packet original, Runnable after) {
             this(original, () -> true, after);
         }
 
         AppliedPacket(Packet original, java.util.function.BooleanSupplier allowed, Runnable after) {
+            this(original, allowed, after, () -> {});
+        }
+
+        AppliedPacket(Packet original, Runnable after, Runnable skipped) {
+            this(original, () -> true, after, skipped);
+        }
+
+        private AppliedPacket(Packet original, java.util.function.BooleanSupplier allowed, Runnable after,
+            Runnable skipped) {
             this.original = original;
             this.allowed = allowed;
             this.after = after;
+            this.skipped = skipped;
+        }
+
+        static Packet original(Packet packet) {
+            while (packet instanceof AppliedPacket) packet = ((AppliedPacket) packet).original;
+            return packet;
         }
 
         @Override
@@ -267,9 +296,15 @@ final class CraftingTransactions extends ChannelDuplexHandler {
         }
 
         private boolean apply(INetHandler handler) {
-            if (!allowed.getAsBoolean()) return false;
+            if (!allowed.getAsBoolean()) {
+                skipped.run();
+                return false;
+            }
             if (original instanceof AppliedPacket) {
-                if (!((AppliedPacket) original).apply(handler)) return false;
+                if (!((AppliedPacket) original).apply(handler)) {
+                    skipped.run();
+                    return false;
+                }
             } else original.processPacket(handler);
             after.run();
             return true;

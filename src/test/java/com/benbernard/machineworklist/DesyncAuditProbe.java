@@ -88,6 +88,157 @@ public final class DesyncAuditProbe {
         }
     }
 
+    static void baselineSkipsOnlyPreflightAndKeepsFinalVerification() throws Exception {
+        try (Client c = new Client()) {
+            GuiContainer gui = c.gui(c.container(7));
+            c.mc.thePlayer.openContainer = gui.inventorySlots;
+            c.mc.currentScreen = gui;
+            CraftingBaseline.tick(c.mc);
+            codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
+            request.writeInt(0);
+            c.channel.writeOutbound(request.toPacket());
+            c.channel.writeInbound(new S30PacketWindowItems(7, java.util.Collections.emptyList()));
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            c.network.processReceivedPackets();
+            while (c.channel.readOutbound() != null) {}
+            java.lang.reflect.Constructor<CraftingSession> constructor = CraftingSession.class.getDeclaredConstructor(
+                WorklistScreen.class,
+                GuiContainer.class,
+                WorklistPlan.class,
+                codechicken.nei.recipe.Recipe.RecipeId.class,
+                long.class);
+            constructor.setAccessible(true);
+            Object session = constructor.newInstance(c.worklist(gui), gui, null, null, 1L);
+            java.lang.reflect.Field reused = CraftingSession.class.getDeclaredField("reusedBaseline");
+            reused.setAccessible(true);
+            assertTrue(reused.getBoolean(session));
+            c.channel.runPendingTasks();
+            assertNull(c.channel.readOutbound()); // no initial server round trip
+            CraftingTransactions transaction = (CraftingTransactions) c.channel.pipeline()
+                .get("worklist_transactions");
+            assertTrue(transaction.ready());
+            transaction.begin();
+            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 9));
+            transaction.sealOrderedTransfer();
+            c.channel.runPendingTasks();
+            assertFalse(transaction.ready());
+            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 9, true));
+            c.channel.writeInbound(new S30PacketWindowItems(7, java.util.Collections.emptyList()));
+            c.network.processReceivedPackets();
+            assertFalse(transaction.ready());
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            assertFalse(transaction.ready());
+            c.network.processReceivedPackets();
+            assertTrue(transaction.ready());
+            transaction.close();
+            setField(CraftingBaseline.class, null, "active", null);
+        }
+    }
+
+    static void baselineRequiresAppliedUnchangedInventory() throws Exception {
+        try (Client c = new Client()) {
+            GuiContainer gui = new net.minecraft.client.gui.inventory.GuiChest(
+                c.mc.thePlayer.inventory,
+                new net.minecraft.inventory.InventoryBasic("Baseline", false, 1));
+            Container window = gui.inventorySlots;
+            window.windowId = 7;
+            c.mc.thePlayer.openContainer = window;
+            c.mc.currentScreen = gui;
+            CraftingBaseline baseline = new CraftingBaseline(c.network);
+            baseline.window(window);
+            java.util.List<net.minecraft.item.ItemStack> contents = new java.util.ArrayList<>(
+                java.util.Collections.nCopies(window.inventorySlots.size(), null));
+            contents.set(0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 3));
+            Runnable refresh = () -> {
+                codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
+                request.writeInt(window.inventorySlots.size());
+                c.channel.writeOutbound(request.toPacket());
+                c.channel.writeInbound(new S30PacketWindowItems(7, contents));
+                c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+                c.network.processReceivedPackets();
+            };
+            assertFalse(baseline.take(window, null));
+            codechicken.lib.packet.PacketCustom request = new codechicken.lib.packet.PacketCustom("NEI", 16);
+            request.writeInt(window.inventorySlots.size());
+            c.channel.writeOutbound(request.toPacket());
+            c.channel.writeInbound(new S30PacketWindowItems(7, contents));
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            assertFalse(baseline.take(window, null)); // receipt is not application
+            c.network.processReceivedPackets();
+            refresh.run();
+            assertTrue(baseline.take(window, null));
+            assertFalse(baseline.take(window, null)); // consumed baseline is not reusable
+            refresh.run();
+            window.getSlot(0)
+                .getStack().stackSize++;
+            assertFalse(baseline.take(window, null));
+            refresh.run();
+            net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
+            tag.setInteger("wear", 1);
+            window.getSlot(0)
+                .getStack()
+                .setTagCompound(tag);
+            assertFalse(baseline.take(window, null));
+            refresh.run();
+            assertFalse(baseline.take(window, new net.minecraft.item.ItemStack(net.minecraft.init.Items.stick)));
+            refresh.run();
+            assertFalse(baseline.take(c.container(7), null)); // equal ID is not object identity
+            refresh.run();
+            c.channel.writeInbound(
+                new S2FPacketSetSlot(7, 0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 4)));
+            assertFalse(baseline.take(window, null)); // even one queued authoritative delta invalidates reuse
+            c.network.processReceivedPackets();
+            refresh.run();
+            c.channel.writeInbound(
+                new S2FPacketSetSlot(7, 0, new net.minecraft.item.ItemStack(net.minecraft.init.Items.diamond, 4)));
+            c.network.processReceivedPackets();
+            assertTrue(baseline.take(window, null)); // applied delta updates the server copy, not a prediction
+            refresh.run();
+            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 81));
+            assertFalse(baseline.take(window, null)); // a net-zero predicted click still invalidates it
+            refresh.run();
+            assertFalse(baseline.take(window, null)); // old full contents cannot bypass an outstanding click
+            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 81, true));
+            c.network.processReceivedPackets();
+            refresh.run();
+            assertTrue(baseline.take(window, null));
+            refresh.run();
+            c.channel.writeOutbound(new net.minecraft.network.play.client.C01PacketChatMessage("/clear"));
+            c.channel.writeInbound(new S30PacketWindowItems(7, contents));
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            c.network.processReceivedPackets();
+            assertFalse(baseline.take(window, null)); // a snapshot of uncertain ordering is insufficient
+            refresh.run();
+            c.channel.writeInbound(
+                new CraftingTransactions.AppliedPacket(
+                    new S30PacketWindowItems(7, contents),
+                    () -> false,
+                    () -> fail("retired packet applied")));
+            c.network.processReceivedPackets();
+            assertFalse(baseline.take(window, null));
+            refresh.run();
+            assertTrue(baseline.take(window, null)); // skipped wrappers must not leak queued packet accounting
+            refresh.run();
+            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 82));
+            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 82, false));
+            c.network.processReceivedPackets();
+            c.channel.writeInbound(new S30PacketWindowItems(7, contents));
+            c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
+            c.network.processReceivedPackets();
+            assertFalse(baseline.take(window, null));
+            refresh.run();
+            assertTrue(baseline.take(window, null));
+            setField(CraftingBaseline.class, null, "active", baseline);
+            refresh.run();
+            CraftingBaseline.guiOpening(c.mc, c.worklist(gui));
+            assertTrue(baseline.take(window, null)); // worklist navigation retains the same root
+            refresh.run();
+            CraftingBaseline.guiOpening(c.mc, null);
+            assertFalse(baseline.take(window, null));
+            setField(CraftingBaseline.class, null, "active", null);
+        }
+    }
+
     static void acknowledgmentBeforeDelayedSlots() {
         Connection c = new Connection();
         try {

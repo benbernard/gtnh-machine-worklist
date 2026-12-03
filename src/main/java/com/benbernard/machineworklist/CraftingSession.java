@@ -43,6 +43,7 @@ final class CraftingSession {
     private final net.minecraft.client.entity.EntityClientPlayerMP player;
     private final net.minecraft.network.NetworkManager connection;
     private boolean waitingForInventory = true;
+    private final boolean reusedBaseline;
     private int confirmationTicks;
     private boolean keptReturnedTool;
     private final long started = System.nanoTime();
@@ -72,10 +73,13 @@ final class CraftingSession {
         player = Minecraft.getMinecraft().thePlayer;
         connection = player.sendQueue.getNetworkManager();
         transactions = new CraftingTransactions(connection, container.inventorySlots);
-        // Refresh the real server window before planning the first transfer, including resumed worklists.
+        // Reuse only a complete applied baseline with unchanged window, slots, cursor and click generation.
         try {
             transactions.begin();
-            transactions.seal();
+            reusedBaseline = CraftingBaseline
+                .take(connection, container.inventorySlots, player.inventory.getItemStack())
+                && transactions.adoptBaseline();
+            if (!reusedBaseline) transactions.seal();
         } catch (RuntimeException failure) {
             transactions.close();
             throw failure;
@@ -84,7 +88,8 @@ final class CraftingSession {
             "Start " + (recipe == null ? "chain" : "recipe")
                 + " in "
                 + container.inventorySlots.getClass()
-                    .getSimpleName());
+                    .getSimpleName()
+                + (reusedBaseline ? " / applied baseline" : " / fresh baseline"));
     }
 
     static boolean running() {
@@ -109,7 +114,7 @@ final class CraftingSession {
     }
 
     static void start(WorklistScreen owner, GuiContainer container, WorklistPlan plan, RecipeId recipe, long count) {
-        if (count >= 1) open(owner, container, plan, recipe, count);
+        if (count >= 1 && open(owner, container, plan, recipe, count) && active.reusedBaseline) active.advance();
     }
 
     static void tick() {
@@ -117,7 +122,10 @@ final class CraftingSession {
     }
 
     static void startChain(WorklistScreen owner, GuiContainer container, CraftingChain chain) {
-        if (open(owner, container, chain.plan, null, 0)) active.chain = chain;
+        if (open(owner, container, chain.plan, null, 0)) {
+            active.chain = chain;
+            if (active.reusedBaseline) active.advance();
+        }
     }
 
     private static boolean open(WorklistScreen owner, GuiContainer container, WorklistPlan plan, RecipeId recipe,

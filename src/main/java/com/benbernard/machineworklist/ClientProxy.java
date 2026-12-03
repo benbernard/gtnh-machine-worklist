@@ -47,6 +47,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     @cpw.mods.fml.common.eventhandler.SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.LOWEST)
     public void containerGuiOpening(net.minecraftforge.client.event.GuiOpenEvent event) {
         RememberedStorage.INSTANCE.guiOpening(Minecraft.getMinecraft(), event.gui);
+        CraftingBaseline.guiOpening(Minecraft.getMinecraft(), event.gui);
     }
 
     @cpw.mods.fml.common.eventhandler.SubscribeEvent
@@ -59,6 +60,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     public void tick(cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent event) {
         if (event.phase != cpw.mods.fml.common.gameevent.TickEvent.Phase.END) return;
         RememberedStorage.INSTANCE.tick(Minecraft.getMinecraft());
+        CraftingBaseline.tick(Minecraft.getMinecraft());
         CraftingSession.tick();
         if (pendingOpen) {
             pendingOpen = false;

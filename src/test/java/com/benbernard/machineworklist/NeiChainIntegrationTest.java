@@ -42,6 +42,8 @@ public class NeiChainIntegrationTest {
         return Arrays.asList(
             "recipeCompletionCreditsInventoryAndResets",
             "auditAcknowledgmentBeforeDelayedSlots",
+            "baselineRequiresAppliedUnchangedInventory",
+            "baselineSkipsOnlyPreflightAndKeepsFinalVerification",
             "auditAcknowledgmentBeforeQueuedPacketsApplied",
             "auditRecipeReturnRestoresRealContainer",
             "auditSnapshotAndCraftingObserveSameWindowContents",
@@ -175,6 +177,14 @@ public class NeiChainIntegrationTest {
         NeiChainIntegrationTest fixture = new NeiChainIntegrationTest(fixtureName);
         NeiChainIntegrationTest.class.getMethod(fixtureName)
             .invoke(fixture);
+    }
+
+    public void baselineSkipsOnlyPreflightAndKeepsFinalVerification() throws Exception {
+        DesyncAuditProbe.baselineSkipsOnlyPreflightAndKeepsFinalVerification();
+    }
+
+    public void baselineRequiresAppliedUnchangedInventory() throws Exception {
+        DesyncAuditProbe.baselineRequiresAppliedUnchangedInventory();
     }
 
     public void auditAcknowledgmentBeforeDelayedSlots() throws Exception {
