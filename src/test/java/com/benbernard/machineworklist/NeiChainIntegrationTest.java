@@ -51,6 +51,7 @@ public class NeiChainIntegrationTest {
             "auditStaleWorklistClosesServerWindowAndCannotCraft",
             "auditSessionTimeoutAndContainerChangeStopWithoutClicks",
             "auditRejectionKeepsInputBlockedUntilRepair",
+            "auditRejectionBlocksCloseAndReopenUntilRepair",
             "existingIntermediatesReduceUpstreamMachineBatches",
             "finishedTargetEliminatesItsEntireChain",
             "sharedBranchesSpendInventoryOnce",
@@ -214,6 +215,10 @@ public class NeiChainIntegrationTest {
 
     public void auditRejectionKeepsInputBlockedUntilRepair() throws Exception {
         DesyncAuditProbe.rejectionKeepsInputBlockedUntilRepair();
+    }
+
+    public void auditRejectionBlocksCloseAndReopenUntilRepair() throws Exception {
+        DesyncAuditProbe.rejectionBlocksCloseAndReopenUntilRepair();
     }
 
     public void auditSessionTimeoutAndContainerChangeStopWithoutClicks() throws Exception {

@@ -95,6 +95,11 @@ final class CraftingSession {
         return active != null && active.container == gui;
     }
 
+    static boolean blocksClosing(GuiContainer gui) {
+        // Closing window zero can reopen the same inventory before delayed correction arrives.
+        return blocksInput(gui) && active.transactions.refusing();
+    }
+
     private static boolean canStart(WorklistScreen owner, GuiContainer gui) {
         Minecraft mc = Minecraft.getMinecraft();
         return active == null && mc.currentScreen == owner

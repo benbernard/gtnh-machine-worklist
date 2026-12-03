@@ -402,6 +402,9 @@ public final class DesyncAuditProbe {
             field.setAccessible(true);
             sun.misc.Unsafe unsafe = (sun.misc.Unsafe) field.get(null);
             mc = (HeadlessMinecraft) unsafe.allocateInstance(HeadlessMinecraft.class);
+            mc.gameSettings = (net.minecraft.client.settings.GameSettings) unsafe
+                .allocateInstance(net.minecraft.client.settings.GameSettings.class);
+            mc.gameSettings.keyBindInventory = new net.minecraft.client.settings.KeyBinding("inventory", 18, "test");
             mc.thePlayer = (HeadlessPlayer) unsafe.allocateInstance(HeadlessPlayer.class);
             mc.thePlayer.inventory = new net.minecraft.entity.player.InventoryPlayer(mc.thePlayer);
             mc.thePlayer.inventoryContainer = container(0);
@@ -612,9 +615,19 @@ public final class DesyncAuditProbe {
     }
 
     static void rejectionKeepsInputBlockedUntilRepair() throws Exception {
+        rejectionKeepsInputBlockedUntilRepair(false, false);
+    }
+
+    static void rejectionBlocksCloseAndReopenUntilRepair() throws Exception {
+        rejectionKeepsInputBlockedUntilRepair(true, false);
+        rejectionKeepsInputBlockedUntilRepair(true, true);
+    }
+
+    private static void rejectionKeepsInputBlockedUntilRepair(boolean closeKeys, boolean disconnect) throws Exception {
         try (Client c = new Client()) {
             codechicken.nei.NEIClientConfig.hasSMPCounterpart = true;
-            GuiContainer original = c.gui(c.container(7));
+            int window = closeKeys ? 0 : 7;
+            GuiContainer original = c.gui(closeKeys ? c.mc.thePlayer.inventoryContainer : c.container(window));
             WorklistScreen owner = c.worklist(original);
             c.mc.thePlayer.openContainer = original.inventorySlots;
             c.mc.currentScreen = owner;
@@ -623,25 +636,56 @@ public final class DesyncAuditProbe {
                 .get("worklist_transactions");
             setField(CraftingTransactions.class, observer, "requestSnapshot", (Runnable) () -> {});
             c.channel.runPendingTasks();
-            c.channel.writeInbound(new S30PacketWindowItems(7, java.util.Collections.emptyList()));
+            c.channel.writeInbound(new S30PacketWindowItems(window, java.util.Collections.emptyList()));
             c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
             c.network.processReceivedPackets();
             assertTrue(observer.ready());
             observer.begin();
-            c.channel.writeOutbound(new C0EPacketClickWindow(7, 0, 0, 0, null, (short) 41));
+            c.channel.writeOutbound(new C0EPacketClickWindow(window, 0, 0, 0, null, (short) 41));
             observer.sealOrderedTransfer();
             c.channel.runPendingTasks();
-            c.channel.writeInbound(new S32PacketConfirmTransaction(7, (short) 41, false));
+            c.channel.writeInbound(new S32PacketConfirmTransaction(window, (short) 41, false));
             c.network.processReceivedPackets();
             CraftingSession.tick();
             assertTrue(CraftingSession.blocksInput(original));
+            if (closeKeys) {
+                ClientProxy input = new ClientProxy();
+                for (boolean late : new boolean[] { false, true }) {
+                    for (int key : new int[] { org.lwjgl.input.Keyboard.KEY_ESCAPE,
+                        c.mc.gameSettings.keyBindInventory.getKeyCode() }) {
+                        boolean consumed = late ? input.lastKeyTyped(original, ' ', key)
+                            : input.keyTyped(original, ' ', key);
+                        if (!consumed) {
+                            c.mc.thePlayer.closeScreen();
+                            // Reopening personal inventory keeps window zero, so window ID alone is insufficient.
+                            c.mc.displayGuiScreen(c.gui(c.mc.thePlayer.inventoryContainer));
+                        }
+                        CraftingSession.tick();
+                        assertSame(original, c.mc.currentScreen);
+                        assertTrue(CraftingSession.blocksInput(original));
+                        assertTrue(consumed);
+                    }
+                }
+                assertFalse(
+                    c.sent.stream()
+                        .anyMatch(packet -> packet instanceof net.minecraft.network.play.client.C0DPacketCloseWindow));
+            }
+            if (disconnect) {
+                c.mc.thePlayer = null;
+                CraftingSession.tick();
+                assertFalse(CraftingSession.running());
+                assertNull(
+                    c.channel.pipeline()
+                        .get("worklist_transactions"));
+                return;
+            }
             // A wrong window, cursor alone, and merely queued repair must not release the guard.
             c.channel.writeInbound(new S30PacketWindowItems(8, java.util.Collections.emptyList()));
             c.channel.writeInbound(new S2FPacketSetSlot(-1, -1, null));
             c.network.processReceivedPackets();
             CraftingSession.tick();
             assertTrue(CraftingSession.blocksInput(original));
-            c.channel.writeInbound(new S30PacketWindowItems(7, java.util.Collections.emptyList()));
+            c.channel.writeInbound(new S30PacketWindowItems(window, java.util.Collections.emptyList()));
             CraftingSession.tick();
             assertTrue(CraftingSession.blocksInput(original));
             c.network.processReceivedPackets();
@@ -652,6 +696,8 @@ public final class DesyncAuditProbe {
             CraftingSession.tick();
             assertFalse(CraftingSession.running());
             assertSame(original, c.mc.currentScreen);
+            assertFalse(new ClientProxy().keyTyped(original, ' ', org.lwjgl.input.Keyboard.KEY_ESCAPE));
+            assertFalse(new ClientProxy().keyTyped(original, ' ', c.mc.gameSettings.keyBindInventory.getKeyCode()));
         }
     }
 
@@ -686,6 +732,9 @@ public final class DesyncAuditProbe {
             c.mc.currentScreen = owner;
             CraftingSession.start(owner, original, null, null, 1);
             assertTrue(CraftingSession.running());
+            assertFalse(new ClientProxy().keyTyped(original, ' ', org.lwjgl.input.Keyboard.KEY_ESCAPE));
+            assertFalse(new ClientProxy().lastKeyTyped(original, ' ', org.lwjgl.input.Keyboard.KEY_ESCAPE));
+            assertFalse(new ClientProxy().keyTyped(original, ' ', c.mc.gameSettings.keyBindInventory.getKeyCode()));
             c.mc.thePlayer.closeScreen(); // actual Escape behavior
             CraftingSession.tick();
             assertFalse(CraftingSession.running());
