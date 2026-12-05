@@ -438,8 +438,6 @@ public final class WorklistPlan {
 
     public List<Step> calculate(ItemStack[] inventory) {
         RecipeChainMath math = remainingChain(inventory);
-        missingMaterials.clear();
-        missingMaterials.addAll(missingInputs(math, inventory));
         Map<RecipeId, Step> steps = new LinkedHashMap<>();
         for (BookmarkItem result : math.recipeResults) {
             if (result.factor <= 0 || result.amount <= 0) continue;
@@ -458,6 +456,7 @@ public final class WorklistPlan {
             if (producer == null && input.factor > 0) {
                 for (BookmarkItem candidate : math.recipeResults) {
                     if (candidate.factor > 0 && candidate.containsItems(input)) {
+                        step.inputsWithUnlinkedProducer.add(input);
                         step.notes.add(
                             "External supply needed for " + input.itemStack.getDisplayName()
                                 + "; NEI left a matching recipe unlinked (cycle or competing recipe).");
@@ -466,6 +465,8 @@ public final class WorklistPlan {
                 }
             }
         }
+        missingMaterials.clear();
+        missingMaterials.addAll(missingInputs(math, inventory, steps));
         List<Step> result = new ArrayList<>(steps.values());
         Readiness readiness = new Readiness(groupId, inventory);
         for (Step step : result) step.readyRuns = readiness.maximum(step, true);
@@ -546,6 +547,10 @@ public final class WorklistPlan {
     }
 
     List<BookmarkItem> missingInputs(RecipeChainMath math, ItemStack[] inventory) {
+        return missingInputs(math, inventory, Collections.emptyMap());
+    }
+
+    private List<BookmarkItem> missingInputs(RecipeChainMath math, ItemStack[] inventory, Map<RecipeId, Step> steps) {
         java.util.Set<RecipeId> active = new java.util.HashSet<>();
         for (BookmarkItem output : math.recipeResults)
             if (output.factor > 0 && output.amount > 0) active.add(output.recipeId);
@@ -562,19 +567,28 @@ public final class WorklistPlan {
                         break;
                     }
                 }
-                if (!owned) shortages
-                    .putIfAbsent("tool:" + StackInfo.getItemStackGUID(input.itemStack), input.copyWithAmount(1));
+                if (!owned) {
+                    recordUnresolvedInput(input, 1, steps);
+                    shortages
+                        .putIfAbsent("tool:" + StackInfo.getItemStackGUID(input.itemStack), input.copyWithAmount(1));
+                }
                 continue;
             }
             if (math.preferredItems.containsKey(input)) continue;
             long missing = math.requiredAmount.getOrDefault(input, 0L);
             if (missing <= 0) continue;
-            String key = codechicken.nei.recipe.StackInfo.getItemStackGUID(input.itemStack);
+            recordUnresolvedInput(input, missing, steps);
+            String key = StackInfo.getItemStackGUID(input.itemStack);
             BookmarkItem existing = shortages.get(key);
             if (existing == null) shortages.put(key, input.copyWithAmount(missing));
             else existing.amount = Math.addExact(existing.amount, missing);
         }
         return new ArrayList<>(shortages.values());
+    }
+
+    private static void recordUnresolvedInput(BookmarkItem input, long missing, Map<RecipeId, Step> steps) {
+        Step step = steps.get(input.recipeId);
+        if (step != null) step.unresolvedInputs.add(input.copyWithAmount(missing));
     }
 
     static boolean matchesInput(BookmarkItem requirement, BookmarkItem supply) {
@@ -588,6 +602,8 @@ public final class WorklistPlan {
         public final boolean crafting;
         public final boolean recipeAvailable;
         public final List<BookmarkItem> inputs = new ArrayList<>();
+        final List<BookmarkItem> unresolvedInputs = new ArrayList<>();
+        final Set<BookmarkItem> inputsWithUnlinkedProducer = new java.util.HashSet<>();
         public final java.util.Set<BookmarkItem> reusableInputs = new java.util.HashSet<>();
         public final List<BookmarkItem> outputs = new ArrayList<>();
         public final List<RecipeId> dependencies = new ArrayList<>();

@@ -301,6 +301,22 @@ public class WorklistScreen extends WorklistGui {
                 explanations.add(crafting.limit);
             } else explanations.addAll(crafting.reasons);
         }
+        for (BookmarkItem input : selected.unresolvedInputs) {
+            String prefix = selected.readyRuns > 0 ? "To finish all runs, supply " : "Missing ";
+            String guidance;
+            if (selected.inputsWithUnlinkedProducer.contains(input)) {
+                guidance = "NEI left its recipe unlinked. Provide this input to continue.";
+            } else if (!codechicken.nei.NEIClientConfig.favoritesEnabled()) {
+                guidance = "No linked recipe. Supply this input or enable NEI favorites and save the recipe tree again.";
+            } else if (input.permutations.values()
+                .stream()
+                .anyMatch(codechicken.nei.FavoriteRecipes::contains)) {
+                    guidance = "The favorite is not linked here. Save the NEI recipe tree again and reopen the group.";
+                } else {
+                    guidance = "No NEI favorite selected. Supply this input or favorite its recipe and save the tree again.";
+                }
+            explanations.add(prefix + quantity(input, input.amount) + ". " + guidance);
+        }
         if (chainSelection != null) {
             explanations.add(
                 "Craft chain includes this recipe and its selected upstream dependencies; machines remain manual.");
@@ -561,12 +577,14 @@ public class WorklistScreen extends WorklistGui {
             if (output.length() > 0) output.append(", ");
             output.append(quantity(item, item.amount));
         }
-        line(output.toString(), 40, y + 20, listRight() - 60, 0x67dbc4);
+        int statusColor = step.recipeAvailable && step.readyRuns > 0 ? 0x67dbc4 : 0xe9bd72;
+        line(output.toString(), 40, y + 20, listRight() - 60, statusColor);
         String status = !step.recipeAvailable ? "Recipe unavailable in NEI"
             : step.readyRuns > 0 ? "READY: " + step.readyRuns + " runs"
-                : "WAITING: " + step.dependencies.size() + " upstream steps / check inputs";
-        if (!step.notes.isEmpty()) status = "CHECK RECIPE NOTES / " + status;
-        line(status, 18, y + 39, listRight() - 40, step.readyRuns > 0 ? 0x67dbc4 : 0xe9bd72);
+                : !step.unresolvedInputs.isEmpty() ? "WAITING: missing inputs with no linked recipe"
+                    : "WAITING: " + step.dependencies.size() + " upstream steps / check inputs";
+        if (!step.notes.isEmpty()) status += " / check recipe notes";
+        line(status, 18, y + 39, listRight() - 40, statusColor);
     }
 
     private void drawMaterial(BookmarkItem item, String prefix, int y, int color) {
