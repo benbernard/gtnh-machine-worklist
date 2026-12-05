@@ -27,6 +27,7 @@ final class StationGridDump {
     private ItemStack[] expected;
     private int ticks;
     private boolean failedPrediction;
+    private boolean transferPending;
 
     private StationGridDump(GuiContainer gui, EntityClientPlayerMP player) {
         this.gui = gui;
@@ -55,13 +56,13 @@ final class StationGridDump {
         if (blocksInput(gui) || CraftingSession.blocksInput(gui)) return true;
         if (!Boolean.parseBoolean(System.getProperty("machineworklist.stationDumpToStorage", "true"))
             || GuiScreen.isShiftKeyDown()
+            || !NEIClientConfig.hasSMPCounterPart()
             || ContainerStorage.outputSlots(gui.inventorySlots, false)
                 .isEmpty())
             return false;
         Minecraft mc = Minecraft.getMinecraft();
         EntityClientPlayerMP player = mc.thePlayer;
-        if (!CraftingInventory.usableFrom(gui, mc.currentScreen, player) || !NEIClientConfig.hasSMPCounterPart()
-            || player.inventory.getItemStack() != null
+        if (!CraftingInventory.usableFrom(gui, mc.currentScreen, player) || player.inventory.getItemStack() != null
             || player.getHealth() <= 0
             || active != null
             || CraftingSession.running()
@@ -83,7 +84,7 @@ final class StationGridDump {
     }
 
     static boolean blocksClosing(GuiContainer gui) {
-        return blocksInput(gui) && active.transactions.refusing();
+        return blocksInput(gui) && active.transferPending;
     }
 
     static void tick() {
@@ -113,12 +114,13 @@ final class StationGridDump {
         }
         if (!transactions.ready()) {
             if (++ticks == CraftingTransactions.MAX_TICKS) {
-                if (transactions.refusing()) player
-                    .addChatMessage(new ChatComponentText("Waiting for the server to repair the station inventory."));
+                if (transferPending) player.addChatMessage(
+                    new ChatComponentText("Waiting for the server to confirm the station inventory and cursor."));
                 else finish("The server has not refreshed the station. Check the grid and cursor before retrying.");
             }
             return;
         }
+        transferPending = false;
         if (failedPrediction || expected != null && !CraftingSession.matchesWindow(gui.inventorySlots, expected)
             || player.inventory.getItemStack() != null
             || AutoCraftingManager.processing()) {
@@ -136,6 +138,7 @@ final class StationGridDump {
             return;
         }
         transactions.begin();
+        transferPending = true;
         ticks = 0;
         try {
             failedPrediction = !CraftingSpace.execute(plan, gui);
