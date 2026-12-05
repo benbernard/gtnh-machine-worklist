@@ -132,6 +132,8 @@ public class NeiChainIntegrationTest {
             "verifiedCraftingUpdatesConsumedAndProducedStockWithoutInventingRecords",
             "verifiedCraftingStockPersistsAndRollsBackOnSaveFailure",
             "chainPausesAtMachinesAndResumesWithTheirOutputs",
+            "vanadiumSteelElectricScrewdriverNeedsLongRod",
+            "vanadiumSteelElectricWrenchNeedsSmallLithiumBattery",
             "chainSkipsBlockedBranchAndRechecksAfterProgress",
             "chainCannotReplenishConsumedOutputsWithoutANewRequest");
     }
@@ -2312,6 +2314,111 @@ public class NeiChainIntegrationTest {
         assertEquals(0, drain(chain, inventory).remainingRecipes);
         assertEquals(3, count(inventory, Items.diamond));
         assertEquals(3, chain.completed);
+    }
+
+    public void vanadiumSteelElectricScrewdriverNeedsLongRod() throws Exception {
+        // GTNH 2.8.4's LV recipe consumes a long rod even with its battery and other parts on hand.
+        ItemStack longRod = new ItemStack(Items.dye, 1, 1);
+        ItemStack shortRod = new ItemStack(Items.dye, 1, 2);
+        assertElectricToolNeedsMachine(
+            "vanadium-steel-electric-screwdriver",
+            longRod,
+            shortRod,
+            "fluid-solidifier",
+            new ItemStack[] { new ItemStack(Items.gold_ingot) },
+            new ItemStack(Items.redstone));
+    }
+
+    public void vanadiumSteelElectricWrenchNeedsSmallLithiumBattery() throws Exception {
+        // The empty hull shares the battery's GT item registry entry but cannot fill its slot.
+        ItemStack battery = new ItemStack(Items.dye, 1, 3);
+        ItemStack hull = new ItemStack(Items.dye, 1, 4);
+        assertElectricToolNeedsMachine(
+            "vanadium-steel-electric-wrench",
+            battery,
+            hull,
+            "canner",
+            new ItemStack[] { hull, new ItemStack(Items.redstone, 2) },
+            new ItemStack(Items.gold_ingot));
+    }
+
+    private static void assertElectricToolNeedsMachine(String tool, ItemStack component, ItemStack lookalike,
+        String machine, ItemStack[] machineInputs, ItemStack otherComponent) throws Exception {
+        // The headless fixtures use vanilla items for the metadata-based GT parts and explicit NEI slot choices.
+        List<BookmarkItem> recipes = new ArrayList<>();
+        ItemStack toolChoice = new ItemStack(Items.iron_pickaxe);
+        ItemStack alternateTool = new ItemStack(Items.diamond_pickaxe);
+        RecipeId target = recipe(
+            recipes,
+            tool,
+            Items.diamond,
+            1,
+            1,
+            new ItemStack(Items.iron_ingot, 2),
+            otherComponent,
+            component,
+            toolChoice);
+        BookmarkItem toolSlot = recipes.get(recipes.size() - 1);
+        toolSlot.permutations = new java.util.LinkedHashMap<>(toolSlot.permutations);
+        toolSlot.permutations.put("alternate tool", alternateTool);
+        registerCrafting(recipes);
+        List<ItemStack> supplies = new ArrayList<>(
+            Arrays.asList(new ItemStack(Items.iron_ingot, 2), otherComponent, alternateTool, lookalike));
+        supplies.addAll(Arrays.asList(machineInputs));
+        ItemStack[] stock = supplies.toArray(new ItemStack[0]);
+        WorklistPlan unresolved = new WorklistPlan(1, recipes);
+        List<WorklistPlan.Step> pending = unresolved.calculate(stock);
+        assertEquals(1, pending.size());
+        WorklistPlan.Step blocked = pending.get(0);
+        assertEquals(target, blocked.id);
+        assertEquals(0, blocked.readyRuns);
+        assertEquals(0, WorklistPlan.physicalReadiness(blocked, stock));
+        assertEquals(1, blocked.unresolvedInputs.size());
+        assertTrue(component.isItemEqual(blocked.unresolvedInputs.get(0).itemStack));
+        assertEquals(1, blocked.unresolvedInputs.get(0).amount);
+        assertEquals(1, unresolved.missingMaterials.size());
+
+        RecipeId producer = RecipeId.of(component, machine, Arrays.asList(machineInputs));
+        recipes.add(BookmarkItem.of(1, component, 1, producer, BookmarkItemType.RESULT));
+        for (ItemStack input : machineInputs) recipes.add(
+            BookmarkItem.of(
+                1,
+                input,
+                input.stackSize,
+                producer,
+                BookmarkItemType.INGREDIENT,
+                BookmarkItem.generatePermutations(input, (codechicken.nei.recipe.Recipe) null)));
+        cacheHandler(producer, new MachineRecipeHandler(component));
+        WorklistPlan linked = new WorklistPlan(1, recipes);
+        pending = linked.calculate(stock);
+        assertEquals(2, pending.size());
+        WorklistPlan.Step machineStep = pending.get(0);
+        assertEquals(producer, machineStep.id);
+        assertFalse(machineStep.crafting);
+        assertEquals(1, machineStep.readyRuns);
+        blocked = pending.get(1);
+        assertEquals(target, blocked.id);
+        assertEquals(0, blocked.readyRuns);
+        assertEquals(Collections.singletonList(producer), blocked.dependencies);
+        assertTrue(blocked.unresolvedInputs.isEmpty());
+        assertTrue(linked.missingMaterials.isEmpty());
+
+        WorklistPlan request = linked.chainRequest(target, stock);
+        CraftingChain chain = new CraftingChain(request, pending);
+        CraftingChain.Selection selection = chain.inspect(pending, NeiChainIntegrationTest::fixtureAvailability);
+        assertEquals(2, selection.remainingRecipes);
+        assertNull(selection.next);
+        assertTrue(
+            selection.stoppedReason()
+                .contains("Manual operation remains"));
+
+        supplies.add(component);
+        ItemStack[] supplied = supplies.toArray(new ItemStack[0]);
+        assertEquals(target, chain.inspect(supplied, NeiChainIntegrationTest::fixtureAvailability).next.id);
+        pending = linked.calculate(supplied);
+        assertEquals(1, pending.size());
+        assertEquals(1, pending.get(0).readyRuns);
+        assertTrue(pending.get(0).dependencies.isEmpty());
     }
 
     public void chainSkipsBlockedBranchAndRechecksAfterProgress() throws Exception {

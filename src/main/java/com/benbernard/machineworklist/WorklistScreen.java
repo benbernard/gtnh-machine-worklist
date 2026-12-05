@@ -301,6 +301,16 @@ public class WorklistScreen extends WorklistGui {
                 explanations.add(crafting.limit);
             } else explanations.addAll(crafting.reasons);
         }
+        for (BookmarkItem input : selected.unresolvedInputs) {
+            boolean favorite = input.permutations.values()
+                .stream()
+                .anyMatch(codechicken.nei.FavoriteRecipes::contains);
+            explanations.add(
+                "Missing " + quantity(input, input.amount)
+                    + ". No linked recipe in this group. "
+                    + (favorite ? "Save the NEI recipe tree again with the favorite and reopen the group."
+                        : "No NEI favorite selected. Supply the item or favorite its recipe and save the tree again."));
+        }
         if (chainSelection != null) {
             explanations.add(
                 "Craft chain includes this recipe and its selected upstream dependencies; machines remain manual.");
@@ -561,12 +571,14 @@ public class WorklistScreen extends WorklistGui {
             if (output.length() > 0) output.append(", ");
             output.append(quantity(item, item.amount));
         }
-        line(output.toString(), 40, y + 20, listRight() - 60, 0x67dbc4);
+        int statusColor = step.recipeAvailable && step.readyRuns > 0 ? 0x67dbc4 : 0xe9bd72;
+        line(output.toString(), 40, y + 20, listRight() - 60, statusColor);
         String status = !step.recipeAvailable ? "Recipe unavailable in NEI"
             : step.readyRuns > 0 ? "READY: " + step.readyRuns + " runs"
-                : "WAITING: " + step.dependencies.size() + " upstream steps / check inputs";
+                : !step.unresolvedInputs.isEmpty() ? "WAITING: missing inputs with no linked recipe"
+                    : "WAITING: " + step.dependencies.size() + " upstream steps / check inputs";
         if (!step.notes.isEmpty()) status = "CHECK RECIPE NOTES / " + status;
-        line(status, 18, y + 39, listRight() - 40, step.readyRuns > 0 ? 0x67dbc4 : 0xe9bd72);
+        line(status, 18, y + 39, listRight() - 40, statusColor);
     }
 
     private void drawMaterial(BookmarkItem item, String prefix, int y, int color) {
