@@ -302,14 +302,20 @@ public class WorklistScreen extends WorklistGui {
             } else explanations.addAll(crafting.reasons);
         }
         for (BookmarkItem input : selected.unresolvedInputs) {
-            boolean favorite = input.permutations.values()
+            String prefix = selected.readyRuns > 0 ? "To finish all runs, supply " : "Missing ";
+            String guidance;
+            if (selected.inputsWithUnlinkedProducer.contains(input)) {
+                guidance = "NEI left its recipe unlinked. Provide this input to continue.";
+            } else if (!codechicken.nei.NEIClientConfig.favoritesEnabled()) {
+                guidance = "No linked recipe. Supply this input or enable NEI favorites and save the recipe tree again.";
+            } else if (input.permutations.values()
                 .stream()
-                .anyMatch(codechicken.nei.FavoriteRecipes::contains);
-            explanations.add(
-                "Missing " + quantity(input, input.amount)
-                    + ". No linked recipe in this group. "
-                    + (favorite ? "Save the NEI recipe tree again with the favorite and reopen the group."
-                        : "No NEI favorite selected. Supply the item or favorite its recipe and save the tree again."));
+                .anyMatch(codechicken.nei.FavoriteRecipes::contains)) {
+                    guidance = "The favorite is not linked here. Save the NEI recipe tree again and reopen the group.";
+                } else {
+                    guidance = "No NEI favorite selected. Supply this input or favorite its recipe and save the tree again.";
+                }
+            explanations.add(prefix + quantity(input, input.amount) + ". " + guidance);
         }
         if (chainSelection != null) {
             explanations.add(
@@ -577,7 +583,7 @@ public class WorklistScreen extends WorklistGui {
             : step.readyRuns > 0 ? "READY: " + step.readyRuns + " runs"
                 : !step.unresolvedInputs.isEmpty() ? "WAITING: missing inputs with no linked recipe"
                     : "WAITING: " + step.dependencies.size() + " upstream steps / check inputs";
-        if (!step.notes.isEmpty()) status = "CHECK RECIPE NOTES / " + status;
+        if (!step.notes.isEmpty()) status += " / check recipe notes";
         line(status, 18, y + 39, listRight() - 40, statusColor);
     }
 

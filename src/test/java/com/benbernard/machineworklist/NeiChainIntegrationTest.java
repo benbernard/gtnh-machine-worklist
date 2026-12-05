@@ -1104,11 +1104,12 @@ public class NeiChainIntegrationTest {
                 .size());
     }
 
-    public void cyclicRecipesLeaveAFiniteExternalSeedRequirement() {
+    public void cyclicRecipesLeaveAFiniteExternalSeedRequirement() throws Exception {
         List<BookmarkItem> chain = new ArrayList<>();
         recipe(chain, "cycle-a", Items.gold_ingot, 2, 1, Items.redstone, 1);
         recipe(chain, "cycle-b", Items.redstone, 1, 1, Items.gold_ingot, 1);
         RecipeId target = recipe(chain, "target", Items.diamond, 1, 8, Items.gold_ingot, 1);
+        registerCrafting(chain);
         WorklistPlan plan = new WorklistPlan(1, chain);
         ItemStack[] empty = new ItemStack[0];
         RecipeChainMath math = plan.remainingChain(empty);
@@ -1116,6 +1117,12 @@ public class NeiChainIntegrationTest {
         List<BookmarkItem> missing = plan.missingInputs(math, empty);
         org.junit.Assert.assertFalse("A cycle cannot bootstrap with no stock", missing.isEmpty());
         for (BookmarkItem item : missing) org.junit.Assert.assertTrue(item.amount > 0 && item.amount <= 8);
+        assertTrue(
+            plan.calculate(empty)
+                .stream()
+                .anyMatch(
+                    step -> step.unresolvedInputs.stream()
+                        .anyMatch(step.inputsWithUnlinkedProducer::contains)));
         ItemStack[] finished = { new ItemStack(Items.diamond, 8) };
         assertEquals(
             0,
@@ -1202,10 +1209,12 @@ public class NeiChainIntegrationTest {
         assertFalse(
             plan.missingMaterials.stream()
                 .anyMatch(item -> item.itemStack.getItem() == circuit));
-        assertEquals(
-            4,
-            plan.calculate(stock(new ItemStack(Items.iron_ingot, 4), new ItemStack(Items.stick)))
-                .get(0).readyRuns);
+        WorklistPlan.Step partial = plan
+            .calculate(stock(new ItemStack(Items.iron_ingot, 4), new ItemStack(Items.stick)))
+            .get(0);
+        assertEquals(4, partial.readyRuns);
+        assertEquals(1, partial.unresolvedInputs.size());
+        assertEquals(8, partial.unresolvedInputs.get(0).amount);
         assertEquals(1, plan.missingMaterials.size());
         assertEquals(Items.iron_ingot, plan.missingMaterials.get(0).itemStack.getItem());
         assertEquals(8, plan.missingMaterials.get(0).amount);

@@ -456,6 +456,7 @@ public final class WorklistPlan {
             if (producer == null && input.factor > 0) {
                 for (BookmarkItem candidate : math.recipeResults) {
                     if (candidate.factor > 0 && candidate.containsItems(input)) {
+                        step.inputsWithUnlinkedProducer.add(input);
                         step.notes.add(
                             "External supply needed for " + input.itemStack.getDisplayName()
                                 + "; NEI left a matching recipe unlinked (cycle or competing recipe).");
@@ -602,6 +603,7 @@ public final class WorklistPlan {
         public final boolean recipeAvailable;
         public final List<BookmarkItem> inputs = new ArrayList<>();
         final List<BookmarkItem> unresolvedInputs = new ArrayList<>();
+        final Set<BookmarkItem> inputsWithUnlinkedProducer = new java.util.HashSet<>();
         public final java.util.Set<BookmarkItem> reusableInputs = new java.util.HashSet<>();
         public final List<BookmarkItem> outputs = new ArrayList<>();
         public final List<RecipeId> dependencies = new ArrayList<>();
