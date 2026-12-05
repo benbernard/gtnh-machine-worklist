@@ -45,6 +45,7 @@ final class CraftingSpace {
         final Slot source;
         final ItemStack stack;
         final List<Placement> placements = new ArrayList<>();
+        int remainder;
 
         Move(Slot source, ItemStack stack) {
             this.source = source;
@@ -84,6 +85,16 @@ final class CraftingSpace {
                         restore(move.source, transfer);
                         return false;
                     }
+                }
+                if (move.remainder > 0) {
+                    ItemStack remaining = copy(move.stack);
+                    remaining.stackSize = move.remainder;
+                    if (!same(transfer.cursor(), remaining)) {
+                        restore(move.source, transfer);
+                        return false;
+                    }
+                    restore(move.source, transfer);
+                    if (!same(move.source.getStack(), remaining)) return false;
                 }
                 if (transfer.cursor() != null) {
                     restore(move.source, transfer);
@@ -139,6 +150,48 @@ final class CraftingSpace {
                 FastTransferManager.clickSlot(gui, slot.slotNumber, 0, 0);
             }
         };
+    }
+
+    static Plan planGridDump(net.minecraft.inventory.Container container, EntityPlayer player, int placementLimit) {
+        Plan plan = new Plan();
+        List<Slot> storage = ContainerStorage.outputSlots(container, false);
+        List<Slot> playerSlots = new ArrayList<>();
+        for (Slot slot : container.inventorySlots)
+            if (slot.inventory instanceof net.minecraft.entity.player.InventoryPlayer && slot.getSlotIndex()
+                < ((net.minecraft.entity.player.InventoryPlayer) slot.inventory).mainInventory.length)
+                playerSlots.add(slot);
+        for (Slot source : container.inventorySlots) {
+            ItemStack stack = source.getStack();
+            if (!(source.inventory instanceof net.minecraft.inventory.InventoryCrafting) || stack == null
+                || !source.canTakeStack(player)) continue;
+            Move move = new Move(source, stack);
+            move.remainder = stack.stackSize;
+            placeGridItems(move, storage, player, placementLimit);
+            placeGridItems(move, playerSlots, player, placementLimit);
+            if (!move.placements.isEmpty()) {
+                plan.moves.add(move);
+                break;
+            }
+        }
+        return plan;
+    }
+
+    private static void placeGridItems(Move move, List<Slot> targets, EntityPlayer player, int limit) {
+        // The station disables off-screen slots for mouse hit testing only. Their window IDs stay valid.
+        for (boolean empty : new boolean[] { false, true }) for (Slot slot : targets) {
+            if (move.remainder == 0 || move.placements.size() == limit) return;
+            ItemStack before = slot.getStack();
+            if ((before == null) != empty || before != null && !matches(before, move.stack)
+                || !slot.isItemValid(move.stack)
+                || !slot.canTakeStack(player)) continue;
+            int space = Math.min(slot.getSlotStackLimit(), move.stack.getMaxStackSize())
+                - (before == null ? 0 : before.stackSize);
+            int amount = Math.min(move.remainder, space);
+            if (amount > 0) {
+                move.placements.add(new Placement(slot, before, amount));
+                move.remainder -= amount;
+            }
+        }
     }
 
     static int returnedSlots(RecipeHandlerRef handler) {
