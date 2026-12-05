@@ -64,7 +64,8 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
         if (pendingOpen) {
             pendingOpen = false;
             Minecraft mc = Minecraft.getMinecraft();
-            if (mc.currentScreen == pendingGui) open(pendingGui, pendingChoose, pendingHover);
+            if (mc.currentScreen == pendingGui && !StationGridDump.blocksInput(pendingGui))
+                open(pendingGui, pendingChoose, pendingHover);
             else pendingTicks = 0;
         }
         if (commandPlayer == null) return;
