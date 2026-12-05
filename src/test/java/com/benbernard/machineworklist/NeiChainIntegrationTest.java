@@ -104,6 +104,8 @@ public class NeiChainIntegrationTest {
             "stationStorageDoesNotBlockButMatrixAndResultDo",
             "closedContainerCannotOverrideTheCurrentTable",
             "stationMappingTracksChestOffsetAndExcludesStorage",
+            "stationDumpFillsOffscreenPartialStacksBeforeEmptySlots",
+            "stationDumpFallsBackToPlayerAndLeavesUnmovableRemainder",
             "openStorageRespectsExtractionAndDeduplicates",
             "backpackOutputStorageExcludesCraftingAndUtility",
             "overflowMakesBulkSpaceAndPreservesHeldItem",
@@ -341,6 +343,53 @@ public class NeiChainIntegrationTest {
             assertEquals(64, table.storage.getStackInSlot(0).stackSize);
             assertEquals(9, table.player.getStackInSlot(0).stackSize);
         }
+    }
+
+    public void stationDumpFillsOffscreenPartialStacksBeforeEmptySlots() {
+        TableFixture table = new TableFixture(122, 400);
+        table.matrix.setInventorySlotContents(0, new ItemStack(Items.iron_ingot, 11));
+        table.storage.setInventorySlotContents(399, new ItemStack(Items.iron_ingot, 60));
+        net.minecraft.inventory.Slot hidden = new net.minecraft.inventory.Slot(table.storage, 399, -1000, -1000) {
+
+            @Override
+            public boolean func_111238_b() {
+                return false;
+            }
+        };
+        table.inventorySlots.set(409, hidden);
+        table.result.setInventorySlotContents(0, new ItemStack(Items.gold_ingot));
+        OverflowFixture clicks = new OverflowFixture();
+        CraftingSpace.Plan first = CraftingSpace.planGridDump(table, null, 1);
+        assertSame(hidden, first.moves.get(0).placements.get(0).slot);
+        assertTrue(first.execute(clicks));
+        assertEquals(64, table.storage.getStackInSlot(399).stackSize);
+        assertEquals(7, table.matrix.getStackInSlot(0).stackSize);
+        assertNull(clicks.cursor);
+        CraftingSpace.Plan second = CraftingSpace.planGridDump(table, null, 16);
+        assertTrue(second.execute(clicks));
+        assertEquals(7, table.storage.getStackInSlot(0).stackSize);
+        assertNull(table.matrix.getStackInSlot(0));
+        assertNull(table.player.getStackInSlot(0));
+        assertSame(
+            Items.gold_ingot,
+            table.result.getStackInSlot(0)
+                .getItem());
+    }
+
+    public void stationDumpFallsBackToPlayerAndLeavesUnmovableRemainder() {
+        TableFixture table = new TableFixture(122, 27);
+        for (int i = 0; i < 27; i++) table.storage.setInventorySlotContents(i, new ItemStack(Items.stick, 64));
+        table.storage.setInventorySlotContents(26, new ItemStack(Items.iron_ingot, 62));
+        table.player.setInventorySlotContents(0, new ItemStack(Items.iron_ingot, 61));
+        table.matrix.setInventorySlotContents(0, new ItemStack(Items.iron_ingot, 8));
+        OverflowFixture clicks = new OverflowFixture();
+        CraftingSpace.Plan plan = CraftingSpace.planGridDump(table, null, 16);
+        assertTrue(plan.execute(clicks));
+        assertEquals(64, table.storage.getStackInSlot(26).stackSize);
+        assertEquals(64, table.player.getStackInSlot(0).stackSize);
+        assertEquals(3, table.matrix.getStackInSlot(0).stackSize);
+        assertNull(clicks.cursor);
+        assertTrue(CraftingSpace.planGridDump(table, null, 16).moves.isEmpty());
     }
 
     public void openStorageRespectsExtractionAndDeduplicates() {
@@ -589,18 +638,21 @@ public class NeiChainIntegrationTest {
             3,
             3) {};
         final net.minecraft.inventory.InventoryCraftResult result = new net.minecraft.inventory.InventoryCraftResult();
-        final net.minecraft.inventory.InventoryBasic storage = new net.minecraft.inventory.InventoryBasic(
-            "Chest",
-            false,
-            1);
+        final net.minecraft.inventory.InventoryBasic storage;
         final net.minecraft.entity.player.InventoryPlayer player = new net.minecraft.entity.player.InventoryPlayer(
             null);
 
         TableFixture(int offset) {
+            this(offset, 1);
+        }
+
+        TableFixture(int offset, int storageSize) {
+            storage = new net.minecraft.inventory.InventoryBasic("Attached storage", false, storageSize);
             addSlotToContainer(new net.minecraft.inventory.SlotCrafting(null, matrix, result, 0, 124 + offset, 35));
             for (int i = 0; i < 9; i++) addSlotToContainer(
                 new net.minecraft.inventory.Slot(matrix, i, 30 + offset + i % 3 * 18, 17 + i / 3 * 18));
-            addSlotToContainer(new net.minecraft.inventory.Slot(storage, 0, 30, 17));
+            for (int i = 0; i < storageSize; i++)
+                addSlotToContainer(new net.minecraft.inventory.Slot(storage, i, 30, 17));
             addSlotToContainer(new net.minecraft.inventory.Slot(player, 0, 8 + offset, 84));
         }
 

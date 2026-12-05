@@ -61,6 +61,12 @@ To disable it, add `-Dmachineworklist.discreteScrolling=false` to the instance's
 
 Automated tests execute the wheel method from lwjgl3ify 2.1.16 with its event queue, covering small deltas, direction changes, inversion, sensitivity and zero input. Native window initialization is excluded from this test. Physical mouse testing in Minecraft is still pending.
 
+## Crafting station down arrow
+
+The Crafting Tweaks down arrow on a Tinkers' Crafting Station clears its grid into attached storage first. It fills matching stacks before empty slots, including slots below the visible rows in a Diamond Compartment. Items that do not fit go to the player's inventory. If both inventories are full, any remaining items stay in the grid.
+
+Without attached storage, the arrow works as usual. Shift-click retains Crafting Tweaks' force-clear action. To turn off attached storage for the down arrow, add `-Dmachineworklist.stationDumpToStorage=false` to the instance's Java arguments and restart.
+
 ## Build
 
 Install a JDK 25 and set JAVA_HOME to it. The GTNH build tools provision compilation toolchains as needed. The mod will target Java 8 bytecode for use with the pack's Java 8 and modern-Java distributions.

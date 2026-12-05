@@ -60,10 +60,12 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
         if (event.phase != cpw.mods.fml.common.gameevent.TickEvent.Phase.END) return;
         RememberedStorage.INSTANCE.tick(Minecraft.getMinecraft());
         CraftingSession.tick();
+        StationGridDump.tick();
         if (pendingOpen) {
             pendingOpen = false;
             Minecraft mc = Minecraft.getMinecraft();
-            if (mc.currentScreen == pendingGui) open(pendingGui, pendingChoose, pendingHover);
+            if (mc.currentScreen == pendingGui && !StationGridDump.blocksInput(pendingGui))
+                open(pendingGui, pendingChoose, pendingHover);
             else pendingTicks = 0;
         }
         if (commandPlayer == null) return;
@@ -96,8 +98,15 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
             : null;
     }
 
+    @cpw.mods.fml.common.eventhandler.SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.HIGHEST)
+    public void stationClear(net.minecraftforge.client.event.GuiScreenEvent.ActionPerformedEvent.Pre event) {
+        if (event.gui instanceof GuiContainer && StationGridDump.clear((GuiContainer) event.gui, event.button))
+            event.setCanceled(true);
+    }
+
     @Override
     public boolean lastKeyTyped(GuiContainer gui, char character, int key) {
+        if (StationGridDump.blocksInput(gui)) return StationGridDump.blocksClosing(gui) || !closingKey(key);
         if (CraftingSession.blocksInput(gui)) return CraftingSession.blocksClosing(gui) || !closingKey(key);
         if (Keyboard.isRepeatEvent() || !isOpenKey(key)) return false;
         if (Minecraft.getMinecraft().currentScreen != gui) return false;
@@ -274,7 +283,8 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     @Override
     public boolean keyTyped(GuiContainer gui, char character, int key) {
-        return CraftingSession.blocksInput(gui) && (CraftingSession.blocksClosing(gui) || !closingKey(key));
+        return StationGridDump.blocksInput(gui) && (StationGridDump.blocksClosing(gui) || !closingKey(key))
+            || CraftingSession.blocksInput(gui) && (CraftingSession.blocksClosing(gui) || !closingKey(key));
     }
 
     private static boolean closingKey(int key) {
@@ -286,7 +296,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     @Override
     public boolean mouseClicked(GuiContainer gui, int x, int y, int button) {
-        return CraftingSession.blocksInput(gui);
+        return CraftingSession.blocksInput(gui) || StationGridDump.blocksInput(gui);
     }
 
     @Override
@@ -297,7 +307,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     @Override
     public boolean mouseScrolled(GuiContainer gui, int x, int y, int delta) {
-        return CraftingSession.blocksInput(gui);
+        return CraftingSession.blocksInput(gui) || StationGridDump.blocksInput(gui);
     }
 
     @Override

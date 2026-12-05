@@ -366,7 +366,7 @@ final class CraftingSession {
         return true;
     }
 
-    private static ItemStack[] windowContents(Container window) {
+    static ItemStack[] windowContents(Container window) {
         ItemStack[] items = new ItemStack[window.inventorySlots.size()];
         for (int i = 0; i < items.length; i++) {
             ItemStack stack = ((Slot) window.inventorySlots.get(i)).getStack();
