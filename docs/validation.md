@@ -1,5 +1,13 @@
 # Validation record
 
+## Exact NEI bookmark craft counts
+
+Tested the packaged client mod in a disposable Linux GTNH 2.8.4 instance with NEI 2.8.44-GTNH. Ctrl+Shift+middle-click opened the editor over the inventory. Enter set a seeded four-output recipe to 37 crafts, showing 148 planks and 37 logs in NEI. The duplicate recipe in another group remained at two crafts. Zero showed an error, Escape canceled a pending edit, and Ctrl+Shift+wheel still changed the multiplier by one. An ungrouped bookmark also accepted five crafts. [Applied counts](evidence/bookmark-quantity-applied.png)
+
+A second check used NEI's recipe screen to bookmark the pack's shapeless Pine Log recipe and put it into a new crafting group. Enter applied 37 crafts. F10 opened that group and showed 37 runs, 74 Oak Planks and 37 Pine Logs required. NEI's saved bookmark file recorded the same counts on leaving the world, and the bookmark still showed 37 crafts after reopening it. [Typed count](evidence/bookmark-quantity-entered.png) · [Worklist queue](evidence/bookmark-quantity-worklist.png) · [Ingredient requirement](evidence/bookmark-quantity-ingredients.png)
+
+With three Pine Logs in inventory, Worklist F crafted one batch and G crafted the remaining two available batches. Inventory gained six Oak Planks, the crafting grid was empty, and the NEI target still showed 37 crafts. [Crafting result](evidence/bookmark-quantity-crafted.png)
+
 ## Bulk chain scheduling for 0.1.0-beta.10 - 2026-09-12
 
 Three new Forge/NEI fixtures cover partial intermediate stock, recipe yield producing two stacks before consumption, and downstream fallback under output-space pressure. The suite contains 88 checks. See [the scheduling record](bulk-chain-scheduling.md). Live gameplay and timing were not performed while computer use is paused.
