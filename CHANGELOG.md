@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Set the exact number of crafts for a bookmarked recipe with Ctrl+Shift+middle-click (Cmd+Shift+middle-click on macOS). NEI updates the group from the new quantity.
+- Set the exact number of crafts for a bookmarked recipe by hovering the output and pressing F12, which can be rebound in Controls. NEI updates the group from the new quantity.
 
 - Remember all tabs of Binnie compartments and other supported block storage per world/server. Use the last-seen stock with current player inventory when away, refresh on reopen, and set or clear the world default from Snapshots.
 

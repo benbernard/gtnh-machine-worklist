@@ -28,9 +28,15 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
         Keyboard.KEY_F10,
         "GTNH Machine Worklist");
 
+    private static final KeyBinding editBookmarkQuantity = new KeyBinding(
+        "key.machineworklist.editBookmarkQuantity",
+        Keyboard.KEY_F12,
+        "GTNH Machine Worklist");
+
     @Override
     public void init() {
         ClientRegistry.registerKeyBinding(open);
+        ClientRegistry.registerKeyBinding(editBookmarkQuantity);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
         GuiContainerManager.addInputHandler(this);
         GuiContainerManager.addDrawHandler(new EntryFeedback());
@@ -111,8 +117,10 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     public boolean lastKeyTyped(GuiContainer gui, char character, int key) {
         if (StationGridDump.blocksInput(gui)) return StationGridDump.blocksClosing(gui) || !closingKey(key);
         if (CraftingSession.blocksInput(gui)) return CraftingSession.blocksClosing(gui) || !closingKey(key);
-        if (Keyboard.isRepeatEvent() || !isOpenKey(key)) return false;
-        if (Minecraft.getMinecraft().currentScreen != gui) return false;
+        if (Keyboard.isRepeatEvent() || Minecraft.getMinecraft().currentScreen != gui) return false;
+        if (key != Keyboard.KEY_NONE && key == editBookmarkQuantity.getKeyCode() && bookmarkQuantity.openHovered(gui))
+            return true;
+        if (!isOpenKey(key)) return false;
         open(gui, net.minecraft.client.gui.GuiScreen.isShiftKeyDown(), true);
         return true;
     }

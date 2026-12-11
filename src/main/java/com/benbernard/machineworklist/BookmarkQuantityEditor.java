@@ -1,6 +1,7 @@
 package com.benbernard.machineworklist;
 
-import net.minecraft.client.Minecraft;
+import java.awt.Point;
+
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -9,12 +10,12 @@ import net.minecraft.inventory.Slot;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
+import codechicken.lib.gui.GuiDraw;
 import codechicken.nei.BookmarkPanel;
 import codechicken.nei.BookmarkPanel.BookmarkViewMode;
 import codechicken.nei.ItemPanels;
 import codechicken.nei.LayoutManager;
 import codechicken.nei.NEIClientConfig;
-import codechicken.nei.NEIClientUtils;
 import codechicken.nei.Widget;
 import codechicken.nei.bookmark.BookmarkGrid;
 import codechicken.nei.bookmark.BookmarkGroup;
@@ -57,26 +58,21 @@ final class BookmarkQuantityEditor extends Widget implements IContainerDrawHandl
         return true;
     }
 
-    @Override
-    public boolean handleClickExt(int mouseX, int mouseY, int button) {
-        if (button != 2 || !NEIClientUtils.controlKey()
-            || !NEIClientUtils.shiftKey()
-            || NEIClientUtils.altKey()
-            || !(Minecraft.getMinecraft().currentScreen instanceof GuiContainer)
-            || NEIClientConfig.isBookmarkPanelHidden()) return false;
+    boolean openHovered(GuiContainer gui) {
+        if (NEIClientConfig.isHidden() || !NEIClientConfig.isEnabled()
+            || NEIClientConfig.isBookmarkPanelHidden()
+            || LayoutManager.instance() == null) return false;
 
-        GuiContainer gui = (GuiContainer) Minecraft.getMinecraft().currentScreen;
+        Point mouse = GuiDraw.getMousePosition();
         BookmarkPanel panel = ItemPanels.bookmarkPanel;
         if (panel == null || LayoutManager.instance()
-            .getWidgetUnderMouse(mouseX, mouseY) != panel
+            .getWidgetUnderMouse(mouse.x, mouse.y) != panel
             || panel.inEditingState()
             || ItemPanels.itemPanel.draggedStack != null
-            || CraftingSession.blocksInput(gui)
-            || StationGridDump.blocksInput(gui)
             || gui.mc.thePlayer == null
             || gui.mc.thePlayer.inventory.getItemStack() != null) return false;
 
-        BookmarksGridSlot slot = panel.getSlotMouseOver(mouseX, mouseY);
+        BookmarksGridSlot slot = panel.getSlotMouseOver(mouse.x, mouse.y);
         if (slot == null || slot.getGroup().collapsed || slot.getType() != BookmarkItemType.RESULT) return false;
 
         RecipeId selected = slot.getRecipeId();

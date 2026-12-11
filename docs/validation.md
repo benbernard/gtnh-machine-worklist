@@ -2,7 +2,9 @@
 
 ## Exact NEI bookmark craft counts
 
-Tested the packaged client mod in a disposable Linux GTNH 2.8.4 instance with NEI 2.8.44-GTNH. Ctrl+Shift+middle-click opened the editor over the inventory. Enter set a seeded four-output recipe to 37 crafts, showing 148 planks and 37 logs in NEI. The duplicate recipe in another group remained at two crafts. Zero showed an error, Escape canceled a pending edit, and Ctrl+Shift+wheel still changed the multiplier by one. An ungrouped bookmark also accepted five crafts. [Applied counts](evidence/bookmark-quantity-applied.png)
+Tested the packaged client mod in a disposable Linux GTNH 2.8.4 instance with NEI 2.8.44-GTNH. Hovering a bookmarked output and pressing F12 opened the editor over the inventory. Enter set a seeded four-output recipe to 37 crafts, showing 148 planks and 37 logs in NEI. The duplicate recipe in another group remained at two crafts. Zero showed an error, Escape canceled a pending edit, and Ctrl+Shift+wheel still changed the multiplier by one. An ungrouped bookmark also accepted five crafts. [Applied counts](evidence/bookmark-quantity-applied.png)
+
+The F12 build also preserved NEI’s Ctrl+Shift+middle-click drag. After applying 37 crafts with F12, that mouse chord picked up the 74-plank bookmark stack and the stack followed the pointer. [NEI drag](evidence/bookmark-quantity-nei-drag.png)
 
 A second check used NEI's recipe screen to bookmark the pack's shapeless Pine Log recipe and put it into a new crafting group. Enter applied 37 crafts. F10 opened that group and showed 37 runs, 74 Oak Planks and 37 Pine Logs required. NEI's saved bookmark file recorded the same counts on leaving the world, and the bookmark still showed 37 crafts after reopening it. [Typed count](evidence/bookmark-quantity-entered.png) · [Worklist queue](evidence/bookmark-quantity-worklist.png) · [Ingredient requirement](evidence/bookmark-quantity-ingredients.png)
 

@@ -12,7 +12,7 @@ Beta for GTNH 2.8.4. The automated suite has 88 checks, with CI builds for Windo
 
 Install the release JAR in a separate GTNH 2.8.4 instance's `mods` directory. Do not install the `-dev` or `-sources` JAR.
 
-To set an exact quantity, **Ctrl+Shift+middle-click** a recipe output in NEI bookmarks (**Cmd+Shift+middle-click** on macOS). Type the number of crafts, then press **Enter** to apply or **Esc** to cancel. This is the same multiplier the NEI wheel shortcut adjusts. For example, 37 crafts of a recipe that makes four planks sets the bookmark to 148 planks and scales its ingredients. Expand a collapsed group first.
+To set an exact quantity, hover a recipe output in NEI bookmarks and press **F12**. Type the number of crafts, then press **Enter** to apply or **Esc** to cancel. This is the same multiplier the NEI wheel shortcut adjusts. For example, 37 crafts of a recipe that makes four planks sets the bookmark to 148 planks and scales its ingredients. Expand a collapsed group first. To rebind F12, find **Edit hovered NEI bookmark craft count** in Controls.
 
 Hover an NEI crafting group and press **F10** to open it. Otherwise, press **F10** to resume the last unchanged crafting group on the current NEI page, with its recipe detail, tab, ready filter and scroll position. **F10 or Close** exits the whole worklist from any of its screens; **Escape or Back** goes back one level. **Shift+F10** opens the group picker. Positions save per world/server and survive restarts. A changed or missing group opens the picker; a completed recipe returns to its queue. From the world, F10 uses a fresh player inventory; open a real crafting table/backpack first to use its grid and storage. The key can be rebound in Controls.
 
