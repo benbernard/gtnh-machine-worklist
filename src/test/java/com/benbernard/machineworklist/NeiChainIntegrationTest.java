@@ -22,6 +22,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
+import codechicken.nei.BookmarkPanel.BookmarkViewMode;
+import codechicken.nei.bookmark.BookmarkGrid;
+import codechicken.nei.bookmark.BookmarkGroup;
 import codechicken.nei.bookmark.BookmarkItem;
 import codechicken.nei.bookmark.BookmarkItem.BookmarkItemType;
 import codechicken.nei.recipe.Recipe.RecipeId;
@@ -41,6 +44,7 @@ public class NeiChainIntegrationTest {
     public static List<String> fixtures() {
         return Arrays.asList(
             "recipeCompletionCreditsInventoryAndResets",
+            "typedBookmarkCraftsScaleOnlyTheSelectedRecipe",
             "auditAcknowledgmentBeforeDelayedSlots",
             "auditAcknowledgmentBeforeQueuedPacketsApplied",
             "auditRecipeReturnRestoresRealContainer",
@@ -2690,6 +2694,50 @@ public class NeiChainIntegrationTest {
         public String getRecipeName() {
             return "Fixture machine";
         }
+    }
+
+    public void typedBookmarkCraftsScaleOnlyTheSelectedRecipe() {
+        BookmarkGrid grid = new BookmarkGrid();
+        assertEquals(1, grid.addGroup(new BookmarkGroup(BookmarkViewMode.TODO_LIST, true)));
+        List<BookmarkItem> recipeItems = new ArrayList<>();
+        RecipeId selected = recipe(
+            recipeItems,
+            "Fixture planks",
+            Item.getItemFromBlock(net.minecraft.init.Blocks.planks),
+            4,
+            2,
+            Item.getItemFromBlock(net.minecraft.init.Blocks.log),
+            1);
+        recipeItems.get(1).amount = 2;
+        recipeItems.add(
+            BookmarkItem
+                .of(1, new ItemStack(Items.stick, 2), 1, selected, BookmarkItemType.RESULT, Collections.emptyMap()));
+        recipeItems.add(
+            BookmarkItem
+                .of(1, new ItemStack(Items.shears), 0, selected, BookmarkItemType.INGREDIENT, Collections.emptyMap()));
+        BookmarkItem otherGroup = BookmarkItem.of(
+            0,
+            recipeItems.get(0)
+                .getItemStack(),
+            4,
+            selected,
+            BookmarkItemType.RESULT,
+            Collections.emptyMap());
+        recipeItems.forEach(item -> grid.addItem(item, false));
+        grid.addItem(otherGroup, false);
+
+        assertFalse(BookmarkQuantityEditor.setCrafts(grid, 1, selected, BookmarkQuantityEditor.parseCrafts("-3")));
+        assertFalse(BookmarkQuantityEditor.setCrafts(grid, 1, selected, 1_000_001));
+        assertEquals(8, recipeItems.get(0).amount);
+        assertTrue(BookmarkQuantityEditor.setCrafts(grid, 1, selected, BookmarkQuantityEditor.parseCrafts("137")));
+        assertEquals(548, recipeItems.get(0).amount);
+        assertEquals(137, recipeItems.get(1).amount);
+        assertEquals(137, recipeItems.get(2).amount);
+        assertEquals(1, recipeItems.get(3).amount);
+        assertEquals(8, otherGroup.amount);
+        assertTrue(BookmarkQuantityEditor.setCrafts(grid, 1, selected, 3));
+        assertEquals(12, recipeItems.get(0).amount);
+        assertEquals(3, recipeItems.get(1).amount);
     }
 
     private static RecipeId recipe(List<BookmarkItem> chain, String name, Item output, int yield, int runs, Item input,

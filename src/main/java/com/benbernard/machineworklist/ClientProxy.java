@@ -16,6 +16,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     private static net.minecraft.client.entity.EntityClientPlayerMP commandPlayer;
     private static WorklistPlan commandPlan;
+    private final BookmarkQuantityEditor bookmarkQuantity = new BookmarkQuantityEditor();
     private boolean pendingOpen;
     private boolean pendingChoose;
     private boolean pendingHover;
@@ -46,7 +47,13 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     @cpw.mods.fml.common.eventhandler.SubscribeEvent(priority = cpw.mods.fml.common.eventhandler.EventPriority.LOWEST)
     public void containerGuiOpening(net.minecraftforge.client.event.GuiOpenEvent event) {
+        bookmarkQuantity.close();
         RememberedStorage.INSTANCE.guiOpening(Minecraft.getMinecraft(), event.gui);
+    }
+
+    @cpw.mods.fml.common.eventhandler.SubscribeEvent
+    public void bookmarkQuantityDraw(net.minecraftforge.client.event.GuiScreenEvent.DrawScreenEvent.Post event) {
+        bookmarkQuantity.afterDraw(event.gui);
     }
 
     @cpw.mods.fml.common.eventhandler.SubscribeEvent
