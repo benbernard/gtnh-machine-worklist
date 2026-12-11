@@ -2,9 +2,9 @@ package com.benbernard.machineworklist;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.inventory.Slot;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
@@ -21,9 +21,10 @@ import codechicken.nei.bookmark.BookmarkGroup;
 import codechicken.nei.bookmark.BookmarkItem;
 import codechicken.nei.bookmark.BookmarkItem.BookmarkItemType;
 import codechicken.nei.bookmark.BookmarksGridSlot;
+import codechicken.nei.guihook.IContainerDrawHandler;
 import codechicken.nei.recipe.Recipe.RecipeId;
 
-final class BookmarkQuantityEditor extends Widget {
+final class BookmarkQuantityEditor extends Widget implements IContainerDrawHandler {
 
     static final int MAX_CRAFTS = 1_000_000;
     private static final int WIDTH = 182;
@@ -105,6 +106,7 @@ final class BookmarkQuantityEditor extends Widget {
 
     @Override
     public boolean handleKeyPress(int key, char character) {
+        if (field == null) return false;
         if (key == Keyboard.KEY_ESCAPE) {
             close();
         } else if (key == Keyboard.KEY_RETURN || key == Keyboard.KEY_NUMPADENTER) {
@@ -122,10 +124,9 @@ final class BookmarkQuantityEditor extends Widget {
         return true;
     }
 
-    void afterDraw(GuiScreen gui) {
-        if (!(gui instanceof GuiContainer) || LayoutManager.instance() == null
-            || NEIClientConfig.isHidden()
-            || !NEIClientConfig.isEnabled()) return;
+    @Override
+    public void postRenderObjects(GuiContainer gui, int mouseX, int mouseY) {
+        if (LayoutManager.instance() == null || NEIClientConfig.isHidden() || !NEIClientConfig.isEnabled()) return;
         // NEI rebuilds its widget sets when laying out a container each frame.
         LayoutManager.addWidget(this);
         if (gui != container) return;
@@ -133,6 +134,7 @@ final class BookmarkQuantityEditor extends Widget {
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT);
         try {
             GL11.glDisable(GL11.GL_DEPTH_TEST);
+            GL11.glDisable(GL11.GL_LIGHTING);
             int left = left();
             Gui.drawRect(left, TOP, left + WIDTH, TOP + 54, 0xff18202b);
             container.mc.fontRenderer.drawString("Bookmark crafts", left + 8, TOP + 7, 0xffffff);
@@ -149,6 +151,18 @@ final class BookmarkQuantityEditor extends Widget {
 
     @Override
     public void draw(int mouseX, int mouseY) {}
+
+    @Override
+    public void onPreDraw(GuiContainer gui) {}
+
+    @Override
+    public void renderObjects(GuiContainer gui, int mouseX, int mouseY) {}
+
+    @Override
+    public void renderSlotUnderlay(GuiContainer gui, Slot slot) {}
+
+    @Override
+    public void renderSlotOverlay(GuiContainer gui, Slot slot) {}
 
     private int left() {
         return (container.width - WIDTH) / 2;

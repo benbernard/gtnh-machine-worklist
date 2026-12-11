@@ -45,6 +45,7 @@ public class NeiChainIntegrationTest {
         return Arrays.asList(
             "recipeCompletionCreditsInventoryAndResets",
             "typedBookmarkCraftsScaleOnlyTheSelectedRecipe",
+            "inactiveBookmarkEditorLeavesKeysToNei",
             "auditAcknowledgmentBeforeDelayedSlots",
             "auditAcknowledgmentBeforeQueuedPacketsApplied",
             "auditRecipeReturnRestoresRealContainer",
@@ -2694,6 +2695,13 @@ public class NeiChainIntegrationTest {
         public String getRecipeName() {
             return "Fixture machine";
         }
+    }
+
+    public void inactiveBookmarkEditorLeavesKeysToNei() {
+        BookmarkQuantityEditor editor = new BookmarkQuantityEditor();
+        assertFalse(editor.handleKeyPress(org.lwjgl.input.Keyboard.KEY_7, '7'));
+        assertFalse(editor.handleKeyPress(org.lwjgl.input.Keyboard.KEY_RETURN, '\r'));
+        assertFalse(editor.handleKeyPress(org.lwjgl.input.Keyboard.KEY_ESCAPE, '\u001b'));
     }
 
     public void typedBookmarkCraftsScaleOnlyTheSelectedRecipe() {

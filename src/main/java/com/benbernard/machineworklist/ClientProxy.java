@@ -34,6 +34,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
         GuiContainerManager.addInputHandler(this);
         GuiContainerManager.addDrawHandler(new EntryFeedback());
+        GuiContainerManager.addDrawHandler(bookmarkQuantity);
         net.minecraftforge.client.ClientCommandHandler.instance.registerCommand(new WorklistCommand());
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
@@ -49,11 +50,6 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     public void containerGuiOpening(net.minecraftforge.client.event.GuiOpenEvent event) {
         bookmarkQuantity.close();
         RememberedStorage.INSTANCE.guiOpening(Minecraft.getMinecraft(), event.gui);
-    }
-
-    @cpw.mods.fml.common.eventhandler.SubscribeEvent
-    public void bookmarkQuantityDraw(net.minecraftforge.client.event.GuiScreenEvent.DrawScreenEvent.Post event) {
-        bookmarkQuantity.afterDraw(event.gui);
     }
 
     @cpw.mods.fml.common.eventhandler.SubscribeEvent
