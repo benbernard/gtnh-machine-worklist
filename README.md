@@ -65,9 +65,13 @@ Automated tests execute the wheel method from lwjgl3ify 2.1.16 with its event qu
 
 ## Thaumcraft research table sparkles
 
-To hide the animated stars on aspects in both palettes, add `-Dmachineworklist.hideBonusAspectSparkle=true` to your instance's Java arguments and restart Minecraft. Remove the argument or set it to `false` to show the stars again. They are visible by default.
+Machine Worklist hides the animated stars on both research table palettes by default. In game, press **Esc → Mod Options**, search for **GTNH Machine Worklist**, select it and click **Config**. Set **Show bonus aspect sparkle** to **true** and click **Done** to show the stars without restarting.
 
-This hides the marker for a bonus point stored at the table. The point remains usable and your displayed aspect counts stay the same. The option only applies to the Thaumcraft Research Tweaks 1.3.0 jar shipped with GTNH 2.8.4. Other builds and installations without Research Tweaks are left alone.
+To change the file directly, close Minecraft and open `config/machineworklist.cfg` in the GTNH instance folder. Under `general`, change `B:showBonusAspectSparkle=false` to `B:showBonusAspectSparkle=true`, then relaunch. Forge creates the file on first launch.
+
+The setting is local to each instance. The old Java argument has been removed. You can delete it from your launcher settings.
+
+Hiding a star leaves the bonus point usable and the displayed aspect count unchanged. The option only applies to the Thaumcraft Research Tweaks 1.3.0 jar shipped with GTNH 2.8.4. Other builds and installations without Research Tweaks are left alone.
 
 ## Crafting station down arrow
 

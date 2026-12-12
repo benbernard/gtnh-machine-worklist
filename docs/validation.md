@@ -2,6 +2,18 @@
 
 ## Thaumcraft research table sparkles
 
+### Beta.21 Forge configuration
+
+I ran the packaged client jar in two disposable Linux GTNH 2.8.4 instances with copies of the same save and one seeded bonus point for each primal aspect. Neither launch used the old Java argument.
+
+- With no Machine Worklist config, Forge created `config/machineworklist.cfg` with `B:showBonusAspectSparkle=false`. [All six stars were hidden.](evidence/research-config-default.png)
+- Starting with `B:showBonusAspectSparkle=true` [showed all six stars.](evidence/research-config-shown.png)
+- In the first client I opened **Esc → Mod Options → GTNH Machine Worklist → Config**, enabled [Show bonus aspect sparkle](evidence/research-config-screen.png), and clicked **Done**. The file changed to `true` and the stars appeared when I reopened the table without restarting.
+
+Both palettes kept the same counts (15, 17, 19 on the left and 19, 16, 19 on the right). After saving and exiting, both tables retained all six `bonusAspects` entries. I did not test spending points, multiplayer or other mod versions in game.
+
+### Beta.20 Java argument (superseded)
+
 I checked the packaged client mod in two disposable Linux GTNH 2.8.4 instances using copies of the same save. I seeded the research table with one bonus point for each primal aspect. The same Machine Worklist jar ran in both clients.
 With the default settings all six icons sparkled. Enabling the option hid all six stars. The left counts stayed at 15, 17 and 19 and the right counts stayed at 19, 16 and 19. After saving and quitting with the option enabled, I read the table’s saved `bonusAspects` list and verified that all six entries remained. I did not spend a bonus point during this test.
 

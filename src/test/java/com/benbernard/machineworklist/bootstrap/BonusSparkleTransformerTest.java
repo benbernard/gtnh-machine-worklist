@@ -11,13 +11,14 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
 public class BonusSparkleTransformerTest {
 
     @Test
-    public void onlyReplacesThePaletteBonusArgumentInTheShippedJar() throws Exception {
+    public void onlyFiltersThePaletteBonusArgumentInTheShippedJar() throws Exception {
         URL jar = new File(System.getProperty("worklist.researchFixture")).toURI()
             .toURL();
         try (URLClassLoader loader = new URLClassLoader(new URL[] { jar }, null)) {
@@ -35,19 +36,18 @@ public class BonusSparkleTransformerTest {
             assertTrue(BonusSparkleTransformer.patch(node));
             assertFalse(BonusSparkleTransformer.patch(node));
             AbstractInsnNode[] after = draw.instructions.toArray();
-            assertEquals(before.length, after.length);
-            int changed = 0;
-            for (int i = 0; i < before.length; i++) {
-                if (before[i] == after[i]) continue;
-                changed++;
-                assertEquals(Opcodes.ILOAD, before[i].getOpcode());
-                assertEquals(14, ((VarInsnNode) before[i]).var);
-                int previous = i - 1;
-                while (after[previous].getOpcode() < 0) previous--;
-                assertEquals(13, ((VarInsnNode) after[previous]).var);
-                assertEquals(Opcodes.ICONST_0, after[i].getOpcode());
-            }
-            assertEquals(1, changed);
+            assertEquals(before.length + 1, after.length);
+            int index = 0;
+            while (index < before.length && before[index] == after[index]) index++;
+            assertEquals(Opcodes.ILOAD, after[index - 1].getOpcode());
+            assertEquals(14, ((VarInsnNode) after[index - 1]).var);
+            MethodInsnNode filter = (MethodInsnNode) after[index];
+            assertEquals(Opcodes.INVOKESTATIC, filter.getOpcode());
+            assertEquals("com/benbernard/machineworklist/ClientConfig", filter.owner);
+            assertEquals("renderedBonus", filter.name);
+            assertEquals("(I)I", filter.desc);
+            draw.instructions.remove(filter);
+            assertArrayEquals(before, draw.instructions.toArray());
         }
     }
 
