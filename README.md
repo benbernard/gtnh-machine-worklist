@@ -63,6 +63,12 @@ To disable it, add `-Dmachineworklist.discreteScrolling=false` to the instance's
 
 Automated tests execute the wheel method from lwjgl3ify 2.1.16 with its event queue, covering small deltas, direction changes, inversion, sensitivity and zero input. Native window initialization is excluded from this test. Physical mouse testing in Minecraft is still pending.
 
+## Thaumcraft research table sparkles
+
+To hide the animated stars on aspects in both palettes, add `-Dmachineworklist.hideBonusAspectSparkle=true` to your instance's Java arguments and restart Minecraft. Remove the argument or set it to `false` to show the stars again. They are visible by default.
+
+This hides the marker for a bonus point stored at the table. The point remains usable and your displayed aspect counts stay the same. The option only applies to the Thaumcraft Research Tweaks 1.3.0 jar shipped with GTNH 2.8.4. Other builds and installations without Research Tweaks are left alone.
+
 ## Crafting station down arrow
 
 The Crafting Tweaks down arrow on a Tinkers' Crafting Station clears its grid into attached storage first. It fills matching stacks before empty slots, including slots below the visible rows in a Diamond Compartment. Items that do not fit go to the player's inventory. If both inventories are full, any remaining items stay in the grid.
