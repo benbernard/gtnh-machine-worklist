@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Optionally hide the bonus aspect sparkle in both Thaumcraft research table palettes with `-Dmachineworklist.hideBonusAspectSparkle=true`. The default is unchanged.
+- Hide Thaumcraft research table bonus sparkles by default. Use `B:showBonusAspectSparkle=true` in `config/machineworklist.cfg` to show them. This replaces the beta.20 Java argument.
 
 - Set the exact number of crafts for a bookmarked recipe by hovering the output and pressing F12, which can be rebound in Controls. NEI updates the group from the new quantity.
 

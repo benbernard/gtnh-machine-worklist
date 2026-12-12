@@ -11,7 +11,7 @@ import java.util.jar.Manifest;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
-import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
@@ -25,7 +25,6 @@ public final class BonusSparkleTransformer implements RfbClassTransformer {
     static final String TARGET = "elan.tweaks.thaumcraft.research.frontend.integration.table.gui.component.AspectPalletUIComponent";
     static final String RESOURCE = TARGET.replace('.', '/') + ".class";
     private static final String JAR_SHA256 = "a3cbc376cf160003e5c36777bb4d090af7703422b96a02d9394b0b00bad6d748";
-    private final boolean enabled = Boolean.getBoolean("machineworklist.hideBonusAspectSparkle");
 
     @Override
     public String id() {
@@ -35,7 +34,7 @@ public final class BonusSparkleTransformer implements RfbClassTransformer {
     @Override
     public boolean shouldTransformClass(ExtensibleClassLoader loader, Context context, Manifest manifest, String name,
         ClassNodeHandle handle) {
-        return enabled && TARGET.equals(name) && handle.isPresent();
+        return TARGET.equals(name) && handle.isPresent();
     }
 
     @Override
@@ -46,7 +45,7 @@ public final class BonusSparkleTransformer implements RfbClassTransformer {
             loader.asURLClassLoader()
                 .getResource(RESOURCE))
             && patch(handle.getNode())) {
-            System.out.println("[Machine Worklist] Hiding research table bonus aspect sparkles.");
+            System.out.println("[Machine Worklist] Enabled research table sparkle configuration.");
         }
     }
 
@@ -85,7 +84,15 @@ public final class BonusSparkleTransformer implements RfbClassTransformer {
                 bonus = insn;
             }
             if (bonus == null) return false;
-            method.instructions.set(bonus, new InsnNode(Opcodes.ICONST_0));
+            if (bonus.getNext() instanceof MethodInsnNode) return false;
+            method.instructions.insert(
+                bonus,
+                new MethodInsnNode(
+                    Opcodes.INVOKESTATIC,
+                    "com/benbernard/machineworklist/ClientConfig",
+                    "renderedBonus",
+                    "(I)I",
+                    false));
             return true;
         }
         return false;

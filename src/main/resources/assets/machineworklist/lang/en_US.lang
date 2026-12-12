@@ -1,2 +1,4 @@
 key.machineworklist.open=Open machine work list for hovered NEI group
 key.machineworklist.editBookmarkQuantity=Edit hovered NEI bookmark craft count
+machineworklist.config.showBonusAspectSparkle=Show bonus aspect sparkle
+machineworklist.config.showBonusAspectSparkle.tooltip=Show the animated star on aspects with a bonus point at the Thaumcraft research table.

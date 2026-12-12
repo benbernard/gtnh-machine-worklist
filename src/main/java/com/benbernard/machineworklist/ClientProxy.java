@@ -48,6 +48,11 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     }
 
     @cpw.mods.fml.common.eventhandler.SubscribeEvent
+    public void configChanged(cpw.mods.fml.client.event.ConfigChangedEvent.OnConfigChangedEvent event) {
+        if ("machineworklist".equals(event.modID)) ClientConfig.sync();
+    }
+
+    @cpw.mods.fml.common.eventhandler.SubscribeEvent
     public void containerInteraction(net.minecraftforge.event.entity.player.PlayerInteractEvent event) {
         RememberedStorage.INSTANCE.interact(event);
     }
