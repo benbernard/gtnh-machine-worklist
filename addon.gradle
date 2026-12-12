@@ -1,4 +1,6 @@
 tasks.named('test') {
+    inputs.files(configurations.researchFixture)
+    systemProperty 'worklist.researchFixture', configurations.researchFixture.singleFile.absolutePath
     inputs.files(configurations.wheelFixture)
     systemProperty 'worklist.wheelFixture', configurations.wheelFixture.singleFile.absolutePath
     systemProperty 'worklist.testClasspath', sourceSets.test.runtimeClasspath.asPath

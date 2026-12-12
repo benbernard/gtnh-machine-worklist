@@ -1,5 +1,17 @@
 # Validation record
 
+## Thaumcraft research table sparkles
+
+I checked the packaged client mod in two disposable Linux GTNH 2.8.4 instances using copies of the same save. I seeded the research table with one bonus point for each primal aspect. The same Machine Worklist jar ran in both clients.
+With the default settings all six icons sparkled. Enabling the option hid all six stars. The left counts stayed at 15, 17 and 19 and the right counts stayed at 19, 16 and 19. After saving and quitting with the option enabled, I read the table’s saved `bonusAspects` list and verified that all six entries remained. I did not spend a bonus point during this test.
+
+- [Default Java arguments](evidence/research-sparkle-before.png)
+- [With `-Dmachineworklist.hideBonusAspectSparkle=true`](evidence/research-sparkle-after.png)
+
+In the pack's Thaumcraft Research Tweaks 1.3.0, both palettes use `AspectPalletUIComponent.onDrawBackground`. Line 47 passes the table bonus through `TableUIContext` and `AspectRenderer` to Thaumcraft 4.2.3.5a's `UtilsFX.drawTag`. It draws an animated textured quad for a positive bonus. The research hex map, component tooltips and copy requirements do not pass a bonus.
+
+The automated fixture checks the production jar and verifies that only the bonus argument load changes. It also checks repeat application and rejection of missing or different jars. I did not test multiplayer or other mod versions in game.
+
 ## Exact NEI bookmark craft counts
 
 Tested the packaged client mod in a disposable Linux GTNH 2.8.4 instance with NEI 2.8.44-GTNH. Hovering a bookmarked output and pressing F12 opened the editor over the inventory. Enter set a seeded four-output recipe to 37 crafts, showing 148 planks and 37 logs in NEI. The duplicate recipe in another group remained at two crafts. Zero showed an error, Escape canceled a pending edit, and Ctrl+Shift+wheel still changed the multiplier by one. An ungrouped bookmark also accepted five crafts. [Applied counts](evidence/bookmark-quantity-applied.png)

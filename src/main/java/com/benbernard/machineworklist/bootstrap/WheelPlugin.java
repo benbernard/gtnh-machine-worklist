@@ -8,6 +8,6 @@ public final class WheelPlugin implements RfbPlugin {
 
     @Override
     public RfbClassTransformer[] makeTransformers() {
-        return new RfbClassTransformer[] { new WheelTransformer() };
+        return new RfbClassTransformer[] { new WheelTransformer(), new BonusSparkleTransformer() };
     }
 }

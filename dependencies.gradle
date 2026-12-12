@@ -1,4 +1,5 @@
 configurations { wheelFixture }
+configurations { researchFixture }
 
 // Forge's test runtime metadata uses legacy aliases for these Scala modules.
 def legacyScalaModules = [
@@ -20,6 +21,7 @@ dependencies {
     testImplementation('com.gtnewhorizons.retrofuturabootstrap:RetroFuturaBootstrap:1.0.11') { transitive = false }
     testImplementation('org.ow2.asm:asm-tree:9.8')
     wheelFixture('com.github.GTNewHorizons:lwjgl3ify:2.1.16') { transitive = false }
+    researchFixture('com.github.GTNewHorizons:thaumcraft-research-tweaks:1.3.0@jar') { transitive = false }
     testImplementation('junit:junit:4.13.2')
     legacyScalaModules.each { name, version ->
         testRuntimeOnly("org.scala-lang.modules:${name}:${version}") { transitive = false }
