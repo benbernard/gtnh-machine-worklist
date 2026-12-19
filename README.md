@@ -15,6 +15,10 @@ Beta for GTNH 2.8.4. The automated suite has 88 checks, with CI builds for Windo
 
 ## Use
 
+On Mac and Windows, Minecraft Sync manages Worklist for compatible GTNH
+instances when **Manage Worklist mod** is enabled in its tray or menu bar.
+For a manual installation, follow the steps below.
+
 Install the release JAR in a separate GTNH 2.8.4 instance's `mods` directory. Do not install the `-dev` or `-sources` JAR.
 
 To set an exact quantity, hover a recipe output in NEI bookmarks and press **F12**. Type the number of crafts, then press **Enter** to apply or **Esc** to cancel. This is the same multiplier the NEI wheel shortcut adjusts. For example, 37 crafts of a recipe that makes four planks sets the bookmark to 148 planks and scales its ingredients. Expand a collapsed group first. To rebind F12, find **Edit hovered NEI bookmark craft count** in Controls.
@@ -117,3 +121,21 @@ Open backpack storage and Tinkers' attached storage provide **both ingredients a
 While opened from that backpack, remaining quantities, readiness, missing inputs, and manual completion account for player inventory plus its 48 storage slots. Hidden crafting mirror slots and result/tool/fluid slots are excluded. This does not scan closed backpacks or tank fluids. The compatibility targets the layout shipped in GTNH 2.8.4 and has passed a live handheld-backpack transfer, including storage-only ingredients and preservation of unrelated stored items.
 
 Chain crafting prefers bulk intermediate production before switching downstream: for example, make two stacks of rods, then combine one stack of long rods. Each NEI call still handles at most 64 recipe runs; recipe yield can produce more than 64 items. It makes only the remaining requested quantity. Materials, tool durability and available space can shorten a batch; blocked producers allow ready consumers or independent branches to run.
+
+
+### Publishing a release for Minecraft Sync
+
+Build and test the release tag on every platform in the build matrix. Compare
+the normal release JARs from the three runs and confirm they match. Publish the
+matching JAR and its `SHA256SUMS.txt` entry in the GitHub release.
+
+Publish those same files through the GTNH Machine Worklist site release
+workflow. The JAR must be available without signing in at
+`https://gtnh-mod.crabanddog.com/downloads/machineworklist-<version>.jar`.
+Download it from that address and verify its checksum before releasing a
+Minecraft Sync build that pins it. The helper pins the version and SHA-256
+together. Keep older versioned downloads available for older helpers.
+
+Check the new helper and mod together in a disposable GTNH instance. Verify
+first install, staging during play, replacement after exit and the retained
+previous JAR. Test the supported Mac and Windows builds.
