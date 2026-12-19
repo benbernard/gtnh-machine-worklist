@@ -32,6 +32,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.storage.ThreadedFileIOBase;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.sinthoras.visualprospecting.Utils;
 import com.sinthoras.visualprospecting.VP;
 import com.sinthoras.visualprospecting.database.ClientCache;
@@ -213,12 +214,17 @@ public final class MinecraftWorldSync {
                 world,
                 game.isSingleplayer() && game.getIntegratedServer() != null);
             active = visiting;
-            files.execute(visiting::join);
+            ticks = 0;
+            if (!visiting.solo) visiting.refresh();
+            else if (ClientConfig.syncMinecraftWorlds()) files.execute(visiting::join);
         }
         if (active != null) {
             if (loaded.getBoolean(ClientCache.instance)
                 && active.cache.equals(((File) cacheDirectory.get(ClientCache.instance)).toPath())) active.applyPull();
             if (++ticks % 20 == 0) active.readPull();
+            if (!active.solo && ticks % 1200 == 0
+                && loaded.getBoolean(ClientCache.instance)
+                && active.cache.equals(((File) cacheDirectory.get(ClientCache.instance)).toPath())) active.refresh();
         }
     }
 
@@ -247,6 +253,58 @@ public final class MinecraftWorldSync {
         private final Map<String, NBTTagCompound> saved = new HashMap<>();
         private CompletableFuture<List<DimensionCache>> pull;
         private boolean applied;
+        private Visit refresh;
+        private String mapFolder;
+        private final List<String> waypoints = new ArrayList<>();
+
+        // Snapshot on the client thread under the cache monitor. Compress on the bridge thread.
+        private void refresh() throws IllegalAccessException {
+            Visit next = new Visit(
+                bridge.resolve(
+                    UUID.randomUUID()
+                        .toString()),
+                connection,
+                cache,
+                player,
+                world,
+                false);
+            for (DimensionCache dimension : liveDimensions().values()) {
+                next.saved.put("DIM" + dimension.dimensionId + ".dat", dimension.saveToNbt());
+            }
+            next.mapFolder = currentMap();
+            refresh = next;
+            files.execute(() -> next.snapshot("refresh"));
+        }
+
+        private String currentMap() {
+            try {
+                File folder = (File) Class.forName("journeymap.client.io.FileHandler")
+                    .getMethod("getWaypointDir")
+                    .invoke(null);
+                return folder.getParentFile()
+                    .getName();
+            } catch (ReflectiveOperationException | RuntimeException unavailable) {
+                return null;
+            }
+        }
+
+        private void addWaypoints() {
+            if (waypoints.isEmpty() || mapFolder == null || !mapFolder.equals(currentMap())) return;
+            try {
+                Class<?> type = Class.forName("journeymap.client.model.Waypoint");
+                Class<?> store = Class.forName("journeymap.client.waypoint.WaypointStore");
+                Object instance = store.getMethod("instance")
+                    .invoke(null);
+                for (String json : waypoints) {
+                    Object point = type.getMethod("fromString", String.class)
+                        .invoke(null, json);
+                    if (point != null) store.getMethod("add", type)
+                        .invoke(instance, point);
+                }
+            } catch (ReflectiveOperationException | RuntimeException unavailable) {
+                // The helper also saves new waypoints for the next login.
+            }
+        }
 
         private Visit(Path ticket, NetHandlerPlayClient connection, Path cache, String player, String world,
             boolean solo) {
@@ -268,6 +326,7 @@ public final class MinecraftWorldSync {
                 cache.getFileName()
                     .toString());
             request.addProperty("solo", solo);
+            if (mapFolder != null) request.addProperty("map", mapFolder);
             Path temporary = ticket.resolve(name + ".tmp");
             Files.write(
                 temporary,
@@ -294,16 +353,17 @@ public final class MinecraftWorldSync {
         }
 
         private void queueSnapshot() {
-            if (saved.isEmpty() || saved.size() > MAX_DIMENSIONS) return;
+            if ((solo && !ClientConfig.syncMinecraftWorlds()) || saved.isEmpty() || saved.size() > MAX_DIMENSIONS)
+                return;
             // The marker runs after the mod's writes. Compression and all bridge IO stay
             // off Minecraft's IO queue so a quick rejoin cannot wait behind a bridge copy.
             ThreadedFileIOBase.threadedIOInstance.queueIO(() -> {
-                files.execute(this::snapshot);
+                files.execute(() -> snapshot("leave"));
                 return false;
             });
         }
 
-        private void snapshot() {
+        private void snapshot(String operation) {
             Path snapshot = ticket.resolve("snapshot");
             try {
                 Files.createDirectories(snapshot);
@@ -314,13 +374,17 @@ public final class MinecraftWorldSync {
                     }
                     if (Files.size(file) > MAX_DIMENSION_BYTES) return;
                 }
-                request("leave");
+                request(operation);
             } catch (IOException unavailable) {
                 // Never announce a snapshot whose export did not finish.
             }
         }
 
         private void readPull() {
+            if (refresh != null) {
+                refresh.readPull();
+                return;
+            }
             if (pull != null || applied) return;
             pull = CompletableFuture.supplyAsync(this::readDimensions, files);
         }
@@ -330,6 +394,14 @@ public final class MinecraftWorldSync {
             if (!Files.isDirectory(result)) return null;
             List<DimensionCache> caches = new ArrayList<>();
             try (DirectoryStream<Path> entries = Files.newDirectoryStream(result, "DIM*.dat")) {
+                Path points = result.resolve("waypoints.json");
+                if (Files.isRegularFile(points)) {
+                    for (com.google.gson.JsonElement point : new JsonParser()
+                        .parse(new String(Files.readAllBytes(points), StandardCharsets.UTF_8))
+                        .getAsJsonArray()) {
+                        waypoints.add(point.getAsString());
+                    }
+                }
                 for (Path file : entries) {
                     String name = file.getFileName()
                         .toString();
@@ -350,11 +422,16 @@ public final class MinecraftWorldSync {
         }
 
         private void applyPull() throws IllegalAccessException {
+            if (refresh != null) {
+                refresh.applyPull();
+                return;
+            }
             if (pull == null || !pull.isDone()) return;
             List<DimensionCache> caches = pull.getNow(null);
             pull = null;
             if (caches == null) return;
             applied = true;
+            addWaypoints();
             Map<Integer, DimensionCache> current = liveDimensions();
             for (DimensionCache incoming : caches) {
                 DimensionCache here = current.computeIfAbsent(incoming.dimensionId, DimensionCache::new);
