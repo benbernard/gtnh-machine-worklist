@@ -35,6 +35,8 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     @Override
     public void init() {
+        if (ClientConfig.syncMinecraftWorlds() && cpw.mods.fml.common.Loader.isModLoaded("visualprospecting"))
+            MinecraftWorldSync.register();
         ClientRegistry.registerKeyBinding(open);
         ClientRegistry.registerKeyBinding(editBookmarkQuantity);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);

@@ -8,6 +8,7 @@ public final class ClientConfig {
 
     private static Configuration config;
     private static boolean showBonusAspectSparkle;
+    private static boolean syncMinecraftWorlds;
 
     private ClientConfig() {}
 
@@ -23,7 +24,17 @@ public final class ClientConfig {
             false,
             "Show the animated star on aspects with a bonus point at the Thaumcraft research table.",
             "machineworklist.config.showBonusAspectSparkle");
+        syncMinecraftWorlds = config.getBoolean(
+            "syncMinecraftWorlds",
+            Configuration.CATEGORY_GENERAL,
+            false,
+            "Sync VisualProspecting discoveries when entering and leaving a world through Prism. Applies on the next Minecraft launch.",
+            "machineworklist.config.syncMinecraftWorlds");
         if (config.hasChanged()) config.save();
+    }
+
+    static boolean syncMinecraftWorlds() {
+        return syncMinecraftWorlds;
     }
 
     static net.minecraftforge.common.config.ConfigCategory general() {
