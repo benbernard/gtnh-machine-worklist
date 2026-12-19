@@ -4,6 +4,11 @@
 
 Client-side machine work lists from an existing NEI autocrafting group, targeting GTNH 2.8.4 and NEI 2.8.44-GTNH.
 
+The optional **Sync discoveries when joining and leaving worlds** setting works
+with the Minecraft Sync helper and GTNH 2.8.4. It defaults to off and takes effect
+on the next Prism launch. It covers VisualProspecting ores and underground fluids.
+The helper still syncs maps, waypoints and other profile data when the game closes.
+
 ## Development status
 
 Beta for GTNH 2.8.4. The automated suite has 88 checks, with CI builds for Windows, Linux, and macOS. Beta.10 prefers bulk intermediates before downstream recipes. Beta.9 adds ingredients and output overflow from open backpack/station storage while preserving bulk transfers. Beta.8 restores bulk readiness for returning crafting tools and removes blanket quiet waits when the grid/cursor is clear. Beta.7 treats reusable programmed circuits as virtual settings and sorts ready machine operations first, largest remaining run count first within ready/waiting groups. Beta.6 adds bounded returned-tool cleanup and waits for inventory to settle before advancing a chain. Beta.5 added remembered navigation, direct Close controls and Tinkers' crafting-station slot handling. Live testing of these new paths is deferred at the user's request. Earlier beta.4 gameplay tests covered multi-stage chains in player, table and backpack grids. See the [returned-tool batching fix](docs/returned-tool-batching.md), [virtual circuit and ordering plan](docs/virtual-circuits-and-machine-order.md), [returned-tool plan](docs/returned-tools-plan.md), [navigation and container plan](docs/remember-position-plan.md), [earlier gameplay audit](docs/final-gameplay-audit.md) and [validation record](docs/validation.md) for exact coverage.
