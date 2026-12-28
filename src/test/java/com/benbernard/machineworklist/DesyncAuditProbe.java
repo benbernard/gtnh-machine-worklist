@@ -389,7 +389,7 @@ public final class DesyncAuditProbe {
         field.set(target, value);
     }
 
-    private static final class Client implements AutoCloseable {
+    static final class Client implements AutoCloseable {
 
         final NetworkManager network = new NetworkManager(true);
         final EmbeddedChannel channel = new EmbeddedChannel(network);

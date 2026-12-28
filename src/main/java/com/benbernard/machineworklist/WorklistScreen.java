@@ -106,13 +106,21 @@ public class WorklistScreen extends WorklistGui {
 
     // refresh replaces the step when stock changes. Leaving detail keeps the last detached snapshot.
     private WorklistPlan.Step displayed;
+    // A new screen means a group was opened. Inventory refreshes and row clicks reuse this visit.
+    private static long nextVisit;
+    private final long groupVisit = ++nextVisit;
+    private List<WorklistPlan.Step> displayedGroup;
 
     DisplaySnapshot newSelection(DisplayLink link) {
-        if (selected == null || error != null) {
+        if (error != null) return null;
+        if (selected == null) {
             displayed = null;
-            return null;
+            if (displayedGroup == allSteps) return null;
+            displayedGroup = allSteps;
+            return DisplayIcons.capture(this);
         }
         if (selected == displayed) return null;
+        displayedGroup = allSteps;
         if (displayed == null || !selected.id.equals(displayed.id)) {
             try {
                 link.history(DisplaySnapshot.history(selected, rootContainer()));
@@ -125,7 +133,13 @@ public class WorklistScreen extends WorklistGui {
     }
 
     DisplaySnapshot selectionSnapshot() {
-        DisplaySnapshot page = displaySnapshot(false);
+        String title = plan.groupId == -1 ? "Example: 8 crafting tables" : "NEI group " + plan.groupId;
+        DisplaySnapshot page = selected == null
+            ? DisplaySnapshot.worklist(title, allSteps, null, plan.missingMaterials, false, rootContainer())
+            : displaySnapshot(false);
+        page.groupVisit = groupVisit;
+        page.groupTitle = title;
+        if (selected == null) return page;
         page.includePlan(selected, allSteps, plan.missingMaterials, rootContainer());
         for (var id : selected.dependencies) page.upstream.add(dependencyLabel(id));
         if (crafting != null) {

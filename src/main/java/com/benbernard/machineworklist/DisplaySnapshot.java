@@ -180,6 +180,8 @@ final class DisplaySnapshot {
         return page;
     }
 
+    Long groupVisit;
+    String groupTitle;
     String power, stock;
     boolean crafting, available;
     Long batches;

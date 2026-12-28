@@ -29,7 +29,7 @@ With beta.28 and matching Sync, quantities use each item’s in-game stack limit
 
 Swipe left for older recipes, right for newer ones. Drag vertically to scroll. Click the arrows or **Newest** with a mouse. In Minecraft use **Left Alt+Right**, **Left Alt+Left** and **Left Alt+Home** respectively (left Option on Mac). While at the newest recipe you follow new views. While browsing, the same entry stays selected until you return to the newest or it falls out of the 32. The history shows **one run**.
 
-**Worklist** keeps the last opened plan beside history, position, facing and light. Click a row or press Enter to replace the plan. **List** shows the group's remaining operations and shortages in that space. Tap **Recipe** to return.
+**Worklist** shows the group's remaining operations and overall shortages as soon as you open the group. Clicking a row or pressing Enter updates history and the last recipe without moving the list. Tap **Recipe** to inspect that item and **List** to return. Opening another group switches the display to its list, even when Minecraft restores a recipe.
 
 Read the Worklist quantities as totals for the remaining runs. The gauge shows how many have inputs ready in the plan. Reopen the detail to refresh it after working elsewhere. Power and duration are recipe values where known. A storage location identifies stock. The mod cannot locate a built machine or measure its operating progress remotely. Aim at the machine to see its actual WAILA status.
 

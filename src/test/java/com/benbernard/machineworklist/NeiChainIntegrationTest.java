@@ -44,6 +44,7 @@ public class NeiChainIntegrationTest {
     public static List<String> fixtures() {
         return Arrays.asList(
             "repeatedRecipeSlotsShareOneShortage",
+            "displayPublishesGroupBeforeAnySelection",
             "displayFreezesWholeFilteredQueueAndStructuredRecipe",
             "displayPreservesNeiSlotsAndDeduplicatesTheirDetails",
             "recipeCompletionCreditsInventoryAndResets",
@@ -1264,6 +1265,35 @@ public class NeiChainIntegrationTest {
         assertEquals(1, step.unresolvedInputs.size());
         assertEquals(14, step.unresolvedInputs.get(0).amount);
         assertEquals(14, plan.missingMaterials.get(0).amount);
+    }
+
+    public void displayPublishesGroupBeforeAnySelection() throws Exception {
+        List<BookmarkItem> entries = new ArrayList<>();
+        RecipeId id = recipe(entries, "press", Items.diamond, 1, 12, new ItemStack(Items.iron_ingot));
+        cacheHandler(id, new MachineRecipeHandler(new ItemStack(Items.diamond)));
+        WorklistPlan plan = new WorklistPlan(7, entries);
+        List<WorklistPlan.Step> steps = plan.calculate(stock());
+        try (DesyncAuditProbe.Client client = new DesyncAuditProbe.Client()) {
+            WorklistScreen screen = new WorklistScreen(null, plan);
+            java.lang.reflect.Field all = WorklistScreen.class.getDeclaredField("allSteps");
+            all.setAccessible(true);
+            all.set(screen, steps);
+            DisplayLink link = new DisplayLink(null, () -> true);
+            DisplaySnapshot group = screen.newSelection(link);
+            assertNotNull("Opening the group must publish it before any row is selected", group);
+            assertEquals("queue", group.kind);
+            assertEquals("NEI group 7", group.groupTitle);
+            assertNotNull(group.groupVisit);
+            assertEquals(1, group.operations.size());
+            assertEquals(12, group.operations.get(0).outputs.get(0).amount);
+            assertEquals(12, group.missing.get(0).amount);
+            assertNull(screen.newSelection(link));
+            WorklistScreen reopened = new WorklistScreen(null, plan);
+            all.set(reopened, steps);
+            DisplaySnapshot again = reopened.newSelection(link);
+            assertNotEquals(group.groupVisit, again.groupVisit);
+            assertEquals(group.groupTitle, again.groupTitle);
+        }
     }
 
     public void displayFreezesWholeFilteredQueueAndStructuredRecipe() throws Exception {
