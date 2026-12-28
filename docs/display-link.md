@@ -87,7 +87,8 @@ For `crafting`, `batches` and `blockers` describe the current crafting grid.
 
 The client captures detail on selection or recalculation while open. It
 retains one detached snapshot across screen changes, replays it when the
-receiver reconnects and discards it on world change. A pointer crossing a
+receiver reconnects and discards it on world change. Up to 512 selection
+stacks stay on the client thread for icon replay after reconnect. A pointer crossing a
 row never replaces the selection. The worker compares references before
 serializing, so moving and looking around do not resend the plan.
 

@@ -114,6 +114,10 @@ public class WorklistScreen extends WorklistGui {
         }
         if (selected == displayed) return null;
         displayed = selected;
+        return DisplayIcons.capture(this);
+    }
+
+    DisplaySnapshot selectionSnapshot() {
         DisplaySnapshot page = displaySnapshot(false);
         page.includePlan(selected, allSteps, plan.missingMaterials, rootContainer());
         for (var id : selected.dependencies) page.upstream.add(dependencyLabel(id));

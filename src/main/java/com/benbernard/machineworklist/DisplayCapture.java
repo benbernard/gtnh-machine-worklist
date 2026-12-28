@@ -154,6 +154,7 @@ public final class DisplayCapture {
             recipe = null;
             recipeScreen = null;
             DisplayIcons.reset();
+            if (online || changed) DisplayIcons.restore(changed);
             if (online && lastStack != null) DisplayIcons.request(last.key, lastStack);
             priorGroups.clear();
             groups.clear();

@@ -22,6 +22,9 @@ final class DisplayIcons {
     private static final int SIZE = 48;
     private static final Set<String> sent = new LinkedHashSet<>();
     private static final Map<String, ItemStack> pending = new LinkedHashMap<>();
+    // These copies stay on the client thread so a restarted tray can rebuild the last detail.
+    private static Map<String, ItemStack> selection = new LinkedHashMap<>();
+    private static Map<String, ItemStack> capturing;
     private static Framebuffer target;
     private static RenderItem renderer;
     private static boolean failed;
@@ -31,7 +34,27 @@ final class DisplayIcons {
         pending.clear();
     }
 
+    static DisplaySnapshot capture(WorklistScreen screen) {
+        capturing = new LinkedHashMap<>();
+        try {
+            DisplaySnapshot page = screen.selectionSnapshot();
+            selection = capturing;
+            return page;
+        } catch (RuntimeException unsupportedProvider) {
+            // An optional NEI tooltip or recipe provider must not break the game tick.
+            return null;
+        } finally {
+            capturing = null;
+        }
+    }
+
+    static void restore(boolean changedWorld) {
+        if (changedWorld) selection.clear();
+        else selection.forEach(DisplayIcons::request);
+    }
+
     static void request(String key, ItemStack stack) {
+        if (capturing != null && !failed && capturing.size() < 512) capturing.put(key, stack.copy());
         if (!failed && !sent.contains(key) && pending.size() < 512 && !pending.containsKey(key))
             pending.put(key, stack.copy());
     }
