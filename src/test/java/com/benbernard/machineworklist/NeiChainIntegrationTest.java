@@ -43,6 +43,9 @@ public class NeiChainIntegrationTest {
     @Parameterized.Parameters(name = "{0}")
     public static List<String> fixtures() {
         return Arrays.asList(
+            "repeatedRecipeSlotsShareOneShortage",
+            "displayFreezesWholeFilteredQueueAndStructuredRecipe",
+            "displayPreservesNeiSlotsAndDeduplicatesTheirDetails",
             "recipeCompletionCreditsInventoryAndResets",
             "typedBookmarkCraftsScaleOnlyTheSelectedRecipe",
             "inactiveBookmarkEditorLeavesKeysToNei",
@@ -1242,6 +1245,81 @@ public class NeiChainIntegrationTest {
             assertEquals(0, recipes.get(2).factor);
             assertEquals(configuration, recipes.get(2).itemStack.getItemDamage());
         }
+    }
+
+    public void repeatedRecipeSlotsShareOneShortage() throws Exception {
+        List<BookmarkItem> entries = new ArrayList<>();
+        RecipeId id = recipe(
+            entries,
+            "press",
+            Items.diamond,
+            1,
+            7,
+            new ItemStack(Items.flint),
+            new ItemStack(Items.flint));
+        cacheHandler(id, new MachineRecipeHandler(new ItemStack(Items.diamond)));
+        WorklistPlan plan = new WorklistPlan(1, entries);
+        WorklistPlan.Step step = plan.calculate(stock())
+            .get(0);
+        assertEquals(1, step.unresolvedInputs.size());
+        assertEquals(14, step.unresolvedInputs.get(0).amount);
+        assertEquals(14, plan.missingMaterials.get(0).amount);
+    }
+
+    public void displayFreezesWholeFilteredQueueAndStructuredRecipe() throws Exception {
+        Item circuit = programmedCircuit();
+        List<BookmarkItem> entries = new ArrayList<>();
+        RecipeId id = recipe(
+            entries,
+            "press",
+            Items.diamond,
+            1,
+            12,
+            new ItemStack(Items.iron_ingot),
+            new ItemStack(circuit, 0, 6));
+        cacheHandler(id, new MachineRecipeHandler(new ItemStack(Items.diamond)));
+        WorklistPlan plan = new WorklistPlan(1, entries);
+        WorklistPlan.Step step = plan.calculate(stock(new ItemStack(Items.iron_ingot, 4)))
+            .get(0);
+        DisplaySnapshot queue = DisplaySnapshot
+            .worklist("Machines", Collections.nCopies(35, step), null, plan.missingMaterials, false, null);
+        assertEquals(35, queue.operations.size());
+        assertEquals(4, queue.operations.get(34).ready);
+        assertEquals(12, queue.operations.get(34).runs);
+        assertEquals(8, queue.missing.get(0).amount);
+        assertEquals(2, queue.items.size());
+        DisplaySnapshot detail = DisplaySnapshot
+            .worklist("Machines", Collections.emptyList(), step, plan.missingMaterials, false, null);
+        assertEquals("recipe", detail.kind);
+        assertTrue(
+            detail.inputs.stream()
+                .anyMatch(
+                    row -> Integer.valueOf(6)
+                        .equals(row.circuit) && row.reusable));
+        assertEquals(8, detail.missing.get(0).amount);
+        assertEquals(12, detail.outputs.get(0).amount);
+        DisplaySnapshot missing = DisplaySnapshot
+            .worklist("Machines", Collections.singletonList(step), null, plan.missingMaterials, true, null);
+        assertTrue(missing.operations.isEmpty());
+        assertEquals(8, missing.missing.get(0).amount);
+    }
+
+    public void displayPreservesNeiSlotsAndDeduplicatesTheirDetails() {
+        ShapedRecipeHandler handler = new ShapedRecipeHandler(new ItemStack(Items.gold_ingot, 3)) {
+
+            @Override
+            public List<codechicken.nei.PositionedStack> getIngredientStacks(int index) {
+                return Arrays.asList(
+                    new codechicken.nei.PositionedStack(new ItemStack(Items.iron_ingot), 0, 0),
+                    new codechicken.nei.PositionedStack(new ItemStack(Items.iron_ingot), 18, 0));
+            }
+        };
+        DisplaySnapshot page = DisplaySnapshot
+            .nei(codechicken.nei.recipe.RecipeHandlerRef.of(handler, 0), Arrays.asList("24 EU/t", "40%"), null);
+        assertEquals(2, page.inputs.size());
+        assertEquals(2, page.items.size());
+        assertEquals(3, page.outputs.get(0).amount);
+        assertEquals(Collections.singletonList("24 EU/t"), page.lines);
     }
 
     public void virtualCircuitsDoNotHideMissingToolsOrMaterials() throws Exception {

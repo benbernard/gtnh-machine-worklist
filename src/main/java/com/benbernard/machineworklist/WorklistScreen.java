@@ -94,6 +94,16 @@ public class WorklistScreen extends WorklistGui {
         return Math.max(1, (height - TOP - 48) / 32);
     }
 
+    DisplaySnapshot displaySnapshot(boolean missingOnly) {
+        return DisplaySnapshot.worklist(
+            (tab == 0 ? "Machines" : tab == 1 ? "Crafting" : "All") + (readyOnly ? " · Ready only" : ""),
+            steps,
+            selected,
+            plan.missingMaterials,
+            showMissing || missingOnly,
+            rootContainer());
+    }
+
     private void drawMissingPane(int mouseX, int mouseY) {
         int left = listRight() + 4;
         drawRect(left, TOP - 22, width - 12, height - 34, 0xff172432);
@@ -862,7 +872,7 @@ public class WorklistScreen extends WorklistGui {
                 List<String> missing = new ArrayList<>();
                 for (BookmarkItem item : plan.missingMaterials) missing.add(quantity(item, item.amount));
                 if (missing.isEmpty()) missing.add("No missing external inputs or tools.");
-                mc.displayGuiScreen(new InformationScreen(this, "Overall missing inputs", missing));
+                mc.displayGuiScreen(new InformationScreen(this, "Overall missing inputs", missing, true));
             } else actionPerformed(new GuiButton(3, 0, 0, ""));
             return;
         }

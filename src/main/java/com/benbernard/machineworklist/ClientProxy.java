@@ -36,6 +36,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     @Override
     public void init() {
         if (cpw.mods.fml.common.Loader.isModLoaded("visualprospecting")) MinecraftWorldSync.register();
+        DisplayCapture.register();
         ClientRegistry.registerKeyBinding(open);
         ClientRegistry.registerKeyBinding(editBookmarkQuantity);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(this);
@@ -173,6 +174,8 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
     @cpw.mods.fml.common.eventhandler.SubscribeEvent
     public void keyInput(cpw.mods.fml.common.gameevent.InputEvent.KeyInputEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
+        if (mc.currentScreen == null && Keyboard.getEventKeyState() && DisplayCapture.key(Keyboard.getEventKey()))
+            return;
         if (!Keyboard.getEventKeyState() || Keyboard.isRepeatEvent()
             || !isOpenKey(Keyboard.getEventKey())
             || mc.currentScreen != null
@@ -300,7 +303,8 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
 
     @Override
     public boolean keyTyped(GuiContainer gui, char character, int key) {
-        return StationGridDump.blocksInput(gui) && (StationGridDump.blocksClosing(gui) || !closingKey(key))
+        return DisplayCapture.key(key)
+            || StationGridDump.blocksInput(gui) && (StationGridDump.blocksClosing(gui) || !closingKey(key))
             || CraftingSession.blocksInput(gui) && (CraftingSession.blocksClosing(gui) || !closingKey(key));
     }
 

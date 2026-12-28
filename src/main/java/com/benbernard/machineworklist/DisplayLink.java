@@ -1,0 +1,156 @@
+package com.benbernard.machineworklist;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
+
+import com.google.gson.Gson;
+
+/** One producer, one disposable connection. The render thread only publishes immutable values. */
+final class DisplayLink implements Runnable {
+
+    private final Path endpoint;
+    private final BooleanSupplier enabled;
+    private final AtomicReference<Object> live = new AtomicReference<>();
+    private final AtomicReference<Object> action = new AtomicReference<>();
+    private final AtomicReference<Icon> pendingIcon = new AtomicReference<>();
+
+    private static final class Icon {
+
+        final String key;
+        final byte[] rgba;
+
+        Icon(String key, byte[] rgba) {
+            this.key = key;
+            this.rgba = rgba;
+        }
+    }
+
+    boolean iconReady() {
+        return pendingIcon.get() == null;
+    }
+
+    void icon(String key, byte[] rgba) {
+        pendingIcon.set(new Icon(key, rgba));
+    }
+
+    private volatile boolean connected;
+    private volatile boolean closed;
+
+    DisplayLink(Path endpoint, BooleanSupplier enabled) {
+        this.endpoint = endpoint;
+        this.enabled = enabled;
+    }
+
+    void start() {
+        Thread worker = new Thread(this, "Worklist display");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    boolean connected() {
+        return connected;
+    }
+
+    void close() {
+        closed = true;
+    }
+
+    void update(Object value) {
+        live.set(value);
+    }
+
+    void freeze(Object snapshot) {
+        action.set(snapshot);
+    }
+
+    @Override
+    public void run() {
+        int delay = 250;
+        while (!closed) {
+            try {
+                if (enabled.getAsBoolean() && Files.isRegularFile(endpoint)) {
+                    String[] parts = new String(Files.readAllBytes(endpoint), StandardCharsets.UTF_8).trim()
+                        .split(" ");
+                    if (parts.length == 3 && "1".equals(parts[0])) {
+                        try (Socket socket = new Socket()) {
+                            socket.connect(
+                                new InetSocketAddress(InetAddress.getByName("127.0.0.1"), Integer.parseInt(parts[1])),
+                                500);
+                            socket.setSoTimeout(2500);
+                            socket.setTcpNoDelay(true);
+                            BufferedReader response = new BufferedReader(
+                                new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+                            OutputStream out = socket.getOutputStream();
+                            exchange(out, response, "1 " + parts[2]);
+                            delay = 250;
+                            connected = true;
+                            pump(out, response);
+                        }
+                    }
+                } else delay = 2000;
+            } catch (IOException | RuntimeException offline) {
+                // Includes a stale discovery file after a crash, and older peers declining the hello.
+            } catch (InterruptedException stop) {
+                return;
+            } finally {
+                connected = false;
+                live.set(null);
+                action.set(null);
+                pendingIcon.set(null);
+            }
+            try {
+                Thread.sleep(delay);
+            } catch (InterruptedException stop) {
+                return;
+            }
+            delay = Math.min(4000, delay * 2);
+        }
+    }
+
+    private void pump(OutputStream out, BufferedReader response) throws IOException, InterruptedException {
+        Gson gson = new Gson();
+        String previous = null;
+        long heartbeat = System.nanoTime();
+        while (!closed && enabled.getAsBoolean()) {
+            Object next = live.getAndSet(null);
+            Object pin = action.getAndSet(null);
+            String json = next == null ? null : gson.toJson(next);
+            if (json != null && !json.equals(previous)) {
+                exchange(out, response, "live " + json);
+                previous = json;
+                heartbeat = System.nanoTime();
+            }
+            if (pin != null) exchange(out, response, "pin " + gson.toJson(pin));
+            if (System.nanoTime() - heartbeat > 2_000_000_000L) {
+                exchange(out, response, "ping");
+                heartbeat = System.nanoTime();
+            }
+            Icon icon = pendingIcon.getAndSet(null);
+            if (icon != null) exchange(
+                out,
+                response,
+                "icon " + gson.toJson(
+                    java.util.Arrays.asList(
+                        icon.key,
+                        java.util.Base64.getEncoder()
+                            .encodeToString(icon.rgba))));
+            Thread.sleep(100);
+        }
+    }
+
+    private static void exchange(OutputStream out, BufferedReader response, String message) throws IOException {
+        out.write((message + "\n").getBytes(StandardCharsets.UTF_8));
+        out.flush();
+        if (!"ok".equals(response.readLine())) throw new IOException("Display unavailable");
+    }
+}

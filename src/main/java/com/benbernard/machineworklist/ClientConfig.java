@@ -9,6 +9,7 @@ public final class ClientConfig {
     private static Configuration config;
     private static boolean showBonusAspectSparkle;
     private static boolean syncMinecraftWorlds;
+    static volatile boolean displayLink;
 
     private ClientConfig() {}
 
@@ -30,6 +31,12 @@ public final class ClientConfig {
             false,
             "Sync VisualProspecting discoveries when entering and leaving a world through Prism. Applies on the next Minecraft launch.",
             "machineworklist.config.syncMinecraftWorlds");
+        displayLink = config.getBoolean(
+            "displayLink",
+            Configuration.CATEGORY_GENERAL,
+            true,
+            "Share tooltips and position with the local Minecraft Sync display when it is running.",
+            "machineworklist.config.displayLink");
         if (config.hasChanged()) config.save();
     }
 
