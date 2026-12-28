@@ -2,6 +2,13 @@
 
 ## Second display
 
+### Beta.27 page controls
+
+The loopback fixture sends page and calculator chords through the same bounded
+queue as history, checks their order and verifies that an unrelated movement
+key produces no command. Icon lookup uses the installed GregTech 5.09.51.482
+item registry and remains optional. The screenshots below are earlier versions.
+
 ### Beta.26 recipe history
 
 The NEI fixture checks that twelve remaining runs yield a one-run history

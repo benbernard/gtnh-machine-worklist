@@ -161,7 +161,10 @@ final class DisplayLink implements Runnable {
             for (int i = 0; i < 4; i++) {
                 Object entry = history.pollFirst();
                 if (entry == null) break;
-                exchange(out, response, "history " + gson.toJson(entry));
+                boolean control = entry instanceof String value && !"older".equals(value)
+                    && !"newer".equals(value)
+                    && !"newest".equals(value);
+                exchange(out, response, (control ? "control " : "history ") + gson.toJson(entry));
             }
             if (System.nanoTime() - heartbeat > 2_000_000_000L) {
                 exchange(out, response, "ping");
