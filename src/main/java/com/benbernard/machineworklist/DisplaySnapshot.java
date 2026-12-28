@@ -42,10 +42,12 @@ final class DisplaySnapshot {
 
         final String name;
         final List<String> tooltip;
+        final int maxStackSize;
 
-        Detail(String name, List<String> tooltip) {
+        Detail(String name, List<String> tooltip, int maxStackSize) {
             this.name = name;
             this.tooltip = tooltip;
+            this.maxStackSize = maxStackSize;
         }
     }
 
@@ -118,7 +120,7 @@ final class DisplaySnapshot {
         } catch (RuntimeException brokenProvider) {
             // Preserve the lines already contributed if a GUI-specific provider requires a hovered slot.
         }
-        return new Detail(stack.getDisplayName(), clean(tip));
+        return new Detail(stack.getDisplayName(), clean(tip), stack.getMaxStackSize());
     }
 
     private Row row(ItemStack stack, long amount, boolean fluid, boolean reusable, GuiContainer gui,

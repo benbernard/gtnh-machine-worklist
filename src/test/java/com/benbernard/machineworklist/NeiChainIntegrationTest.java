@@ -1309,10 +1309,13 @@ public class NeiChainIntegrationTest {
         assertEquals(4, detail.operations.get(0).ready);
         assertEquals(12, detail.operations.get(0).outputs.get(0).amount);
         assertEquals(3, detail.items.size());
+        assertEquals(64, detail.items.get(detail.overall.get(0).key).maxStackSize);
+        assertEquals(64, detail.items.get(detail.operations.get(0).outputs.get(0).key).maxStackSize);
         assertTrue(detail.available);
         assertFalse(detail.crafting);
         DisplaySnapshot seen = DisplaySnapshot.history(step, null);
         assertEquals(1, seen.outputs.get(0).amount);
+        assertEquals(64, seen.items.get(seen.outputs.get(0).key).maxStackSize);
         assertEquals(step.machine, seen.title);
         assertTrue(seen.operations.isEmpty());
         assertTrue(seen.missing.isEmpty());
@@ -1345,6 +1348,9 @@ public class NeiChainIntegrationTest {
         assertFalse(page.inputs.get(2).reusable);
         assertEquals(3, page.items.size());
         assertEquals(3, page.outputs.get(0).amount);
+        assertEquals(64, page.items.get(page.outputs.get(0).key).maxStackSize);
+        assertEquals(16, DisplaySnapshot.detail(new ItemStack(Items.ender_pearl), null, null).maxStackSize);
+        assertEquals(1, DisplaySnapshot.detail(new ItemStack(Items.iron_pickaxe), null, null).maxStackSize);
         assertEquals(Collections.singletonList("24 EU/t"), page.lines);
     }
 
