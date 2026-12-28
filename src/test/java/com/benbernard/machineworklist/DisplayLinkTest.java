@@ -48,19 +48,23 @@ public class DisplayLinkTest {
                 assertEquals("1 first", in.readLine());
                 out.println("ok");
                 while (!link.connected()) Thread.sleep(5);
-                link.update(Collections.singletonMap("x", 0));
+                link.update(Collections.singletonMap("x", 0), null);
                 assertEquals("live {\"x\":0}", in.readLine());
                 for (int i = 1; i <= 50000; i++) {
-                    link.update(Collections.singletonMap("x", i));
+                    link.update(Collections.singletonMap("x", i), "plan" + i);
                     link.freeze("pin" + i);
                 }
                 out.println("ok");
                 assertEquals("live {\"x\":50000}", in.readLine());
                 out.println("ok");
+                assertEquals("worklist \"plan50000\"", in.readLine());
+                out.println("ok");
                 assertEquals("pin \"pin50000\"", in.readLine());
                 out.println("ok");
-                link.update(Collections.singletonMap("x", 50000));
+                link.update(Collections.singletonMap("x", 50000), null);
                 link.freeze("clear");
+                assertEquals("worklist {}", in.readLine());
+                out.println("ok");
                 assertEquals("pin \"clear\"", in.readLine());
             }
             try (ServerSocket restarted = listen()) {

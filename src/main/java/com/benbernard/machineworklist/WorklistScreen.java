@@ -104,6 +104,33 @@ public class WorklistScreen extends WorklistGui {
             rootContainer());
     }
 
+    // refresh replaces the step when stock changes. Leaving detail keeps the last detached snapshot.
+    private WorklistPlan.Step displayed;
+
+    DisplaySnapshot newSelection() {
+        if (selected == null || error != null) {
+            displayed = null;
+            return null;
+        }
+        if (selected == displayed) return null;
+        displayed = selected;
+        DisplaySnapshot page = displaySnapshot(false);
+        page.includePlan(selected, allSteps, plan.missingMaterials, rootContainer());
+        for (var id : selected.dependencies) page.upstream.add(dependencyLabel(id));
+        if (crafting != null) {
+            page.batches = crafting.batches;
+            page.blockers = new ArrayList<>(crafting.reasons);
+        }
+        RememberedStorage.Attachment attached = storage.attachment(parent);
+        InventorySnapshots.Snapshot saved = attached == null ? storage.selected(inventoryGroup()) : null;
+        if (attached != null) page.stock = attached.name
+            + (attached.location == null ? "" : " · " + ContainerLocation.label(attached.location));
+        else if (saved != null) page.stock = (storage.missing(saved) ? "Missing " : "Saved ") + saved.label
+            + " · "
+            + ContainerLocation.label(saved.location);
+        return page;
+    }
+
     private void drawMissingPane(int mouseX, int mouseY) {
         int left = listRight() + 4;
         drawRect(left, TOP - 22, width - 12, height - 34, 0xff172432);

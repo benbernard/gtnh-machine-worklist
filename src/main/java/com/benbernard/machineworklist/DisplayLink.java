@@ -20,7 +20,18 @@ final class DisplayLink implements Runnable {
 
     private final Path endpoint;
     private final BooleanSupplier enabled;
-    private final AtomicReference<Object> live = new AtomicReference<>();
+
+    private static final class Update {
+
+        final Object live, worklist;
+
+        Update(Object live, Object worklist) {
+            this.live = live;
+            this.worklist = worklist;
+        }
+    }
+
+    private final AtomicReference<Update> live = new AtomicReference<>();
     private final AtomicReference<Object> action = new AtomicReference<>();
     private final AtomicReference<Icon> pendingIcon = new AtomicReference<>();
 
@@ -65,8 +76,8 @@ final class DisplayLink implements Runnable {
         closed = true;
     }
 
-    void update(Object value) {
-        live.set(value);
+    void update(Object value, Object worklist) {
+        live.set(new Update(value, worklist));
     }
 
     void freeze(Object snapshot) {
@@ -120,15 +131,21 @@ final class DisplayLink implements Runnable {
     private void pump(OutputStream out, BufferedReader response) throws IOException, InterruptedException {
         Gson gson = new Gson();
         String previous = null;
+        Object shown = null;
         long heartbeat = System.nanoTime();
         while (!closed && enabled.getAsBoolean()) {
-            Object next = live.getAndSet(null);
+            Update next = live.getAndSet(null);
             Object pin = action.getAndSet(null);
-            String json = next == null ? null : gson.toJson(next);
+            String json = next == null ? null : gson.toJson(next.live);
             if (json != null && !json.equals(previous)) {
                 exchange(out, response, "live " + json);
                 previous = json;
                 heartbeat = System.nanoTime();
+            }
+            // The detached plan is shared by successive ticks. Serialize only on a new selection or reconnect.
+            if (next != null && next.worklist != shown) {
+                shown = next.worklist;
+                exchange(out, response, "worklist " + (shown == null ? "{}" : gson.toJson(shown)));
             }
             if (pin != null) exchange(out, response, "pin " + gson.toJson(pin));
             if (System.nanoTime() - heartbeat > 2_000_000_000L) {

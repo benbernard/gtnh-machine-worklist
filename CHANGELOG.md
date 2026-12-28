@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.25
+
+- Keep the last opened Worklist recipe alongside the live readouts and independent End pin in Minecraft Sync. Review remaining quantities, input readiness, blockers and the full group on the display.
+- Include known stock locations, upstream steps and crafting-grid checks. No server changes are needed.
+
 ## 0.1.0-beta.24
 
 - Send coordinates, F3 light, WAILA and the last GUI tooltip to Minecraft Sync on the same computer. The optional link needs no server changes.

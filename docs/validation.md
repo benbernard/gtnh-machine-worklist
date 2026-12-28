@@ -2,6 +2,16 @@
 
 ## Second display
 
+### Beta.25 last opened recipe
+
+The NEI integration fixture plans twelve press runs with four ingots and a
+virtual circuit set to six. It checks twelve ingots in the plan, twelve
+outputs, four ready runs, eight missing ingots at step and group level,
+and one shared detail per item. The socket test holds back the receiver,
+then checks that only the latest selection and pin survive and can clear
+independently. The gameplay captures below are from beta.24 and predate
+the automatic selection panel.
+
 ### Beta.24 gameplay check, December 28, 2026
 
 I recreated a disposable Prism instance from the GTNH 2.8.4 modern-Java

@@ -173,6 +173,26 @@ final class DisplaySnapshot {
         return page;
     }
 
+    String power, stock;
+    boolean crafting, available;
+    Long batches;
+    List<String> blockers, upstream;
+    List<Row> overall;
+
+    void includePlan(WorklistPlan.Step step, List<WorklistPlan.Step> steps, List<BookmarkItem> shortages,
+        GuiContainer gui) {
+        available = step.recipeAvailable;
+        crafting = step.crafting;
+        upstream = new ArrayList<>();
+        overall = new ArrayList<>();
+        for (WorklistPlan.Step operation : steps) {
+            List<Row> results = new ArrayList<>();
+            materials(results, operation.outputs, null, gui);
+            operations.add(new Operation(operation, results));
+        }
+        materials(overall, shortages, null, gui);
+    }
+
     private void machine(RecipeHandlerRef ref) {
         if (!(ref.handler instanceof TemplateRecipeHandler handler) || handler.arecipes.size() <= ref.recipeIndex)
             return;
@@ -199,7 +219,8 @@ final class DisplaySnapshot {
                     .invoke(map));
             int tier = 0;
             while (tier < tiers.length - 1 && Math.abs((long) eu) > amps * (8L << (tier * 2))) tier++;
-            lines.add(eu + " EU/t · " + amps + " A · " + tiers[tier] + " · " + (ticks / 20.0) + " s");
+            power = tiers[tier] + " · " + eu + " EU/t · " + amps + " A · " + (ticks / 20.0) + " s";
+            lines.add(power);
         } catch (ReflectiveOperationException unsupported) {
             // Non-GregTech handlers have no shared power fields.
         }
