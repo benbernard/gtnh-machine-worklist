@@ -101,7 +101,9 @@ records a Worklist detail on entry or selection change. Stock recalculations
 only update the plan. A resolved handler provides the same slots as an NEI
 pin. With no usable handler the bookmarked factors give per-run amounts.
 For NEI the render hook waits until the last widget has drawn and captures
-the same recipe End would select, once per handler/index transition.
+the pointed recipe after 300 ms. Before a selection on a new page the
+first visible widget is the default. Gaps after selection do not count.
+End also records an explicit NEI pin without waiting.
 The optional `power` field holds the nominal machine values alongside any
 rendered conditions. History never needs a group's stock, location or queue.
 
