@@ -2,6 +2,14 @@
 
 ## Second display
 
+### Beta.26 recipe history
+
+The NEI fixture checks that twelve remaining runs yield a one-run history
+entry without the plan's operations or shortages. The socket fixture stalls
+the reader and checks ordering, overflow and keyboard navigation alongside
+independent pin and plan updates. The older gameplay captures below predate
+the replacement of the WAILA and last hover panels with local history.
+
 ### Beta.25 last opened recipe
 
 The NEI integration fixture plans twelve press runs with four ingots and a

@@ -10,6 +10,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 
@@ -34,6 +35,14 @@ final class DisplayLink implements Runnable {
     private final AtomicReference<Update> live = new AtomicReference<>();
     private final AtomicReference<Object> action = new AtomicReference<>();
     private final AtomicReference<Icon> pendingIcon = new AtomicReference<>();
+
+    private final ConcurrentLinkedDeque<Object> history = new ConcurrentLinkedDeque<>();
+
+    // Unlike the live HUD, two different pages between ticks are both worth keeping.
+    void history(Object event) {
+        history.addLast(event);
+        if (history.size() > 32) history.pollFirst();
+    }
 
     private static final class Icon {
 
@@ -117,6 +126,7 @@ final class DisplayLink implements Runnable {
                 connected = false;
                 live.set(null);
                 action.set(null);
+                history.clear();
                 pendingIcon.set(null);
             }
             try {
@@ -148,6 +158,11 @@ final class DisplayLink implements Runnable {
                 exchange(out, response, "worklist " + (shown == null ? "{}" : gson.toJson(shown)));
             }
             if (pin != null) exchange(out, response, "pin " + gson.toJson(pin));
+            for (int i = 0; i < 4; i++) {
+                Object entry = history.pollFirst();
+                if (entry == null) break;
+                exchange(out, response, "history " + gson.toJson(entry));
+            }
             if (System.nanoTime() - heartbeat > 2_000_000_000L) {
                 exchange(out, response, "ping");
                 heartbeat = System.nanoTime();

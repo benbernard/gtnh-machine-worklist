@@ -40,7 +40,8 @@ public final class DisplayCapture {
     private static DisplaySnapshot chain, worklist;
     private static ItemStack hovered, lastStack;
     private static boolean drawn, active;
-    private static RecipeHandlerRef recipe;
+    private static RecipeHandlerRef recipe, seenRecipe;
+    private static WorklistScreen seenWorklist;
     private static GuiScreen recipeScreen;
     private static List<String> text;
     private static boolean recording, drawingSlot;
@@ -153,6 +154,8 @@ public final class DisplayCapture {
             hovered = null;
             recipe = null;
             recipeScreen = null;
+            seenRecipe = null;
+            seenWorklist = null;
             DisplayIcons.reset();
             if (online || changed) DisplayIcons.restore(changed);
             if (online && lastStack != null) DisplayIcons.request(last.key, lastStack);
@@ -164,9 +167,10 @@ public final class DisplayCapture {
         active = online;
         if (active) {
             if (world != null && mc.currentScreen instanceof WorklistScreen screen) {
-                DisplaySnapshot selection = screen.newSelection();
+                DisplaySnapshot selection = screen.newSelection(link, screen != seenWorklist);
+                seenWorklist = screen;
                 if (selection != null) worklist = selection;
-            }
+            } else seenWorklist = null;
             link.update(new Live(mc), worklist);
         }
     }
@@ -185,6 +189,7 @@ public final class DisplayCapture {
             hover = null;
         } else {
             finishTooltip();
+            finishRecipe();
             if (!drawn) target = null;
             long iconStart = PROFILE ? System.nanoTime() : 0;
             if (DisplayIcons.render(link) && PROFILE) {
@@ -193,6 +198,22 @@ public final class DisplayCapture {
             }
         }
         if (PROFILE) renderNanos += System.nanoTime() - before;
+    }
+
+    // Wait for all the widgets and the handler's text. Use the same choice as End.
+    private static void finishRecipe() {
+        if (recipe == null || recipeScreen != Minecraft.getMinecraft().currentScreen) {
+            seenRecipe = null;
+            return;
+        }
+        if (seenRecipe != null && seenRecipe.handler == recipe.handler && seenRecipe.recipeIndex == recipe.recipeIndex)
+            return;
+        seenRecipe = recipe;
+        try {
+            link.history(DisplaySnapshot.nei(recipe, text, (GuiContainer) recipeScreen));
+        } catch (RuntimeException unsupportedProvider) {
+            // Unsupported third-party pages should not break rendering or retry on every frame.
+        }
     }
 
     public static void waila(Object columns, Object value) {
@@ -295,7 +316,15 @@ public final class DisplayCapture {
     }
 
     static boolean key(int key) {
-        if (!active || key == Keyboard.KEY_NONE || key != freeze.getKeyCode()) return false;
+        if (!active || key == Keyboard.KEY_NONE) return false;
+        if (key != freeze.getKeyCode()) {
+            if (!Keyboard.isKeyDown(Keyboard.KEY_LMENU)) return false;
+            String command = key == Keyboard.KEY_LEFT ? "newer"
+                : key == Keyboard.KEY_RIGHT ? "older" : key == Keyboard.KEY_HOME ? "newest" : null;
+            if (command == null) return false;
+            if (!Keyboard.isRepeatEvent()) link.history(command);
+            return true;
+        }
         GuiScreen screen = Minecraft.getMinecraft().currentScreen;
         if (screen instanceof InformationScreen page && !page.missingInputs && !GuiScreen.isShiftKeyDown())
             return false;

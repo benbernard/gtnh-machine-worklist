@@ -54,12 +54,20 @@ public class DisplayLinkTest {
                     link.update(Collections.singletonMap("x", i), "plan" + i);
                     link.freeze("pin" + i);
                 }
+                for (int i = 0; i < 36; i++) link.history(Collections.singletonMap("index", i));
                 out.println("ok");
                 assertEquals("live {\"x\":50000}", in.readLine());
                 out.println("ok");
                 assertEquals("worklist \"plan50000\"", in.readLine());
                 out.println("ok");
                 assertEquals("pin \"pin50000\"", in.readLine());
+                out.println("ok");
+                for (int i = 4; i < 36; i++) {
+                    assertEquals("history {\"index\":" + i + "}", in.readLine());
+                    out.println("ok");
+                }
+                link.history("older");
+                assertEquals("history \"older\"", in.readLine());
                 out.println("ok");
                 link.update(Collections.singletonMap("x", 50000), null);
                 link.freeze("clear");
