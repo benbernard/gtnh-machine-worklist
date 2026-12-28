@@ -49,6 +49,31 @@ whereas the smaller window ran faster while connected. Those runs cannot
 separate host contention from the display cost. They do not establish performance
 on a hardware GPU or during a large recipe capture.
 
+I repeated the stationary test with separate timing for the display render
+callbacks, including WAILA capture. The [second series](evidence/display/render-timing.csv)
+used the same 800×500 window with a 120 fps limit. No new icons were needed
+during the sampled intervals.
+
+| State | Mean µs/tick | Mean µs/rendered frame | Mean fps |
+| --- | ---: | ---: | ---: |
+| Connected | 9.39 | 24.65 | 49.25 |
+| Killed, stale endpoint | 0.44 | 0 | 35.01 |
+| No endpoint | 0.44 | 0 | 40.66 |
+| Restarted | 7.18 | 20.60 | 86.88 |
+
+The inactive render path returns before the timer starts. The callback
+timer excludes individual font hook checks. Shared software rendering varied
+from 18 to 89 fps across these intervals. The connected runs showed no
+sustained slowdown. Do not interpret their higher rates as an improvement.
+
+One-off work can take longer. End took 0.011 ms on the machine, 0.004 ms
+on an ingot, 25.62 ms on the first Worklist detail, 4.48 ms on the queue and
+3.36 ms on the second separator recipe. That recipe contained exactly the
+three machine text lines, one input and three outputs. Four new icon draws
+and readbacks in that interval took 140 ms total on Mesa, spread over
+different frames. These cold captures can cause a hitch. Returning to a
+cached item avoids that work.
+
 ### Native checks and limits
 
 On Windows 11 x64 in an offline VM, the Win32 preview auto-selected nothing
@@ -62,6 +87,8 @@ the game retained foreground, 1280×800 bounds and (640,400) pointer, but
 the covered panel did not receive the tap. Use a separate extended screen.
 
 On an Apple Silicon Mac, an AppKit non-key panel displayed the captured data.
+The renderer averaged 9.04 ms over 20 full 2560×720 frames of the live
+machine and pinned separator scene, excluding native presentation.
 App-local mouse events opened and dismissed the tooltip without moving the
 pointer or changing the foreground application. The remote JVM could not use
 WindowServer for a fullscreen world test. Physical multi-monitor touch routing,

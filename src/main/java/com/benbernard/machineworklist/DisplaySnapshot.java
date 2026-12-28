@@ -237,24 +237,25 @@ final class DisplaySnapshot {
         page.total = handler.numRecipes();
         for (String line : clean(text)) {
             // Item count, chance and catalyst overlays are already attached to the corresponding slot.
-            if (!line.matches("(?:§.)*(?:[0-9.,]+%?|NC)")) page.lines.add(line);
+            if (!line.matches("(?:§.)*(?:[0-9.,]+(?:%|[kKMGTPE]?L?)|NC)")) page.lines.add(line);
         }
         if (page.lines.isEmpty()) page.machine(ref);
-        for (PositionedStack p : handler.getIngredientStacks(i)) page.position(page.inputs, p, false, gui, ref);
+        for (PositionedStack p : handler.getIngredientStacks(i)) page.position(page.inputs, p, gui, ref);
         PositionedStack result = handler.getResultStack(i);
-        if (result != null) page.position(page.outputs, result, false, gui, ref);
+        if (result != null) page.position(page.outputs, result, gui, ref);
         for (PositionedStack p : handler.getOtherStacks(i))
-            page.position(result == null ? page.outputs : page.inputs, p, result != null, gui, ref);
+            page.position(result == null ? page.outputs : page.inputs, p, gui, ref);
         return page;
     }
 
-    private void position(List<Row> rows, PositionedStack p, boolean catalyst, GuiContainer gui, RecipeHandlerRef ref) {
+    private void position(List<Row> rows, PositionedStack p, GuiContainer gui, RecipeHandlerRef ref) {
         if (p == null || p.item == null) return;
         ItemStack stack = p.item;
         int amount = stack.stackSize, chance = 10000;
-        boolean reusable = catalyst || amount == 0;
         FluidStack fluid = StackInfo.getFluid(stack);
         boolean liquid = fluid != null && !StackInfo.isFluidContainer(stack);
+        // Other slots can be consumed (notably furnace fuel). Only mark explicit tool settings.
+        boolean reusable = amount == 0 && !liquid;
         if (p.getClass()
             .getName()
             .equals("gregtech.nei.GTNEIDefaultHandler$FixedPositionedStack")) {
@@ -265,7 +266,7 @@ final class DisplaySnapshot {
                 chance = p.getClass()
                     .getField("mChance")
                     .getInt(p);
-                reusable |= (Boolean) p.getClass()
+                reusable = (Boolean) p.getClass()
                     .getMethod("isNotConsumed")
                     .invoke(p);
                 liquid = (Boolean) p.getClass()

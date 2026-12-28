@@ -94,8 +94,14 @@ public final class DisplayTransformer implements RfbClassTransformer {
                 code.add(new VarInsnNode(Opcodes.ILOAD, 1));
                 code.add(new VarInsnNode(Opcodes.ILOAD, 2));
                 code.add(call("widget", "Ljava/lang/Object;II"));
-                for (AbstractInsnNode i : m.instructions.toArray())
+                for (AbstractInsnNode i : m.instructions.toArray()) {
+                    if (i instanceof MethodInsnNode draw && draw.name.equals("drawItem")
+                        && draw.owner.equals(NEI.replace('.', '/'))) {
+                        m.instructions.insertBefore(i, call("beginSlot", ""));
+                        m.instructions.insert(i, call("endSlot", ""));
+                    }
                     if (i.getOpcode() == Opcodes.RETURN) m.instructions.insertBefore(i, call("endWidget", ""));
+                }
             } else if ((name.equals(FONT) || name.equals("bbu")) && m.desc.equals("(Ljava/lang/String;IIIZ)I")
                 && (m.name.equals("drawString") || m.name.equals("func_85187_a") || m.name.equals("a"))) {
                     code.add(new VarInsnNode(Opcodes.ALOAD, 1));

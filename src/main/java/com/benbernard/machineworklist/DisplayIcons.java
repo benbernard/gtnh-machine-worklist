@@ -36,8 +36,8 @@ final class DisplayIcons {
             pending.put(key, stack.copy());
     }
 
-    static void render(DisplayLink link) {
-        if (pending.isEmpty() || failed || !link.iconReady() || !OpenGlHelper.isFramebufferEnabled()) return;
+    static boolean render(DisplayLink link) {
+        if (pending.isEmpty() || failed || !link.iconReady() || !OpenGlHelper.isFramebufferEnabled()) return false;
         String key = pending.keySet()
             .iterator()
             .next();
@@ -85,5 +85,6 @@ final class DisplayIcons {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
         }
+        return true;
     }
 }

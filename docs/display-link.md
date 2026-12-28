@@ -4,7 +4,7 @@
 
 ## Why this runs in Minecraft Sync
 
-The existing signed Windows x64 and Apple Silicon helper already owns the tray,
+The existing Windows x64 and Apple Silicon helper already owns the tray,
 Prism hooks, updates and compatible mod version. The display runs inside its tray
 process. A standalone application would need another install, login entry,
 updater and two more native releases. Both builds already include Pillow. It
@@ -69,7 +69,7 @@ repeating item details or pixels.
 * `missing` carries just the group's shortages. `recipe` carries the selected
   operation's runs, ready count, `inputs`, `outputs`, shortages and notes.
 * `nei` has one-based `index`, handler `total`, recipe text and slot lists.
-  NEI's result is the output, with other stacks as catalysts. Handlers without
+  NEI's result is the output, with other stacks as additional inputs. Handlers without
   a single result use the other stacks as outputs, just like NEIRecipeWidget.
   GregTech's extra slot fields supply chance, real amount and consumption.
 * `chain` is a tooltip with optional `subject` and named item `groups` containing
@@ -81,7 +81,7 @@ The bundled Waila 1.8.15 Tooltip.draw hook sees the final plugin columns and
 item after visibility checks. NEI 2.8.44-GTNH's GuiContainerManager supplies
 the actual hover list after item handlers and cancellation, before page splitting.
 For recipe pins, the widget draw selects the first visible recipe, replaced by
-one under the pointer. FontRenderer collects text only inside that widget.
+one under the pointer. FontRenderer collects text only inside that widget, excluding the item drawing calls. This keeps compact amounts and fluid quantities out of the machine instructions.
 Handler-specific graphics without text or item slots cannot be reconstructed.
 Tap details use NEI's item tooltip and provider passes for the captured stack.
 A provider that depends on a real hovered slot, an unrelated GUI hotkey or

@@ -43,7 +43,7 @@ public final class DisplayCapture {
     private static RecipeHandlerRef recipe;
     private static GuiScreen recipeScreen;
     private static List<String> text;
-    private static boolean recording;
+    private static boolean recording, drawingSlot;
 
     static void register() {
         freeze = new KeyBinding("key.machineworklist.freeze", Keyboard.KEY_END, "GTNH Machine Worklist");
@@ -103,6 +103,7 @@ public final class DisplayCapture {
     }
 
     private static final boolean PROFILE = Boolean.getBoolean("machineworklist.profileDisplay");
+    private static long renderNanos, iconNanos, iconCount;
     private long nanos, start;
     private int frames, ticks;
 
@@ -121,8 +122,15 @@ public final class DisplayCapture {
                 "[Worklist display] connected=" + active
                     + " ns/tick="
                     + nanos / ticks
+                    + " renderNs/frame="
+                    + renderNanos / Math.max(1, frames)
+                    + " icons="
+                    + iconCount
+                    + " iconNs="
+                    + iconNanos
                     + " fps="
                     + frames * 1e9 / (before - start));
+            renderNanos = iconNanos = iconCount = 0;
             nanos = ticks = frames = 0;
             start = before;
         }
@@ -159,8 +167,9 @@ public final class DisplayCapture {
     public void frame(TickEvent.RenderTickEvent event) {
         if (PROFILE && event.phase == TickEvent.Phase.END) frames++;
         if (!active) return;
+        long before = PROFILE ? System.nanoTime() : 0;
         if (event.phase == TickEvent.Phase.START) {
-            drawn = recording = false;
+            drawn = recording = drawingSlot = false;
             recipe = null;
             recipeScreen = null;
             groups.clear();
@@ -169,12 +178,18 @@ public final class DisplayCapture {
         } else {
             finishTooltip();
             if (!drawn) target = null;
-            DisplayIcons.render(link);
+            long iconStart = PROFILE ? System.nanoTime() : 0;
+            if (DisplayIcons.render(link) && PROFILE) {
+                iconNanos += System.nanoTime() - iconStart;
+                iconCount++;
+            }
         }
+        if (PROFILE) renderNanos += System.nanoTime() - before;
     }
 
     public static void waila(Object columns, Object value) {
         if (!active || !(columns instanceof List<?>rows)) return;
+        long before = PROFILE ? System.nanoTime() : 0;
         drawn = true;
         List<String> lines = new ArrayList<>();
         for (Object row : rows) if (row instanceof List<?>cells) {
@@ -186,6 +201,7 @@ public final class DisplayCapture {
             lines.add(line.toString());
         }
         target = capture(target, value instanceof ItemStack stack ? stack : null, lines, true);
+        if (PROFILE) renderNanos += System.nanoTime() - before;
     }
 
     public static void subject(Object stack) {
@@ -194,9 +210,11 @@ public final class DisplayCapture {
 
     public static void hover(Object source) {
         if (active && source instanceof List<?>lines && !lines.isEmpty()) {
+            long before = PROFILE ? System.nanoTime() : 0;
             Subject next = capture(last, hovered, lines, false);
             if (next != null && next != last) lastStack = hovered == null ? null : hovered.copy();
             if (next != null) hover = last = next;
+            if (PROFILE) renderNanos += System.nanoTime() - before;
         }
     }
 
@@ -252,8 +270,16 @@ public final class DisplayCapture {
         recording = true;
     }
 
+    public static void beginSlot() {
+        drawingSlot = true;
+    }
+
+    public static void endSlot() {
+        drawingSlot = false;
+    }
+
     public static void recipeText(String line) {
-        if (recording && line != null && !line.isEmpty()) text.add(line);
+        if (recording && !drawingSlot && line != null && !line.isEmpty()) text.add(line);
     }
 
     public static void endWidget() {
@@ -266,6 +292,7 @@ public final class DisplayCapture {
         if (screen instanceof InformationScreen page && !page.missingInputs && !GuiScreen.isShiftKeyDown())
             return false;
         if (Keyboard.isRepeatEvent()) return true;
+        long before = PROFILE ? System.nanoTime() : 0;
         if (GuiScreen.isShiftKeyDown()) link.freeze("clear");
         else if (screen instanceof WorklistGui gui) {
             while (gui.parentScreen() instanceof WorklistGui parent && !(gui instanceof WorklistScreen)) gui = parent;
@@ -277,6 +304,7 @@ public final class DisplayCapture {
             Object item = screen == null ? target : chain != null ? chain : last;
             if (item != null) link.freeze(item);
         }
+        if (PROFILE) System.out.println("[Worklist freeze] ns=" + (System.nanoTime() - before));
         return true;
     }
 }

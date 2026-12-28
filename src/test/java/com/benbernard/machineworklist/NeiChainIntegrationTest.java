@@ -1313,11 +1313,19 @@ public class NeiChainIntegrationTest {
                     new codechicken.nei.PositionedStack(new ItemStack(Items.iron_ingot), 0, 0),
                     new codechicken.nei.PositionedStack(new ItemStack(Items.iron_ingot), 18, 0));
             }
+
+            @Override
+            public List<codechicken.nei.PositionedStack> getOtherStacks(int index) {
+                return Collections.singletonList(new codechicken.nei.PositionedStack(new ItemStack(Items.coal), 0, 36));
+            }
         };
-        DisplaySnapshot page = DisplaySnapshot
-            .nei(codechicken.nei.recipe.RecipeHandlerRef.of(handler, 0), Arrays.asList("24 EU/t", "40%"), null);
-        assertEquals(2, page.inputs.size());
-        assertEquals(2, page.items.size());
+        DisplaySnapshot page = DisplaySnapshot.nei(
+            codechicken.nei.recipe.RecipeHandlerRef.of(handler, 0),
+            Arrays.asList("24 EU/t", "40%", "1000L"),
+            null);
+        assertEquals(3, page.inputs.size());
+        assertFalse(page.inputs.get(2).reusable);
+        assertEquals(3, page.items.size());
         assertEquals(3, page.outputs.get(0).amount);
         assertEquals(Collections.singletonList("24 EU/t"), page.lines);
     }
