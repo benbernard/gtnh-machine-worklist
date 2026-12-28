@@ -555,6 +555,8 @@ public final class WorklistPlan {
         for (BookmarkItem output : math.recipeResults)
             if (output.factor > 0 && output.amount > 0) active.add(output.recipeId);
         Map<String, BookmarkItem> shortages = new LinkedHashMap<>();
+        // NEI sums repeated slots into one requiredAmount entry per equal bookmark.
+        java.util.Set<BookmarkItem> counted = new java.util.HashSet<>();
         for (BookmarkItem input : math.recipeIngredients) {
             if (!active.contains(input.recipeId)) continue;
             if (VirtualInputs.isCircuitSetting(input)) continue;
@@ -575,6 +577,7 @@ public final class WorklistPlan {
                 continue;
             }
             if (math.preferredItems.containsKey(input)) continue;
+            if (!counted.add(input)) continue;
             long missing = math.requiredAmount.getOrDefault(input, 0L);
             if (missing <= 0) continue;
             recordUnresolvedInput(input, missing, steps);

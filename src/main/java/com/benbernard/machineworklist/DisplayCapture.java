@@ -1,0 +1,310 @@
+package com.benbernard.machineworklist;
+
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityClientPlayerMP;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Direction;
+import net.minecraft.util.MathHelper;
+import net.minecraft.world.EnumSkyBlock;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
+
+import org.lwjgl.input.Keyboard;
+
+import codechicken.nei.recipe.GuiRecipe;
+import codechicken.nei.recipe.NEIRecipeWidget;
+import codechicken.nei.recipe.RecipeHandlerRef;
+import cpw.mods.fml.client.registry.ClientRegistry;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+
+/** Public entry points are called by the pack's instrumented renderers. */
+public final class DisplayCapture {
+
+    private static DisplayLink link;
+    private static KeyBinding freeze;
+    private static World world;
+    private static Subject target, last, hover;
+    private static final List<List<?>> groups = new ArrayList<>();
+    private static final List<String> labels = new ArrayList<>();
+    private static List<List<?>> priorGroups = new ArrayList<>();
+    private static DisplaySnapshot chain;
+    private static ItemStack hovered, lastStack;
+    private static boolean drawn, active;
+    private static RecipeHandlerRef recipe;
+    private static GuiScreen recipeScreen;
+    private static List<String> text;
+    private static boolean recording, drawingSlot;
+
+    static void register() {
+        freeze = new KeyBinding("key.machineworklist.freeze", Keyboard.KEY_END, "GTNH Machine Worklist");
+        ClientRegistry.registerKeyBinding(freeze);
+        link = new DisplayLink(
+            Paths.get(System.getProperty("user.home"), ".machineworklist", "display"),
+            () -> ClientConfig.displayLink);
+        link.start();
+        FMLCommonHandler.instance()
+            .bus()
+            .register(new DisplayCapture());
+    }
+
+    static final class Subject {
+
+        final String key;
+        final List<String> lines;
+        final DisplaySnapshot.Detail item;
+
+        Subject(String key, List<String> lines, DisplaySnapshot.Detail item) {
+            this.key = key;
+            this.lines = lines;
+            this.item = item;
+        }
+    }
+
+    static final class Live {
+
+        final boolean joined, gui;
+        final Subject waila;
+        final Object tooltip;
+        int x, y, z, dimension, block, sky, combined;
+        String facing, dimensionName;
+
+        Live(Minecraft mc) {
+            EntityClientPlayerMP player = mc.thePlayer;
+            joined = player != null && mc.theWorld != null;
+            gui = mc.currentScreen != null;
+            waila = joined && !gui ? target : null;
+            tooltip = joined ? chain != null ? chain : last : null;
+            if (!joined) return;
+            x = MathHelper.floor_double(player.posX);
+            y = MathHelper.floor_double(player.boundingBox.minY);
+            z = MathHelper.floor_double(player.posZ);
+            dimension = player.dimension;
+            dimensionName = mc.theWorld.provider.getDimensionName();
+            facing = Direction.directions[MathHelper.floor_double(player.rotationYaw * 4.0 / 360.0 + 0.5) & 3];
+            // Forge 1.7.10 samples F3 bl/sl/rl at eye height with zero sky subtraction.
+            int sample = MathHelper.floor_double(player.posY);
+            if (mc.theWorld.blockExists(x, sample, z)) {
+                Chunk chunk = mc.theWorld.getChunkFromBlockCoords(x, z);
+                block = chunk.getSavedLightValue(EnumSkyBlock.Block, x & 15, sample, z & 15);
+                sky = chunk.getSavedLightValue(EnumSkyBlock.Sky, x & 15, sample, z & 15);
+                combined = chunk.getBlockLightValue(x & 15, sample, z & 15, 0);
+            }
+        }
+    }
+
+    private static final boolean PROFILE = Boolean.getBoolean("machineworklist.profileDisplay");
+    private static long renderNanos, iconNanos, iconCount;
+    private long nanos, start;
+    private int frames, ticks;
+
+    @SubscribeEvent
+    public void tick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        if (!PROFILE) {
+            sample();
+            return;
+        }
+        long before = System.nanoTime();
+        sample();
+        nanos += System.nanoTime() - before;
+        if (++ticks == 200) {
+            if (start != 0) System.out.println(
+                "[Worklist display] connected=" + active
+                    + " ns/tick="
+                    + nanos / ticks
+                    + " renderNs/frame="
+                    + renderNanos / Math.max(1, frames)
+                    + " icons="
+                    + iconCount
+                    + " iconNs="
+                    + iconNanos
+                    + " fps="
+                    + frames * 1e9 / (before - start));
+            renderNanos = iconNanos = iconCount = 0;
+            nanos = ticks = frames = 0;
+            start = before;
+        }
+    }
+
+    private static void sample() {
+        boolean online = link.connected();
+        if (!online && !active && (world == null || world == Minecraft.getMinecraft().theWorld)) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        boolean changed = world != mc.theWorld;
+        if (changed) {
+            chain = null;
+            last = null;
+            lastStack = null;
+            world = online ? mc.theWorld : null;
+        }
+        if (!online || !active || changed) {
+            target = null;
+            hovered = null;
+            recipe = null;
+            recipeScreen = null;
+            DisplayIcons.reset();
+            if (online && lastStack != null) DisplayIcons.request(last.key, lastStack);
+            priorGroups.clear();
+            groups.clear();
+            hover = null;
+            recording = false;
+        }
+        active = online;
+        if (active) link.update(new Live(mc));
+    }
+
+    @SubscribeEvent
+    public void frame(TickEvent.RenderTickEvent event) {
+        if (PROFILE && event.phase == TickEvent.Phase.END) frames++;
+        if (!active) return;
+        long before = PROFILE ? System.nanoTime() : 0;
+        if (event.phase == TickEvent.Phase.START) {
+            drawn = recording = drawingSlot = false;
+            recipe = null;
+            recipeScreen = null;
+            groups.clear();
+            labels.clear();
+            hover = null;
+        } else {
+            finishTooltip();
+            if (!drawn) target = null;
+            long iconStart = PROFILE ? System.nanoTime() : 0;
+            if (DisplayIcons.render(link) && PROFILE) {
+                iconNanos += System.nanoTime() - iconStart;
+                iconCount++;
+            }
+        }
+        if (PROFILE) renderNanos += System.nanoTime() - before;
+    }
+
+    public static void waila(Object columns, Object value) {
+        if (!active || !(columns instanceof List<?>rows)) return;
+        long before = PROFILE ? System.nanoTime() : 0;
+        drawn = true;
+        List<String> lines = new ArrayList<>();
+        for (Object row : rows) if (row instanceof List<?>cells) {
+            StringBuilder line = new StringBuilder();
+            for (Object cell : cells) {
+                if (line.length() > 0) line.append("  ");
+                line.append(cell);
+            }
+            lines.add(line.toString());
+        }
+        target = capture(target, value instanceof ItemStack stack ? stack : null, lines, true);
+        if (PROFILE) renderNanos += System.nanoTime() - before;
+    }
+
+    public static void subject(Object stack) {
+        if (active) hovered = stack instanceof ItemStack item ? item : null;
+    }
+
+    public static void hover(Object source) {
+        if (active && source instanceof List<?>lines && !lines.isEmpty()) {
+            long before = PROFILE ? System.nanoTime() : 0;
+            Subject next = capture(last, hovered, lines, false);
+            if (next != null && next != last) lastStack = hovered == null ? null : hovered.copy();
+            if (next != null) hover = last = next;
+            if (PROFILE) renderNanos += System.nanoTime() - before;
+        }
+    }
+
+    // NEI renders chain inputs, available stock, results and remainder as custom icon rows.
+    public static void group(String label, List<?> items) {
+        if (!active || items.isEmpty()) return;
+        labels.add(label);
+        groups.add(items);
+    }
+
+    private static void finishTooltip() {
+        if (groups.isEmpty()) {
+            if (hover != null) chain = null;
+            return;
+        }
+        if (chain != null && chain.subject == hover && priorGroups.equals(groups)) return;
+        if (!(Minecraft.getMinecraft().currentScreen instanceof GuiContainer gui)) return;
+        chain = new DisplaySnapshot("chain", "NEI");
+        chain.subject = hover;
+        for (int i = 0; i < groups.size(); i++) chain.group(labels.get(i), groups.get(i), gui);
+        priorGroups = new ArrayList<>(groups);
+    }
+
+    private static Subject capture(Subject previous, ItemStack stack, List<?> raw, boolean waila) {
+        List<String> lines = DisplaySnapshot.clean(raw);
+        if (lines.isEmpty()) return null;
+        String key = stack == null ? null : DisplaySnapshot.key(stack);
+        if (waila && stack == null) {
+            net.minecraft.util.MovingObjectPosition hit = Minecraft.getMinecraft().objectMouseOver;
+            if (hit != null && hit.entityHit != null)
+                key = "entity:" + net.minecraft.entity.EntityList.getEntityString(hit.entityHit);
+        }
+        if (previous != null && Objects.equals(previous.key, key) && previous.lines.equals(lines)) return previous;
+        DisplaySnapshot.Detail item = null;
+        if (stack != null) {
+            DisplayIcons.request(key, stack);
+            item = waila ? previous != null && key.equals(previous.key) ? previous.item
+                : DisplaySnapshot.detail(stack, null, null) : new DisplaySnapshot.Detail(lines.get(0), lines);
+        }
+        return new Subject(key, lines, item);
+    }
+
+    public static void widget(Object value, int x, int y) {
+        if (!active || !(value instanceof NEIRecipeWidget widget)) return;
+        GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+        if (!(screen instanceof GuiContainer)) return;
+        RecipeHandlerRef ref = widget.getRecipeHandlerRef();
+        if (screen instanceof GuiRecipe<?>page
+            && (ref.handler != page.getHandler() || (recipe != null && !widget.contains(x, y)))) return;
+        recipeScreen = screen;
+        recipe = ref;
+        text = new ArrayList<>();
+        recording = true;
+    }
+
+    public static void beginSlot() {
+        drawingSlot = true;
+    }
+
+    public static void endSlot() {
+        drawingSlot = false;
+    }
+
+    public static void recipeText(String line) {
+        if (recording && !drawingSlot && line != null && !line.isEmpty()) text.add(line);
+    }
+
+    public static void endWidget() {
+        recording = false;
+    }
+
+    static boolean key(int key) {
+        if (!active || key == Keyboard.KEY_NONE || key != freeze.getKeyCode()) return false;
+        GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+        if (screen instanceof InformationScreen page && !page.missingInputs && !GuiScreen.isShiftKeyDown())
+            return false;
+        if (Keyboard.isRepeatEvent()) return true;
+        long before = PROFILE ? System.nanoTime() : 0;
+        if (GuiScreen.isShiftKeyDown()) link.freeze("clear");
+        else if (screen instanceof WorklistGui gui) {
+            while (gui.parentScreen() instanceof WorklistGui parent && !(gui instanceof WorklistScreen)) gui = parent;
+            if (gui instanceof WorklistScreen list)
+                link.freeze(list.displaySnapshot(screen instanceof InformationScreen info && info.missingInputs));
+        } else if (screen instanceof GuiContainer container && screen == recipeScreen && recipe != null) {
+            link.freeze(DisplaySnapshot.nei(recipe, text, container));
+        } else {
+            Object item = screen == null ? target : chain != null ? chain : last;
+            if (item != null) link.freeze(item);
+        }
+        if (PROFILE) System.out.println("[Worklist freeze] ns=" + (System.nanoTime() - before));
+        return true;
+    }
+}

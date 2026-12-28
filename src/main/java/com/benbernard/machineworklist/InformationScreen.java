@@ -17,6 +17,7 @@ final class InformationScreen extends WorklistGui {
     private final List<String> text;
     private final List<String> lines = new ArrayList<>();
     private int scroll;
+    final boolean missingInputs;
 
     @Override
     protected GuiScreen parentScreen() {
@@ -24,6 +25,11 @@ final class InformationScreen extends WorklistGui {
     }
 
     InformationScreen(GuiScreen parent, String title, List<String> text) {
+        this(parent, title, text, false);
+    }
+
+    InformationScreen(GuiScreen parent, String title, List<String> text, boolean missingInputs) {
+        this.missingInputs = missingInputs;
         this.parent = parent;
         this.title = title;
         this.text = text;

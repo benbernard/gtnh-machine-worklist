@@ -59,6 +59,7 @@ abstract class WorklistGui extends GuiScreen {
     }
 
     protected boolean focusKey(int key) {
+        if (DisplayCapture.key(key)) return true;
         if (ClientProxy.isOpenKey(key)) {
             if (!Keyboard.isRepeatEvent()) closeWorklist();
             return true;

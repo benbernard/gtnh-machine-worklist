@@ -1,5 +1,101 @@
 # Validation record
 
+## Second display
+
+### Beta.24 gameplay check, December 28, 2026
+
+I recreated a disposable Prism instance from the GTNH 2.8.4 modern-Java
+distribution, with its Waila 1.8.15, NEI 2.8.44-GTNH, GregTech 5.09.51.482,
+Angelica and lwjgl3ify 2.1.16. I used the normal reobfuscated JAR, Java 25,
+an offline test player and a new flat single-player world. A frozen PyInstaller
+test host ran the desktop receiver and renderer on a simulated 2560×720
+second screen. The screenshots below use its actual snapshots, including
+item pixels, rendered at the stated sizes. No server account, real inventory
+or physical Edge was used.
+
+![Live machine with a frozen GregTech recipe](evidence/display/gregtech.png)
+
+| Action in the test world | What reached the display |
+| --- | --- |
+| Aim at a [Basic Alloy Smelter](evidence/display/game-world.png), press End and open inventory | Frozen WAILA retained the wrench requirement, harvest level, idle status and both sides. [Live WAILA and last hover](evidence/display/live.png) |
+| Place a torch, walk away and return | At (70,54,85) block light rose from 0 to 12. Moving to Z=82 lowered it to 9. Returning restored 12. Sky and combined remained 15. |
+| Hover the machine in inventory, then an iron ingot in the NEI panel, pressing End on each. Hover a crafting table and leave the GUI | [Pinned ingot beside live machine and last crafting-table tooltip](evidence/display/pinned.png). Shift+End cleared the panel. |
+| Press End on the [second visible separator recipe](evidence/display/game-separator.png) with a dust tooltip over it | Recipe 2 of 27, 24 EU/t, 20 seconds, 9,600 EU, 40% iron dust and 20% nugget. [Tap on the input](evidence/display/inspect.png) shows the dust's own details. |
+| Press End over flint in the crafting handler and over a [bookmark pop-up](evidence/display/game-bookmark.png) | [Crafting recipe](evidence/display/crafting.png) and [bookmark recipe](evidence/display/bookmark.png) have four ingredient slots, shown as two flint and two logs. |
+| In the eight-table example, freeze the [queue with a tooltip](evidence/display/game-queue.png), [details with a tooltip](evidence/display/game-worklist.png) and overall shortages | [Queue](evidence/display/queue.png), [recipe](evidence/display/worklist.png) and [missing inputs](evidence/display/missing.png) exclude the overlaid text. One owned table leaves seven runs. During testing I fixed repeated slots counting NEI's already aggregated shortages twice. |
+| Kill the receiver, remove its stale file, then restart it on another port. Stop and restart the client with the receiver still running | Both ways recovered without pairing. The receiver switched between disconnected, [waiting for a world](evidence/display/idle.png) and live. [Portrait rendering](evidence/display/vertical.png) uses the same separator snapshot at 720×2560. |
+
+### Frame and tick measurements
+
+I enabled `-Dmachineworklist.profileDisplay=true` and held the same view of the
+machine. Each sample counts rendered frames and times the end-of-tick sampler
+over 200 client ticks. I discarded the first interval after each transition.
+The sampler excludes the render callbacks, one-off icon readbacks and explicit
+key presses. Wall-clock frame rates include rendering. The app displayed a
+static scene after the icon arrived.
+
+| 800×500 game, 20 fps limit | Mean µs/tick | Mean fps over 3 intervals |
+| --- | ---: | ---: |
+| Connected | 8.74 | 19.93 |
+| Killed, stale endpoint | 0.43 | 19.91 |
+| No endpoint | 0.37 | 19.93 |
+| Restarted | 8.18 | 20.00 |
+
+There was no measurable sustained frame loss at this cap. [All intervals](evidence/display/timing.csv)
+include earlier development runs under shared CPU load with Mesa software
+rendering. At 1440×900 with a 60 fps limit the four means were 36.42, 37.43,
+36.95 and 41.54 fps. At 30 fps the larger window ran slower while connected,
+whereas the smaller window ran faster while connected. Those runs cannot
+separate host contention from the display cost. They do not establish performance
+on a hardware GPU or during a large recipe capture.
+
+I repeated the stationary test with separate timing for the display render
+callbacks, including WAILA capture. The [second series](evidence/display/render-timing.csv)
+used the same 800×500 window with a 120 fps limit. No new icons were needed
+during the sampled intervals.
+
+| State | Mean µs/tick | Mean µs/rendered frame | Mean fps |
+| --- | ---: | ---: | ---: |
+| Connected | 9.39 | 24.65 | 49.25 |
+| Killed, stale endpoint | 0.44 | 0 | 35.01 |
+| No endpoint | 0.44 | 0 | 40.66 |
+| Restarted | 7.18 | 20.60 | 86.88 |
+
+The inactive render path returns before the timer starts. The callback
+timer excludes individual font hook checks. Shared software rendering varied
+from 18 to 89 fps across these intervals. The connected runs showed no
+sustained slowdown. Do not interpret their higher rates as an improvement.
+
+One-off work can take longer. End took 0.011 ms on the machine, 0.004 ms
+on an ingot, 25.62 ms on the first Worklist detail, 4.48 ms on the queue and
+3.36 ms on the second separator recipe. That recipe contained exactly the
+three machine text lines, one input and three outputs. Four new icon draws
+and readbacks in that interval took 140 ms total on Mesa, spread over
+different frames. These cold captures can cause a hitch. Returning to a
+cached item avoids that work.
+
+### Native checks and limits
+
+On Windows 11 x64 in an offline VM, the Win32 preview auto-selected nothing
+on an ordinary 1280×800 monitor. Injected touch opened, dismissed and cleared
+a pin while another window kept focus and the cursor was clipped. With
+[GTNH running beside the preview](evidence/display/windows-touch.png), a
+touch on Stone opened and dismissed its details. The game stayed foreground
+and its grabbed cursor stayed at (897,364) with unchanged clipping. In
+fullscreen, the game covered the same-monitor preview. In the stationary test
+the game retained foreground, 1280×800 bounds and (640,400) pointer, but
+the covered panel did not receive the tap. Use a separate extended screen.
+
+On an Apple Silicon Mac, an AppKit non-key panel displayed the captured data.
+The renderer averaged 9.04 ms over 20 full 2560×720 frames of the live
+machine and pinned separator scene, excluding native presentation.
+App-local mouse events opened and dismissed the tooltip without moving the
+pointer or changing the foreground application. The remote JVM could not use
+WindowServer for a fullscreen world test. Physical multi-monitor touch routing,
+cable events, wake, exclusive fullscreen on a second monitor and a multiplayer
+session remain unverified. Use the keyboard if a touch driver moves the game
+pointer. See [the wire protocol and capture limits](display-link.md).
+
 ## Thaumcraft research table sparkles
 
 ### Beta.21 Forge configuration

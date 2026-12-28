@@ -1,0 +1,283 @@
+package com.benbernard.machineworklist;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
+
+import codechicken.nei.PositionedStack;
+import codechicken.nei.bookmark.BookmarkItem;
+import codechicken.nei.guihook.GuiContainerManager;
+import codechicken.nei.guihook.IContainerTooltipHandler;
+import codechicken.nei.recipe.GuiRecipe;
+import codechicken.nei.recipe.IRecipeHandler;
+import codechicken.nei.recipe.RecipeHandlerRef;
+import codechicken.nei.recipe.StackInfo;
+import codechicken.nei.recipe.TemplateRecipeHandler;
+
+/** No GUI, world, handler, or mutable game stacks cross the thread boundary. */
+final class DisplaySnapshot {
+
+    final String kind;
+    final String title;
+    String tab;
+    int index, total;
+    long runs, ready;
+    final List<String> lines = new ArrayList<>();
+    final Map<String, Detail> items = new LinkedHashMap<>();
+    final List<Row> inputs = new ArrayList<>(), outputs = new ArrayList<>(), missing = new ArrayList<>();
+    final List<Operation> operations = new ArrayList<>();
+
+    DisplaySnapshot(String kind, String title) {
+        this.kind = kind;
+        this.title = title;
+    }
+
+    static final class Detail {
+
+        final String name;
+        final List<String> tooltip;
+
+        Detail(String name, List<String> tooltip) {
+            this.name = name;
+            this.tooltip = tooltip;
+        }
+    }
+
+    static final class Row {
+
+        final String key;
+        final long amount;
+        final boolean fluid;
+        boolean reusable;
+        int chance = 10000;
+        Integer circuit;
+
+        Row(String key, long amount, boolean fluid, boolean reusable) {
+            this.key = key;
+            this.amount = amount;
+            this.fluid = fluid;
+            this.reusable = reusable;
+        }
+    }
+
+    static final class Operation {
+
+        final String machine;
+        final long runs, ready;
+        final boolean available;
+        final List<Row> outputs;
+
+        Operation(WorklistPlan.Step step, List<Row> outputs) {
+            machine = step.machine;
+            runs = step.runs;
+            ready = step.readyRuns;
+            available = step.recipeAvailable;
+            this.outputs = outputs;
+        }
+    }
+
+    static String key(ItemStack stack) {
+        return Item.itemRegistry.getNameForObject(stack.getItem()) + "@"
+            + stack.getItemDamage()
+            + (stack.stackTagCompound == null ? "" : "#" + Integer.toHexString(stack.stackTagCompound.hashCode()));
+    }
+
+    static List<String> clean(List<?> source) {
+        List<String> result = new ArrayList<>();
+        for (Object value : source) {
+            if (!(value instanceof String line) || line.startsWith("§x")) continue;
+            String text = line.replace("§h", "")
+                .replace("¤¤a", "  ")
+                .replace("¤¥a", "♥")
+                .replace("¤¥b", "♡")
+                .replace("¤¥c", "♡");
+            if (text.contains("¤")) text = text.replaceAll("¤¦a\\{[^}]*\\}", "")
+                .replaceAll("¤..", "");
+            if (!text.trim()
+                .isEmpty()) result.add(text);
+        }
+        return result;
+    }
+
+    static Detail detail(ItemStack stack, GuiContainer gui, RecipeHandlerRef ref) {
+        List<String> tip = new ArrayList<>();
+        try {
+            tip = GuiContainerManager.itemDisplayNameMultiline(stack, gui, true);
+            GuiContainerManager.applyItemCountDetails(tip, stack);
+            if (ref != null && gui instanceof GuiRecipe<?>recipe)
+                tip = ref.handler.handleItemTooltip(recipe, stack, tip, ref.recipeIndex);
+            // Same pass as NEI's preset browser. Off-widget coordinates exclude the unrelated hover.
+            for (IContainerTooltipHandler handler : GuiContainerManager.tooltipHandlers)
+                tip = handler.handleItemTooltip(gui, stack, -1, -1, tip);
+        } catch (RuntimeException brokenProvider) {
+            // Preserve the lines already contributed if a GUI-specific provider requires a hovered slot.
+        }
+        return new Detail(stack.getDisplayName(), clean(tip));
+    }
+
+    private Row row(ItemStack stack, long amount, boolean fluid, boolean reusable, GuiContainer gui,
+        RecipeHandlerRef ref) {
+        String key = key(stack);
+        if (!items.containsKey(key)) {
+            items.put(key, detail(stack, gui, ref));
+            DisplayIcons.request(key, stack);
+        }
+        Row row = new Row(key, amount, fluid, reusable);
+        if (reusable && VirtualInputs.isProgrammedCircuit(stack)) row.circuit = stack.getItemDamage();
+        return row;
+    }
+
+    private void materials(List<Row> rows, List<BookmarkItem> materials, WorklistPlan.Step step, GuiContainer gui) {
+        for (BookmarkItem item : materials) {
+            boolean reusable = item.factor == 0 || (step != null && step.reusableInputs.contains(item));
+            rows.add(
+                row(
+                    item.itemStack,
+                    item.amount,
+                    StackInfo.getFluid(item.itemStack) != null && !StackInfo.isFluidContainer(item.itemStack),
+                    reusable,
+                    gui,
+                    null));
+        }
+    }
+
+    static DisplaySnapshot worklist(String tab, List<WorklistPlan.Step> steps, WorklistPlan.Step selected,
+        List<BookmarkItem> shortages, boolean missingOnly, GuiContainer gui) {
+        DisplaySnapshot page = new DisplaySnapshot(
+            selected != null ? "recipe" : missingOnly ? "missing" : "queue",
+            selected != null ? selected.machine : missingOnly ? "Overall missing inputs" : tab);
+        page.tab = tab;
+        if (selected != null) {
+            page.ready = selected.readyRuns;
+            page.runs = selected.runs;
+            page.materials(page.inputs, selected.inputs, selected, gui);
+            page.materials(page.outputs, selected.outputs, null, gui);
+            page.materials(page.missing, selected.unresolvedInputs, null, gui);
+            page.lines.addAll(selected.notes);
+            RecipeHandlerRef ref = RecipeHandlerRef.of(selected.id);
+            if (ref != null) page.machine(ref);
+        } else {
+            if (!missingOnly) for (WorklistPlan.Step step : steps) {
+                List<Row> outputs = new ArrayList<>();
+                page.materials(outputs, step.outputs, null, gui);
+                page.operations.add(new Operation(step, outputs));
+            }
+            page.materials(page.missing, shortages, null, gui);
+        }
+        return page;
+    }
+
+    private void machine(RecipeHandlerRef ref) {
+        if (!(ref.handler instanceof TemplateRecipeHandler handler) || handler.arecipes.size() <= ref.recipeIndex)
+            return;
+        try {
+            Object cached = handler.arecipes.get(ref.recipeIndex);
+            Object recipe = cached.getClass()
+                .getField("mRecipe")
+                .get(cached);
+            int eu = recipe.getClass()
+                .getField("mEUt")
+                .getInt(recipe);
+            int ticks = recipe.getClass()
+                .getField("mDuration")
+                .getInt(recipe);
+            String[] tiers = { "ULV", "LV", "MV", "HV", "EV", "IV", "LuV", "ZPM", "UV", "UHV", "UEV", "UIV", "UMV",
+                "UXV", "MAX" };
+            Object map = handler.getClass()
+                .getMethod("getRecipeMap")
+                .invoke(handler);
+            int amps = Math.max(
+                1,
+                (Integer) map.getClass()
+                    .getMethod("getAmperage")
+                    .invoke(map));
+            int tier = 0;
+            while (tier < tiers.length - 1 && Math.abs((long) eu) > amps * (8L << (tier * 2))) tier++;
+            lines.add(eu + " EU/t · " + amps + " A · " + tiers[tier] + " · " + (ticks / 20.0) + " s");
+        } catch (ReflectiveOperationException unsupported) {
+            // Non-GregTech handlers have no shared power fields.
+        }
+    }
+
+    static final class Group {
+
+        final String label;
+        final List<Row> rows = new ArrayList<>();
+
+        Group(String label) {
+            this.label = label;
+        }
+    }
+
+    final List<Group> groups = new ArrayList<>();
+    DisplayCapture.Subject subject;
+
+    void group(String label, List<?> stacks, GuiContainer gui) {
+        Group group = new Group(label);
+        for (Object entry : stacks) if (entry instanceof ItemStack stack) {
+            FluidStack fluid = StackInfo.getFluid(stack);
+            boolean liquid = fluid != null && !StackInfo.isFluidContainer(stack);
+            group.rows.add(row(stack, liquid ? fluid.amount : stack.stackSize, liquid, false, gui, null));
+        }
+        if (!group.rows.isEmpty()) groups.add(group);
+    }
+
+    static DisplaySnapshot nei(RecipeHandlerRef ref, List<String> text, GuiContainer gui) {
+        IRecipeHandler handler = ref.handler;
+        int i = ref.recipeIndex;
+        DisplaySnapshot page = new DisplaySnapshot("nei", handler.getRecipeName());
+        page.tab = handler.getRecipeTabName();
+        page.index = i + 1;
+        page.total = handler.numRecipes();
+        for (String line : clean(text)) {
+            // Item count, chance and catalyst overlays are already attached to the corresponding slot.
+            if (!line.matches("(?:§.)*(?:[0-9.,]+(?:%|[kKMGTPE]?L?)|NC)")) page.lines.add(line);
+        }
+        if (page.lines.isEmpty()) page.machine(ref);
+        for (PositionedStack p : handler.getIngredientStacks(i)) page.position(page.inputs, p, gui, ref);
+        PositionedStack result = handler.getResultStack(i);
+        if (result != null) page.position(page.outputs, result, gui, ref);
+        for (PositionedStack p : handler.getOtherStacks(i))
+            page.position(result == null ? page.outputs : page.inputs, p, gui, ref);
+        return page;
+    }
+
+    private void position(List<Row> rows, PositionedStack p, GuiContainer gui, RecipeHandlerRef ref) {
+        if (p == null || p.item == null) return;
+        ItemStack stack = p.item;
+        int amount = stack.stackSize, chance = 10000;
+        FluidStack fluid = StackInfo.getFluid(stack);
+        boolean liquid = fluid != null && !StackInfo.isFluidContainer(stack);
+        // Other slots can be consumed (notably furnace fuel). Only mark explicit tool settings.
+        boolean reusable = amount == 0 && !liquid;
+        if (p.getClass()
+            .getName()
+            .equals("gregtech.nei.GTNEIDefaultHandler$FixedPositionedStack")) {
+            try {
+                amount = p.getClass()
+                    .getField("realStackSize")
+                    .getInt(p);
+                chance = p.getClass()
+                    .getField("mChance")
+                    .getInt(p);
+                reusable = (Boolean) p.getClass()
+                    .getMethod("isNotConsumed")
+                    .invoke(p);
+                liquid = (Boolean) p.getClass()
+                    .getMethod("isFluid")
+                    .invoke(p);
+            } catch (ReflectiveOperationException unsupported) {
+                // Retain NEI's generic representation when the optional extension differs.
+            }
+        }
+        Row row = row(stack, liquid && fluid != null ? fluid.amount : amount, liquid, reusable, gui, ref);
+        if (chance > 0 && chance < 10000) row.chance = chance;
+        rows.add(row);
+    }
+}

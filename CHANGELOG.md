@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.24
+
+- Send coordinates, F3 light, WAILA and the last GUI tooltip to Minecraft Sync on the same computer. The optional link needs no server changes.
+- Pin Worklist views, NEI recipes, bookmark pop-ups and tooltips with End. Shift+End clears the pin. Item details and game-rendered icons support inspection on the display.
+
+- Count the shortage for repeated slots only once per recipe. The seven remaining table crafts in the example now correctly show 14 flint and 14 logs.
+
+## Earlier changes
 
 - Hide Thaumcraft research table bonus sparkles by default. Use `B:showBonusAspectSparkle=true` in `config/machineworklist.cfg` to show them. This replaces the beta.20 Java argument.
 

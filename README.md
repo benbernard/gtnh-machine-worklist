@@ -1,6 +1,6 @@
 # GTNH Machine Worklist
 
-[Download and usage guide](https://gtnh-mod.crabanddog.com/) Ã‚Â· [First-run walkthrough](docs/quick-start.md) Ã‚Â· [Changelog](CHANGELOG.md) Ã‚Â· [Releases](https://github.com/benbernard/gtnh-machine-worklist/releases)
+[Download and usage guide](https://gtnh-mod.crabanddog.com/) · [First-run walkthrough](docs/quick-start.md) · [Changelog](CHANGELOG.md) · [Releases](https://github.com/benbernard/gtnh-machine-worklist/releases)
 
 Client-side machine work lists from an existing NEI autocrafting group, targeting GTNH 2.8.4 and NEI 2.8.44-GTNH.
 
@@ -9,9 +9,21 @@ with the Minecraft Sync helper and GTNH 2.8.4. It defaults to off and takes effe
 on the next Prism launch. It covers VisualProspecting ores and underground fluids.
 The helper still syncs maps, waypoints and other profile data when the game closes.
 
+## Second display
+
+With **0.1.0-beta.24** and [Minecraft Sync](https://app.crabanddog.com/#desktop), use a Corsair Xeneon Edge as an extended display. Nothing is needed on the server.
+
+1. **Windows** — Extend the desktop. Set the Edge to Desktop mode in iCUE and close its widget view. Connect USB for touch when using HDMI. In Tablet PC Settings, use Setup to associate touch with the Edge before playing.
+2. **Mac** — In System Settings → Displays, extend the desktop. Choose landscape or portrait. Use the menu bar and keyboard even if the touch controller is unavailable or maps to the wrong screen. A driver that moves the primary pointer can disturb a grabbed mouse.
+3. Open **Minecraft Sync → Worklist display**. Automatic looks for the display name, then 2560×720 or 720×2560. You can select a monitor by hand or choose **Show in a window**. It remembers your choice. A missing display stays hidden until it returns. Choose login or the configured Prism launch hook for startup.
+
+Look at a machine for WAILA. Hover an item for the lower panel. **End** pins the current Worklist view, otherwise the NEI recipe under the pointer (or the first visible one), otherwise the current or last GUI tooltip. In the world it pins WAILA. Press again to replace. **Shift+End** or **Clear** removes the pin. On the separate missing-inputs page End freezes the list, so use Page Down for navigation. Help and plain text pages keep End for scrolling. The picker has no recipe to pin. Close other Worklist dialogs to choose a specific underlying view. Rebind **Freeze on display** under Controls → GTNH Machine Worklist. Tap an item to inspect its tooltip, tap again or elsewhere to dismiss, and drag long panels to scroll. Mouse clicks work in the preview.
+
+Coordinates are block positions at your feet. Light samples match Forge F3 at eye height. Watch **Block** for spawn lighting. **Sky** and **Combined** include daylight and use F3's zero sky subtraction. Set `B:displayLink=false` in `config/machineworklist.cfg` to disable the local link. [Protocol and design](docs/display-link.md) · [Screenshots and test limits](docs/validation.md#second-display)
+
 ## Development status
 
-Beta for GTNH 2.8.4. The automated suite has 88 checks, with CI builds for Windows, Linux, and macOS. Beta.10 prefers bulk intermediates before downstream recipes. Beta.9 adds ingredients and output overflow from open backpack/station storage while preserving bulk transfers. Beta.8 restores bulk readiness for returning crafting tools and removes blanket quiet waits when the grid/cursor is clear. Beta.7 treats reusable programmed circuits as virtual settings and sorts ready machine operations first, largest remaining run count first within ready/waiting groups. Beta.6 adds bounded returned-tool cleanup and waits for inventory to settle before advancing a chain. Beta.5 added remembered navigation, direct Close controls and Tinkers' crafting-station slot handling. Live testing of these new paths is deferred at the user's request. Earlier beta.4 gameplay tests covered multi-stage chains in player, table and backpack grids. See the [returned-tool batching fix](docs/returned-tool-batching.md), [virtual circuit and ordering plan](docs/virtual-circuits-and-machine-order.md), [returned-tool plan](docs/returned-tools-plan.md), [navigation and container plan](docs/remember-position-plan.md), [earlier gameplay audit](docs/final-gameplay-audit.md) and [validation record](docs/validation.md) for exact coverage.
+Beta for GTNH 2.8.4. CI runs the automated suite and builds the mod for Windows, Linux, and macOS. Beta.10 prefers bulk intermediates before downstream recipes. Beta.9 adds ingredients and output overflow from open backpack/station storage while preserving bulk transfers. Beta.8 restores bulk readiness for returning crafting tools and removes blanket quiet waits when the grid/cursor is clear. Beta.7 treats reusable programmed circuits as virtual settings and sorts ready machine operations first, largest remaining run count first within ready/waiting groups. Beta.6 adds bounded returned-tool cleanup and waits for inventory to settle before advancing a chain. Beta.5 added remembered navigation, direct Close controls and Tinkers' crafting-station slot handling. Live testing of these new paths is deferred at the user's request. Earlier beta.4 gameplay tests covered multi-stage chains in player, table and backpack grids. See the [returned-tool batching fix](docs/returned-tool-batching.md), [virtual circuit and ordering plan](docs/virtual-circuits-and-machine-order.md), [returned-tool plan](docs/returned-tools-plan.md), [navigation and container plan](docs/remember-position-plan.md), [earlier gameplay audit](docs/final-gameplay-audit.md) and [validation record](docs/validation.md) for exact coverage.
 
 ## Use
 
