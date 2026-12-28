@@ -19,7 +19,7 @@ With **0.1.0-beta.27** and [Minecraft Sync](https://app.crabanddog.com/#desktop)
 
 **Pages** — Tap the top right arrow for Calculator or the top left for Worklist. In game hold **Left Alt** (left Option on Mac) with **Page Down** or **Page Up**. Sync remembers the page. Horizontal swipes only browse recipes. Flick a list, a long tooltip or the tape to coast. Touch it to stop. Use the mouse wheel or trackpad to scroll.
 
-**Calculator** — Use the keypad or hold Left Alt in game with digits, decimal point, +, −, ×, ÷, parentheses, Backspace, Delete (clear), and = or Enter. Use the number pad or type inside F10 to avoid changing your hotbar. Choose 64-item stacks, whole runs for a target and guaranteed output per run, or liquid volume in litres. Tap a tape result to reuse it. Switching pages preserves the calculation.
+**Calculator** — Use the keypad or hold Left Alt in game with digits, decimal point, +, −, ×, ÷, parentheses, Backspace, Delete (clear), and = or Enter. In the world use the number pad, including its divide key. The main slash key opens chat and the number row changes your hotbar. To use the main keys, type inside F10 (US layout for shifted symbols). Choose 64-item stacks, whole runs for a target and guaranteed output per run, or liquid volume in litres. Tap a tape result to reuse it. Switching pages preserves the calculation.
 
 **Missing** stays beside the Worklist. It scrolls independently and switches from the selected recipe to overall shortages in List. One GT litre equals one Forge mB. From 32,000 L up the display shows whole Large Aluminium Fluid Cells and the exact remainder alongside the total.
 
