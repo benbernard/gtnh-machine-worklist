@@ -37,7 +37,7 @@ public final class DisplayCapture {
     private static final List<List<?>> groups = new ArrayList<>();
     private static final List<String> labels = new ArrayList<>();
     private static List<List<?>> priorGroups = new ArrayList<>();
-    private static DisplaySnapshot chain;
+    private static DisplaySnapshot chain, worklist;
     private static ItemStack hovered, lastStack;
     private static boolean drawn, active;
     private static RecipeHandlerRef recipe;
@@ -142,6 +142,7 @@ public final class DisplayCapture {
         Minecraft mc = Minecraft.getMinecraft();
         boolean changed = world != mc.theWorld;
         if (changed) {
+            worklist = null;
             chain = null;
             last = null;
             lastStack = null;
@@ -153,6 +154,7 @@ public final class DisplayCapture {
             recipe = null;
             recipeScreen = null;
             DisplayIcons.reset();
+            if (online || changed) DisplayIcons.restore(changed);
             if (online && lastStack != null) DisplayIcons.request(last.key, lastStack);
             priorGroups.clear();
             groups.clear();
@@ -160,7 +162,13 @@ public final class DisplayCapture {
             recording = false;
         }
         active = online;
-        if (active) link.update(new Live(mc));
+        if (active) {
+            if (world != null && mc.currentScreen instanceof WorklistScreen screen) {
+                DisplaySnapshot selection = screen.newSelection();
+                if (selection != null) worklist = selection;
+            }
+            link.update(new Live(mc), worklist);
+        }
     }
 
     @SubscribeEvent

@@ -49,6 +49,7 @@ compact JSON after an operation and one space. The app never sends game actions.
 | Operation | Body and meaning |
 | --- | --- |
 | `live` | Complete state. Booleans `joined`, `gui`. While joined, integer feet coordinates `x y z`, `dimension`, `dimensionName`, cardinal `facing`, `block sky combined` in 0–15. Optional `waila` and `tooltip` subjects. Missing WAILA means no visible target. Last tooltip persists until replaced or the world changes. |
+| `worklist` | Last Worklist detail opened in this world, independent of the pin. An empty object clears it. Older receivers acknowledge and ignore it. |
 | `pin` | One subject, structured snapshot or JSON string `"clear"`. A new pin replaces the previous one. Clear is also local to the app. Disconnect and world exit return the app to idle. |
 | `icon` | JSON array of key and base64 pixels. Exactly 48 × 48 straight RGBA bytes, bottom row first. An icon may arrive after its text or be absent. |
 | `ping` | No space or body. Sent after two seconds without a live change. The app times out after six seconds without input. |
@@ -74,6 +75,22 @@ repeating item details or pixels.
   GregTech's extra slot fields supply chance, real amount and consumption.
 * `chain` is a tooltip with optional `subject` and named item `groups` containing
   `label` and `rows`. These come from NEI's custom icon rows.
+
+A `worklist` message extends `recipe` with the group's unfiltered `operations`
+and `overall` shortages using the same item dictionary. The separate `missing`
+rows are this step's external shortages. Input and output amounts already
+cover the remaining runs. `ready` is input readiness, including any planned
+stock. `available` says the handler resolves in NEI. `upstream` names linked
+recipes. Optional `stock` identifies attached or saved storage. `power`
+repeats the nominal tier, EU/t, amperage and seconds line when supported.
+For `crafting`, `batches` and `blockers` describe the current crafting grid.
+
+The client captures detail on selection or recalculation while open. It
+retains one detached snapshot across screen changes, replays it when the
+receiver reconnects and discards it on world change. Up to 512 selection
+stacks stay on the client thread for icon replay after reconnect. A pointer crossing a
+row never replaces the selection. The worker compares references before
+serializing, so moving and looking around do not resend the plan.
 
 ## Capture boundaries
 

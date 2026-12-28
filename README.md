@@ -11,11 +11,15 @@ The helper still syncs maps, waypoints and other profile data when the game clos
 
 ## Second display
 
-With **0.1.0-beta.24** and [Minecraft Sync](https://app.crabanddog.com/#desktop), use a Corsair Xeneon Edge as an extended display. Nothing is needed on the server.
+With **0.1.0-beta.25** and [Minecraft Sync](https://app.crabanddog.com/#desktop), use a Corsair Xeneon Edge as an extended display. Nothing is needed on the server.
 
-1. **Windows** — Extend the desktop. Set the Edge to Desktop mode in iCUE and close its widget view. Connect USB for touch when using HDMI. In Tablet PC Settings, use Setup to associate touch with the Edge before playing.
+1. **Windows** — Choose **Extend** with Win+P. In **iCUE → XENEON EDGE → Screen Setup**, switch **iCUE Widgets** to **Desktop** (or turn off **Show iCUE Widgets**). iCUE can stay open. **Ctrl+Shift+D** is the default mode switch while it runs. If widgets take over again at sign-in, press **Ctrl+Shift+Esc → Startup apps → Corsair iCUE5 Software → Disable**, then quit iCUE from the tray for this session. [Corsair mode guide](https://www.corsair.com/us/en/explorer/diy-builder/accessories/how-to-switch-between-widgets-and-monitor-on-xeneon-edge/) · [Manual](https://www.corsair.com/ca/en/explorer/gamer/monitors/corsair-xeneon-edge/). Connect USB for touch when using HDMI. In Tablet PC Settings, use Setup to associate touch with the Edge before playing.
 2. **Mac** — In System Settings → Displays, extend the desktop. Choose landscape or portrait. Use the menu bar and keyboard even if the touch controller is unavailable or maps to the wrong screen. A driver that moves the primary pointer can disturb a grabbed mouse.
 3. Open **Minecraft Sync → Worklist display**. Automatic looks for the display name, then 2560×720 or 720×2560. You can select a monitor by hand or choose **Show in a window**. It remembers your choice. A missing display stays hidden until it returns. Choose login or the configured Prism launch hook for startup.
+
+Open a Worklist recipe with a click or Enter. The last opened detail stays alongside your position, light, WAILA and last tooltip when you return to play. Opening another detail replaces it. **List** shows the group's remaining operations and shortages in that space. Tap **Recipe** to return.
+
+Read the quantities as totals for the remaining runs. The gauge shows how many have inputs ready in the plan. Reopen the detail to refresh it after working elsewhere. Power and duration are recipe values where known. A storage location identifies stock. The mod cannot locate a built machine or measure its operating progress remotely. Aim at the machine to see its actual WAILA status.
 
 Look at a machine for WAILA. Hover an item for the lower panel. **End** pins the current Worklist view, otherwise the NEI recipe under the pointer (or the first visible one), otherwise the current or last GUI tooltip. In the world it pins WAILA. Press again to replace. **Shift+End** or **Clear** removes the pin. On the separate missing-inputs page End freezes the list, so use Page Down for navigation. Help and plain text pages keep End for scrolling. The picker has no recipe to pin. Close other Worklist dialogs to choose a specific underlying view. Rebind **Freeze on display** under Controls → GTNH Machine Worklist. Tap an item to inspect its tooltip, tap again or elsewhere to dismiss, and drag long panels to scroll. Mouse clicks work in the preview.
 

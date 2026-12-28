@@ -1298,6 +1298,19 @@ public class NeiChainIntegrationTest {
                         .equals(row.circuit) && row.reusable));
         assertEquals(8, detail.missing.get(0).amount);
         assertEquals(12, detail.outputs.get(0).amount);
+        detail.includePlan(step, Collections.singletonList(step), plan.missingMaterials, null);
+        assertEquals(
+            12,
+            detail.inputs.stream()
+                .filter(row -> !row.reusable)
+                .findFirst()
+                .get().amount);
+        assertEquals(8, detail.overall.get(0).amount);
+        assertEquals(4, detail.operations.get(0).ready);
+        assertEquals(12, detail.operations.get(0).outputs.get(0).amount);
+        assertEquals(3, detail.items.size());
+        assertTrue(detail.available);
+        assertFalse(detail.crafting);
         DisplaySnapshot missing = DisplaySnapshot
             .worklist("Machines", Collections.singletonList(step), null, plan.missingMaterials, true, null);
         assertTrue(missing.operations.isEmpty());
