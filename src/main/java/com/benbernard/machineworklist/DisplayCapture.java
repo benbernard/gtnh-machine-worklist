@@ -159,6 +159,7 @@ public final class DisplayCapture {
             visit.clear();
             DisplayIcons.reset();
             if (online || changed) DisplayIcons.restore(changed);
+            if (online && world != null) DisplayIcons.requestCell();
             if (online && lastStack != null) DisplayIcons.request(last.key, lastStack);
             priorGroups.clear();
             groups.clear();
@@ -320,8 +321,7 @@ public final class DisplayCapture {
         if (!active || key == Keyboard.KEY_NONE) return false;
         if (key != freeze.getKeyCode()) {
             if (!Keyboard.isKeyDown(Keyboard.KEY_LMENU)) return false;
-            String command = key == Keyboard.KEY_LEFT ? "newer"
-                : key == Keyboard.KEY_RIGHT ? "older" : key == Keyboard.KEY_HOME ? "newest" : null;
+            String command = DisplayKeys.command(key, GuiScreen.isShiftKeyDown());
             if (command == null) return false;
             if (!Keyboard.isRepeatEvent()) link.history(command);
             return true;

@@ -53,6 +53,19 @@ final class DisplayIcons {
         else selection.forEach(DisplayIcons::request);
     }
 
+    static void requestCell() {
+        try {
+            Class<?> list = Class.forName("gregtech.api.enums.ItemList");
+            Object cell = list.getField("Large_Fluid_Cell_Aluminium")
+                .get(null);
+            ItemStack stack = (ItemStack) list.getMethod("get", long.class, Object[].class)
+                .invoke(cell, 1L, new Object[0]);
+            if (stack != null) request("worklist:aluminium_cell", stack);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException unavailable) {
+            // Other packs can use the same display without GregTech or this cell.
+        }
+    }
+
     static void request(String key, ItemStack stack) {
         if (capturing != null && !failed && capturing.size() < 512) capturing.put(key, stack.copy());
         if (!failed && !sent.contains(key) && pending.size() < 512 && !pending.containsKey(key))

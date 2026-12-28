@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.27
+
+- Add Left Alt page controls and calculator input for the matching Sync update. The companion adds momentum scrolling, a separate missing-input column and a calculator with reusable results.
+- Supply the optional Large Aluminium Fluid Cell icon for exact 32,000 L breakdowns.
+
 ## 0.1.0-beta.26
 
 - Send opened Worklist recipes and viewed NEI recipes to Sync's 32-entry local history. Browse with swipes, mouse buttons or Left Alt with the arrow keys and Home.

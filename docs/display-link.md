@@ -49,6 +49,7 @@ compact JSON after an operation and one space. The app never sends game actions.
 | Operation | Body and meaning |
 | --- | --- |
 | `live` | Complete state. Booleans `joined`, `gui`. While joined, integer feet coordinates `x y z`, `dimension`, `dimensionName`, cardinal `facing`, `block sky combined` in 0–15. Optional `waila` and `tooltip` subjects. Missing WAILA means no visible target. Last tooltip persists until replaced or the world changes. |
+| `control` | A JSON string selected by a Left Alt chord. `worklist` and `calculator` select pages. The calculator accepts single digits, `.`, `+`, `-`, `*`, `/`, `(`, `)`, `=`, `erase` or `clear`. No raw typing. Uses the bounded history queue in order. |
 | `history` | A one-run recipe snapshot or the JSON string `"older"`, `"newer"` or `"newest"`. Ignored by older receivers. |
 | `worklist` | Last Worklist detail opened in this world, independent of the pin. An empty object clears it. Older receivers acknowledge and ignore it. |
 | `pin` | One subject, structured snapshot or JSON string `"clear"`. A new pin replaces the previous one. Clear is also local to the app. Disconnect and world exit return the app to idle. |
@@ -92,6 +93,19 @@ receiver reconnects and discards it on world change. Up to 512 selection
 stacks stay on the client thread for icon replay after reconnect. A pointer crossing a
 row never replaces the selection. The worker compares references before
 serializing, so moving and looking around do not resend the plan.
+
+### Quantities and calculator
+
+In GTNH 2.8.4 the Forge fluid amount in mB is also the GregTech litre count.
+The installed gregtech-5.09.51.482 `MetaGeneratedItem01.setAllFluidContainerStats`
+assigns 32,000 to `Large_Fluid_Cell_Aluminium` (Large Aluminium Fluid Cell).
+The game can supply its rendered icon as `worklist:aluminium_cell` on joining.
+The display divides litres by 32,000 with integer remainder, with no conversion
+to SI millilitres. For example, 100,000 L is three cells plus 4,000 L.
+The calculator uses a 64-item stack explicitly, as in the upper bound in
+`CraftingAvailability`. Some items stack lower. For a guaranteed positive yield
+the target divided by yield rounds up, as in `WorklistPlan`'s remaining-batch
+calculation. This is not a prediction for chance outputs.
 
 ### Recipe history
 

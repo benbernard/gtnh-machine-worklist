@@ -11,11 +11,17 @@ The helper still syncs maps, waypoints and other profile data when the game clos
 
 ## Second display
 
-With **0.1.0-beta.26** and [Minecraft Sync](https://app.crabanddog.com/#desktop), use a Corsair Xeneon Edge as an extended display. Nothing is needed on the server.
+With **0.1.0-beta.27** and [Minecraft Sync](https://app.crabanddog.com/#desktop), use a Corsair Xeneon Edge as an extended display. Nothing is needed on the server.
 
 1. **Windows** — Choose **Extend** with Win+P. In **iCUE → XENEON EDGE → Screen Setup**, switch **iCUE Widgets** to **Desktop** (or turn off **Show iCUE Widgets**). iCUE can stay open. **Ctrl+Shift+D** is the default mode switch while it runs. If widgets take over again at sign-in, press **Ctrl+Shift+Esc → Startup apps → Corsair iCUE5 Software → Disable**, then quit iCUE from the tray for this session. [Corsair mode guide](https://www.corsair.com/us/en/explorer/diy-builder/accessories/how-to-switch-between-widgets-and-monitor-on-xeneon-edge/) · [Manual](https://www.corsair.com/ca/en/explorer/gamer/monitors/corsair-xeneon-edge/). Connect USB for touch when using HDMI. In Tablet PC Settings, use Setup to associate touch with the Edge before playing.
 2. **Mac** — In System Settings → Displays, extend the desktop. Choose landscape or portrait. Use the menu bar and keyboard even if the touch controller is unavailable or maps to the wrong screen. A driver that moves the primary pointer can disturb a grabbed mouse.
 3. Open **Minecraft Sync → Worklist display**. Automatic looks for the display name, then 2560×720 or 720×2560. You can select a monitor by hand or choose **Show in a window**. It remembers your choice. A missing display stays hidden until it returns. Choose login or the configured Prism launch hook for startup.
+
+**Pages** — Tap the top right arrow for Calculator or the top left for Worklist. In game hold **Left Alt** (left Option on Mac) with **Page Down** or **Page Up**. Sync remembers the page. Horizontal swipes only browse recipes. Flick a list, a long tooltip or the tape to coast. Touch it to stop. Use the mouse wheel or trackpad to scroll.
+
+**Calculator** — Use the keypad or hold Left Alt in game with digits, decimal point, +, −, ×, ÷, parentheses, Backspace, Delete (clear), and = or Enter. In the world use the number pad, including its divide key. The main slash key opens chat and the number row changes your hotbar. To use the main keys, type inside F10 (US layout for shifted symbols). Choose 64-item stacks, whole runs for a target and guaranteed output per run, or liquid volume in litres. Tap a tape result to reuse it. Switching pages preserves the calculation.
+
+**Missing** stays beside the Worklist. It scrolls independently and switches from the selected recipe to overall shortages in List. One GT litre equals one Forge mB. From 32,000 L up the display shows whole Large Aluminium Fluid Cells and the exact remainder alongside the total.
 
 **Recipe history** keeps the last 32 recipes on this computer across restarts. Open a Worklist detail or view an NEI crafting or usage page, including a recipe pop-up over a bookmark. Pause for 0.3 seconds on an NEI recipe or pin it with End. The first visible recipe is the default on a new page. Point at another to select it. Moving through a gap leaves history alone. Consecutive repeats take one spot. Plain item hovers and WAILA stay available through End.
 

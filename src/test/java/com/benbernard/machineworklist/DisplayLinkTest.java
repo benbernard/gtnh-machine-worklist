@@ -17,6 +17,7 @@ import java.util.Collections;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.lwjgl.input.Keyboard;
 
 public class DisplayLinkTest {
 
@@ -86,6 +87,17 @@ public class DisplayLinkTest {
                 link.history("older");
                 assertEquals("history \"older\"", in.readLine());
                 out.println("ok");
+                assertNull(DisplayKeys.command(Keyboard.KEY_W, false));
+                link.history(DisplayKeys.command(Keyboard.KEY_NEXT, false));
+                link.history(DisplayKeys.command(Keyboard.KEY_NUMPAD6, false));
+                link.history(DisplayKeys.command(Keyboard.KEY_EQUALS, true));
+                link.history(DisplayKeys.command(Keyboard.KEY_1, false));
+                link.history(DisplayKeys.command(Keyboard.KEY_RETURN, false));
+                link.history(DisplayKeys.command(Keyboard.KEY_PRIOR, false));
+                for (String key : Arrays.asList("calculator", "6", "+", "1", "=", "worklist")) {
+                    assertEquals("control " + new com.google.gson.Gson().toJson(key), in.readLine());
+                    out.println("ok");
+                }
                 link.update(Collections.singletonMap("x", 50000), null);
                 link.freeze("clear");
                 assertEquals("worklist {}", in.readLine());
