@@ -32,6 +32,23 @@ public class DisplayLinkTest {
                     .asList("§aPress¤¤a1§h", "¤¦a{progress,20,100}§lReady", "§xhandler:33", "¤¥a", "¤¦a{icon,stack}")));
     }
 
+    @Test
+    public void onlySettledRecipesCountAndGapsDoNotReopenTheFirstRow() {
+        RecipeVisit visits = new RecipeVisit();
+        Object screen = new Object(), handler = new Object();
+        assertFalse(visits.observe(screen, handler, 0, 0, false, 0));
+        assertTrue(visits.observe(screen, handler, 0, 0, false, 350000000L));
+        assertFalse(visits.observe(screen, handler, 0, 1, true, 400000000L));
+        assertFalse(visits.observe(screen, handler, 0, 2, true, 500000000L));
+        assertTrue(visits.observe(screen, handler, 0, 2, true, 850000000L));
+        assertFalse(visits.observe(screen, handler, 0, 0, false, 900000000L));
+        assertFalse(visits.observe(screen, handler, 0, 0, false, 1500000000L));
+        assertFalse(visits.observe(screen, handler, 0, 0, true, 1600000000L));
+        assertTrue(visits.observe(screen, handler, 0, 0, true, 2000000000L));
+        assertFalse(visits.observe(screen, handler, 3, 3, false, 2100000000L));
+        assertTrue(visits.observe(screen, handler, 3, 3, false, 2600000000L));
+    }
+
     @Test(timeout = 15000)
     public void stalledReaderGetsNewestStateAndPinAndReplacementAppRediscovers() throws Exception {
         Path endpoint = directory.getRoot()
@@ -60,6 +77,14 @@ public class DisplayLinkTest {
                 assertEquals("worklist \"plan50000\"", in.readLine());
                 out.println("ok");
                 assertEquals("pin \"pin50000\"", in.readLine());
+                for (int i = 0; i < 36; i++) link.history(Collections.singletonMap("index", i));
+                out.println("ok");
+                for (int i = 4; i < 36; i++) {
+                    assertEquals("history {\"index\":" + i + "}", in.readLine());
+                    out.println("ok");
+                }
+                link.history("older");
+                assertEquals("history \"older\"", in.readLine());
                 out.println("ok");
                 link.update(Collections.singletonMap("x", 50000), null);
                 link.freeze("clear");

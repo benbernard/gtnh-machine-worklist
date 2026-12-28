@@ -11,7 +11,7 @@ updater and two more native releases. Both builds already include Pillow. It
 lays out the text at the monitor's backing resolution and repaints on changes.
 Win32 and AppKit own placement and activation. Only the small item icons come
 from the game's renderer. One replaceable pin leaves room for readable text,
-large touch targets and the last tooltip under WAILA.
+large touch targets and a swipeable recipe history. WAILA and hover subjects remain available for pinning.
 
 Corsair describes [custom HTML, CSS and JavaScript widgets](https://www.corsair.com/us/en/explorer/diy-builder/accessories/how-to-create-a-custom-widget-for-the-xeneon-edge/)
 and [iFrame views](https://www.corsair.com/us/en/explorer/gamer/monitors/things-you-can-do-in-icue-with-the-xeneon-edge/).
@@ -49,6 +49,7 @@ compact JSON after an operation and one space. The app never sends game actions.
 | Operation | Body and meaning |
 | --- | --- |
 | `live` | Complete state. Booleans `joined`, `gui`. While joined, integer feet coordinates `x y z`, `dimension`, `dimensionName`, cardinal `facing`, `block sky combined` in 0–15. Optional `waila` and `tooltip` subjects. Missing WAILA means no visible target. Last tooltip persists until replaced or the world changes. |
+| `history` | A one-run recipe snapshot or the JSON string `"older"`, `"newer"` or `"newest"`. Ignored by older receivers. |
 | `worklist` | Last Worklist detail opened in this world, independent of the pin. An empty object clears it. Older receivers acknowledge and ignore it. |
 | `pin` | One subject, structured snapshot or JSON string `"clear"`. A new pin replaces the previous one. Clear is also local to the app. Disconnect and world exit return the app to idle. |
 | `icon` | JSON array of key and base64 pixels. Exactly 48 × 48 straight RGBA bytes, bottom row first. An icon may arrive after its text or be absent. |
@@ -91,6 +92,27 @@ receiver reconnects and discards it on world change. Up to 512 selection
 stacks stay on the client thread for icon replay after reconnect. A pointer crossing a
 row never replaces the selection. The worker compares references before
 serializing, so moving and looking around do not resend the plan.
+
+### Recipe history
+
+Recipe views and navigation commands share a 32-event FIFO. The sender
+drains up to four per cycle, dropping the oldest on overflow. The client
+records a Worklist detail on entry or selection change. Stock recalculations
+only update the plan. A resolved handler provides the same slots as an NEI
+pin. With no usable handler the bookmarked factors give per-run amounts.
+For NEI the render hook waits until the last widget has drawn and captures
+the pointed recipe after 300 ms. Before a selection on a new page the
+first visible widget is the default. Gaps after selection do not count.
+End also records an explicit NEI pin without waiting.
+The optional `power` field holds the nominal machine values alongside any
+rendered conditions. History never needs a group's stock, location or queue.
+
+Sync keeps 32 recent recipes in the user's local `.machineworklist` folder.
+Only recipe data and available icons are persisted. Adjacent identical
+recipes share one entry. Browsing older entries holds the selection as new
+ones arrive, stopping at the oldest retained entry if it ages out. The newest
+position resumes following. Left Alt with Right, Left or Home sends older,
+newer or newest from Minecraft without focusing the panel.
 
 ## Capture boundaries
 

@@ -41,6 +41,9 @@ public final class DisplayCapture {
     private static ItemStack hovered, lastStack;
     private static boolean drawn, active;
     private static RecipeHandlerRef recipe;
+    private static final RecipeVisit visit = new RecipeVisit();
+    private static int firstVisible;
+    private static boolean pointed;
     private static GuiScreen recipeScreen;
     private static List<String> text;
     private static boolean recording, drawingSlot;
@@ -153,6 +156,7 @@ public final class DisplayCapture {
             hovered = null;
             recipe = null;
             recipeScreen = null;
+            visit.clear();
             DisplayIcons.reset();
             if (online || changed) DisplayIcons.restore(changed);
             if (online && lastStack != null) DisplayIcons.request(last.key, lastStack);
@@ -164,7 +168,7 @@ public final class DisplayCapture {
         active = online;
         if (active) {
             if (world != null && mc.currentScreen instanceof WorklistScreen screen) {
-                DisplaySnapshot selection = screen.newSelection();
+                DisplaySnapshot selection = screen.newSelection(link);
                 if (selection != null) worklist = selection;
             }
             link.update(new Live(mc), worklist);
@@ -185,6 +189,7 @@ public final class DisplayCapture {
             hover = null;
         } else {
             finishTooltip();
+            finishRecipe();
             if (!drawn) target = null;
             long iconStart = PROFILE ? System.nanoTime() : 0;
             if (DisplayIcons.render(link) && PROFILE) {
@@ -193,6 +198,21 @@ public final class DisplayCapture {
             }
         }
         if (PROFILE) renderNanos += System.nanoTime() - before;
+    }
+
+    // Wait for all the widgets and the handler's text. Use the same choice as End.
+    private static void finishRecipe() {
+        if (recipe == null || recipeScreen != Minecraft.getMinecraft().currentScreen) {
+            visit.clear();
+            return;
+        }
+        if (!visit.observe(recipeScreen, recipe.handler, firstVisible, recipe.recipeIndex, pointed, System.nanoTime()))
+            return;
+        try {
+            link.history(DisplaySnapshot.nei(recipe, text, (GuiContainer) recipeScreen));
+        } catch (RuntimeException unsupportedProvider) {
+            // Unsupported third-party pages should not break rendering or retry on every frame.
+        }
     }
 
     public static void waila(Object columns, Object value) {
@@ -272,6 +292,8 @@ public final class DisplayCapture {
         RecipeHandlerRef ref = widget.getRecipeHandlerRef();
         if (screen instanceof GuiRecipe<?>page
             && (ref.handler != page.getHandler() || (recipe != null && !widget.contains(x, y)))) return;
+        if (recipe == null || !(screen instanceof GuiRecipe<?>)) firstVisible = ref.recipeIndex;
+        pointed = !(screen instanceof GuiRecipe<?>) || widget.contains(x, y);
         recipeScreen = screen;
         recipe = ref;
         text = new ArrayList<>();
@@ -295,7 +317,15 @@ public final class DisplayCapture {
     }
 
     static boolean key(int key) {
-        if (!active || key == Keyboard.KEY_NONE || key != freeze.getKeyCode()) return false;
+        if (!active || key == Keyboard.KEY_NONE) return false;
+        if (key != freeze.getKeyCode()) {
+            if (!Keyboard.isKeyDown(Keyboard.KEY_LMENU)) return false;
+            String command = key == Keyboard.KEY_LEFT ? "newer"
+                : key == Keyboard.KEY_RIGHT ? "older" : key == Keyboard.KEY_HOME ? "newest" : null;
+            if (command == null) return false;
+            if (!Keyboard.isRepeatEvent()) link.history(command);
+            return true;
+        }
         GuiScreen screen = Minecraft.getMinecraft().currentScreen;
         if (screen instanceof InformationScreen page && !page.missingInputs && !GuiScreen.isShiftKeyDown())
             return false;
@@ -307,7 +337,9 @@ public final class DisplayCapture {
             if (gui instanceof WorklistScreen list)
                 link.freeze(list.displaySnapshot(screen instanceof InformationScreen info && info.missingInputs));
         } else if (screen instanceof GuiContainer container && screen == recipeScreen && recipe != null) {
-            link.freeze(DisplaySnapshot.nei(recipe, text, container));
+            DisplaySnapshot page = DisplaySnapshot.nei(recipe, text, container);
+            link.history(page);
+            link.freeze(page);
         } else {
             Object item = screen == null ? target : chain != null ? chain : last;
             if (item != null) link.freeze(item);

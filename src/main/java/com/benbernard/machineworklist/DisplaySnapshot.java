@@ -134,12 +134,17 @@ final class DisplaySnapshot {
     }
 
     private void materials(List<Row> rows, List<BookmarkItem> materials, WorklistPlan.Step step, GuiContainer gui) {
+        materials(rows, materials, step, gui, false);
+    }
+
+    private void materials(List<Row> rows, List<BookmarkItem> materials, WorklistPlan.Step step, GuiContainer gui,
+        boolean perRun) {
         for (BookmarkItem item : materials) {
             boolean reusable = item.factor == 0 || (step != null && step.reusableInputs.contains(item));
             rows.add(
                 row(
                     item.itemStack,
-                    item.amount,
+                    perRun ? item.factor : item.amount,
                     StackInfo.getFluid(item.itemStack) != null && !StackInfo.isFluidContainer(item.itemStack),
                     reusable,
                     gui,
@@ -221,7 +226,7 @@ final class DisplaySnapshot {
             while (tier < tiers.length - 1 && Math.abs((long) eu) > amps * (8L << (tier * 2))) tier++;
             power = tiers[tier] + " · " + eu + " EU/t · " + amps + " A · " + (ticks / 20.0) + " s";
             lines.add(power);
-        } catch (ReflectiveOperationException unsupported) {
+        } catch (ReflectiveOperationException | RuntimeException unsupported) {
             // Non-GregTech handlers have no shared power fields.
         }
     }
@@ -249,6 +254,20 @@ final class DisplaySnapshot {
         if (!group.rows.isEmpty()) groups.add(group);
     }
 
+    // History describes one run. Worklist input/output amounts are totals over the remaining plan.
+    static DisplaySnapshot history(WorklistPlan.Step step, GuiContainer gui) {
+        RecipeHandlerRef ref = RecipeHandlerRef.of(step.id);
+        if (ref != null) {
+            DisplaySnapshot page = nei(ref, java.util.Collections.emptyList(), gui);
+            if (!page.outputs.isEmpty()) return page;
+        }
+        DisplaySnapshot page = new DisplaySnapshot("recipe", step.machine);
+        page.lines.addAll(step.notes);
+        page.materials(page.inputs, step.inputs, step, gui, true);
+        page.materials(page.outputs, step.outputs, null, gui, true);
+        return page;
+    }
+
     static DisplaySnapshot nei(RecipeHandlerRef ref, List<String> text, GuiContainer gui) {
         IRecipeHandler handler = ref.handler;
         int i = ref.recipeIndex;
@@ -260,7 +279,10 @@ final class DisplaySnapshot {
             // Item count, chance and catalyst overlays are already attached to the corresponding slot.
             if (!line.matches("(?:§.)*(?:[0-9.,]+(?:%|[kKMGTPE]?L?)|NC)")) page.lines.add(line);
         }
-        if (page.lines.isEmpty()) page.machine(ref);
+        int rendered = page.lines.size();
+        page.machine(ref);
+        // Preserve handler text on the pinned page. History also has nominal power if available.
+        if (rendered > 0 && page.power != null) page.lines.remove(rendered);
         for (PositionedStack p : handler.getIngredientStacks(i)) page.position(page.inputs, p, gui, ref);
         PositionedStack result = handler.getResultStack(i);
         if (result != null) page.position(page.outputs, result, gui, ref);

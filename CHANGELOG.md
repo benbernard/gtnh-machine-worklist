@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.26
+
+- Send opened Worklist recipes and viewed NEI recipes to Sync's 32-entry local history. Browse with swipes, mouse buttons or Left Alt with the arrow keys and Home.
+- Keep the Worklist, light, position and independent pins on screen. The history replaces live WAILA and the last hover panel. End can still pin either subject.
+
 ## 0.1.0-beta.25
 
 - Keep the last opened Worklist recipe alongside the live readouts and independent End pin in Minecraft Sync. Review remaining quantities, input readiness, blockers and the full group on the display.

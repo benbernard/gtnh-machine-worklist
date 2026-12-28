@@ -1311,6 +1311,11 @@ public class NeiChainIntegrationTest {
         assertEquals(3, detail.items.size());
         assertTrue(detail.available);
         assertFalse(detail.crafting);
+        DisplaySnapshot seen = DisplaySnapshot.history(step, null);
+        assertEquals(1, seen.outputs.get(0).amount);
+        assertEquals(step.machine, seen.title);
+        assertTrue(seen.operations.isEmpty());
+        assertTrue(seen.missing.isEmpty());
         DisplaySnapshot missing = DisplaySnapshot
             .worklist("Machines", Collections.singletonList(step), null, plan.missingMaterials, true, null);
         assertTrue(missing.operations.isEmpty());

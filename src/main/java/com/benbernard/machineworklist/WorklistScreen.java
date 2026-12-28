@@ -107,12 +107,19 @@ public class WorklistScreen extends WorklistGui {
     // refresh replaces the step when stock changes. Leaving detail keeps the last detached snapshot.
     private WorklistPlan.Step displayed;
 
-    DisplaySnapshot newSelection() {
+    DisplaySnapshot newSelection(DisplayLink link) {
         if (selected == null || error != null) {
             displayed = null;
             return null;
         }
         if (selected == displayed) return null;
+        if (displayed == null || !selected.id.equals(displayed.id)) {
+            try {
+                link.history(DisplaySnapshot.history(selected, rootContainer()));
+            } catch (RuntimeException unsupportedProvider) {
+                // A broken handler cannot interrupt the normal Worklist view.
+            }
+        }
         displayed = selected;
         return DisplayIcons.capture(this);
     }
