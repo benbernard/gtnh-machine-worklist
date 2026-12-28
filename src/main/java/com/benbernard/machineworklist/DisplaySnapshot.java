@@ -226,7 +226,7 @@ final class DisplaySnapshot {
             while (tier < tiers.length - 1 && Math.abs((long) eu) > amps * (8L << (tier * 2))) tier++;
             power = tiers[tier] + " · " + eu + " EU/t · " + amps + " A · " + (ticks / 20.0) + " s";
             lines.add(power);
-        } catch (ReflectiveOperationException unsupported) {
+        } catch (ReflectiveOperationException | RuntimeException unsupported) {
             // Non-GregTech handlers have no shared power fields.
         }
     }
