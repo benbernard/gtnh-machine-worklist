@@ -96,8 +96,11 @@ public final class WorklistPlan {
             if (!name.equals("ShapedRecipeHandler") && !name.equals("ShapelessRecipeHandler")) continue;
             for (int index = 0; index < handler.numRecipes(); index++) {
                 codechicken.nei.recipe.Recipe recipe = codechicken.nei.recipe.Recipe.of(handler, index);
-                if (!StackGuard.read(target, () -> recipe.getResult() != null && recipe.getResult()
-                    .isItemEqual(target), false)) continue;
+                if (!StackGuard.read(
+                    target,
+                    () -> recipe.getResult() != null && recipe.getResult()
+                        .isItemEqual(target),
+                    false)) continue;
                 List<BookmarkItem> items = new ArrayList<>();
                 for (codechicken.nei.recipe.Recipe.RecipeIngredient input : recipe.getIngredients()) items.add(
                     BookmarkItem
