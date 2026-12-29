@@ -1492,7 +1492,11 @@ public class NeiChainIntegrationTest {
             // Without a display the snapshot stays text and nothing is drawn.
             RecipePicture.output = null;
             assertNull(DisplaySnapshot.nei(ref, Collections.emptyList(), null).picture);
-            RecipePicture.output = (id, width, height, rgba) -> sent.add(id + " " + width + "x" + height);
+            String[] dropped = { null };
+            RecipePicture.output = (id, width, height, rgba) -> {
+                sent.add(id + " " + width + "x" + height);
+                return dropped[0];
+            };
             RecipePicture.painter = picture -> {
                 painted[0]++;
                 return new byte[picture.width() * picture.scale() * picture.height * picture.scale() * 4];
@@ -1531,6 +1535,22 @@ public class NeiChainIntegrationTest {
             assertEquals(2, painted[0]);
             assertEquals(2, sent.size());
 
+            // A stalled display made room by dropping this picture: the next snapshot sends it again.
+            MachineRecipeHandler later = new MachineRecipeHandler(new ItemStack(Items.emerald));
+            dropped[0] = page.picture.id;
+            assertNotNull(
+                DisplaySnapshot
+                    .nei(codechicken.nei.recipe.RecipeHandlerRef.of(later, 0), Collections.emptyList(), null).picture);
+            dropped[0] = null;
+            assertEquals(3, sent.size());
+            assertEquals(page.picture.id, DisplaySnapshot.nei(ref, Collections.emptyList(), null).picture.id);
+            assertEquals(4, sent.size());
+            assertEquals(sent.get(0), sent.get(3));
+            DisplaySnapshot.nei(ref, Collections.emptyList(), null);
+            assertEquals(4, sent.size());
+
+            int before = painted[0], queued = sent.size();
+
             // A handler that cannot draw is tried once. Its recipes keep their rows.
             MachineRecipeHandler odd = new MachineRecipeHandler(new ItemStack(Items.diamond));
             codechicken.nei.recipe.RecipeHandlerRef broken = codechicken.nei.recipe.RecipeHandlerRef.of(odd, 0);
@@ -1543,8 +1563,8 @@ public class NeiChainIntegrationTest {
             assertEquals(1, text.outputs.size());
             assertNull(DisplaySnapshot.nei(broken, Collections.emptyList(), null).picture);
             assertNull(RecipePicture.of(broken));
-            assertEquals(3, painted[0]);
-            assertEquals(2, sent.size());
+            assertEquals(before + 1, painted[0]);
+            assertEquals(queued, sent.size());
             // Other handlers are unaffected, and so is a later world.
             RecipePicture.painter = picture -> new byte[picture.width() * picture.scale()
                 * picture.height

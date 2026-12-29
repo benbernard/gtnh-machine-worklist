@@ -72,10 +72,14 @@ final class DisplayLink implements Runnable {
     // A few megabytes each, and only until the worker compresses them.
     private final ConcurrentLinkedDeque<Picture> pictures = new ConcurrentLinkedDeque<>();
 
-    /** Call before publishing the snapshot that names this picture. */
-    void picture(String id, int width, int height, byte[] rgba) {
+    /**
+     * Call before publishing the snapshot that names this picture. Returns the id of the picture a stalled
+     * display made room with, which it never received, or null.
+     */
+    String picture(String id, int width, int height, byte[] rgba) {
         pictures.addLast(new Picture(id, width, height, rgba));
-        if (pictures.size() > 6) pictures.pollFirst();
+        Picture dropped = pictures.size() > 6 ? pictures.pollFirst() : null;
+        return dropped == null ? null : dropped.id;
     }
 
     boolean iconReady() {

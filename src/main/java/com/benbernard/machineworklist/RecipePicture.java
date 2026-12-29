@@ -48,7 +48,8 @@ final class RecipePicture {
 
     interface Output {
 
-        void picture(String id, int width, int height, byte[] rgba);
+        /** Returns the id of an older picture this one pushed out of a full queue, or null. */
+        String picture(String id, int width, int height, byte[] rgba);
     }
 
     static Painter painter = picture -> offscreen(picture, picture.width);
@@ -298,7 +299,8 @@ final class RecipePicture {
 
     /** The picture on a transparent canvas this many GUI pixels wide, at the picture's scale. */
     private static byte[] offscreen(RecipePicture picture, int canvas) {
-        if (!OpenGlHelper.isFramebufferEnabled()) throw new IllegalStateException("No framebuffer support");
+        // Not the handler's fault: the display gets text, and the in-game picture needs no buffer.
+        if (!OpenGlHelper.isFramebufferEnabled()) return null;
         int w = canvas * picture.scale, h = picture.height * picture.scale;
         int previous = GL11.glGetInteger(0x8ca6);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
@@ -364,8 +366,10 @@ final class RecipePicture {
             return false;
         }
         if (rgba == null || rgba.length != width * scale * height * scale * 4) return false;
-        out.picture(id, width * scale, height * scale, rgba);
+        String dropped = out.picture(id, width * scale, height * scale, rgba);
         sent.add(id);
+        // The display never saw that one. Its next snapshot sends it again.
+        if (dropped != null) sent.remove(dropped);
         if (sent.size() > 256) sent.remove(
             sent.iterator()
                 .next());

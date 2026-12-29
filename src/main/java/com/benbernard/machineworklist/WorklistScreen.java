@@ -367,7 +367,17 @@ public class WorklistScreen extends WorklistGui {
                     0xa9b7cb));
             else if (selected.reusableInputs.contains(input))
                 quantities.add(new Quantity(input, "Not consumed: " + itemName(input.itemStack), 0xa9b7cb));
-            else quantities.add(new Quantity(input, "In: " + quantity(input, input.amount), 0xffffff));
+            else {
+                // The picture has no room for shortages. Each short input says so on its own row.
+                long shortfall = 0;
+                for (BookmarkItem missing : selected.unresolvedInputs)
+                    if (WorklistPlan.matchesInput(input, missing)) shortfall += missing.amount;
+                quantities.add(
+                    new Quantity(
+                        input,
+                        "In: " + quantity(input, input.amount) + (shortfall > 0 ? " / short " + shortfall : ""),
+                        shortfall > 0 ? 0xe9bd72 : 0xffffff));
+            }
         }
         for (BookmarkItem output : selected.outputs) {
             Integer chance = odds

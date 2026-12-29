@@ -15,6 +15,7 @@ by-products (six runs) and a Shapeless Crafting recipe (two runs).
 
 Each recipe was opened in the Worklist. The game drew NEI's own handler page
 with a hover tooltip per slot, and the totals for the remaining runs under it.
+An input the plan cannot supply is amber and ends with its shortfall.
 **V** switched to the text rows and back. The display showed the same picture
 in the Recipes pane and, after `‹ Recipe`, in the Worklist pane, with run
 totals beside it. Tapping the view switch flipped both panes to text; pressing
@@ -38,6 +39,10 @@ NEI first built a handler. Between recipe changes the display hook cost about
 the display connected, under software rendering throughout.
 No handler failed to draw. A physical Edge and a hardware GPU were not
 measured here.
+
+With `fboEnable:false` the same client kept the picture in the Worklist and
+sent the display its text rows, without a warning in the log. The frame is not
+widened in that mode, so GregTech's longest footer line runs past it.
 
 ### Beta.27 page controls
 
