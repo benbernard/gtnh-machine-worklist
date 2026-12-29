@@ -365,18 +365,22 @@ public class WorklistScreen extends WorklistGui {
                     input,
                     "Circuit " + StackGuard.damage(input.itemStack) + " (machine setting, not consumed)",
                     0xa9b7cb));
-            else if (selected.reusableInputs.contains(input))
-                quantities.add(new Quantity(input, "Not consumed: " + itemName(input.itemStack), 0xa9b7cb));
             else {
                 // The picture has no room for shortages. Each short input says so on its own row.
                 long shortfall = 0;
                 for (BookmarkItem missing : selected.unresolvedInputs)
                     if (WorklistPlan.matchesInput(input, missing)) shortfall += missing.amount;
-                quantities.add(
+                int color = shortfall > 0 ? 0xe9bd72 : 0xffffff;
+                if (selected.reusableInputs.contains(input)) quantities.add(
+                    new Quantity(
+                        input,
+                        "Not consumed: " + itemName(input.itemStack) + (shortfall > 0 ? " / missing" : ""),
+                        shortfall > 0 ? color : 0xa9b7cb));
+                else quantities.add(
                     new Quantity(
                         input,
                         "In: " + quantity(input, input.amount) + (shortfall > 0 ? " / short " + shortfall : ""),
-                        shortfall > 0 ? 0xe9bd72 : 0xffffff));
+                        color));
             }
         }
         for (BookmarkItem output : selected.outputs) {
