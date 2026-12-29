@@ -34,7 +34,7 @@ final class CraftingAvailability {
                 .add("Use the machine shown in NEI for this recipe; only crafting-grid recipes can be crafted here.");
             return result;
         }
-        RecipeHandlerRef handler = RecipeHandlerRef.of(step.id);
+        RecipeHandlerRef handler = StackGuard.read(null, () -> RecipeHandlerRef.of(step.id), null);
         if (handler == null)
             result.reasons.add("Recipe unavailable. Choose its recipe again in NEI and reopen the group.");
         if (!NEIClientConfig.autocraftingEnabled())
@@ -134,20 +134,24 @@ final class CraftingAvailability {
     private static boolean outputsFit(ItemStack[] inventory, List<BookmarkItem> outputs, long batches,
         int returnedSlots) {
         ItemStack[] slots = new ItemStack[inventory.length];
-        for (int i = 0; i < inventory.length; i++) slots[i] = inventory[i] == null ? null : inventory[i].copy();
+        for (int i = 0; i < inventory.length; i++) {
+            slots[i] = StackGuard.copy(inventory[i]);
+            if (inventory[i] != null && slots[i] == null) return false;
+        }
         for (BookmarkItem output : outputs) {
             if (output.factor <= 0 || batches > Long.MAX_VALUE / output.factor) return false;
             long remaining = batches * output.factor;
             ItemStack item = output.itemStack;
             for (ItemStack slot : slots) {
-                if (slot == null || !slot.isItemEqual(item) || !ItemStack.areItemStackTagsEqual(slot, item)) continue;
-                int add = (int) Math.min(remaining, Math.max(0, Math.min(64, slot.getMaxStackSize()) - slot.stackSize));
+                if (!StackGuard.matches(slot, item)) continue;
+                int add = (int) Math.min(remaining, Math.max(0, Math.min(64, StackGuard.limit(slot)) - slot.stackSize));
                 slot.stackSize += add;
                 remaining -= add;
             }
             for (int i = 0; i < slots.length && remaining > 0; i++) if (slots[i] == null) {
-                slots[i] = item.copy();
-                slots[i].stackSize = (int) Math.min(remaining, Math.min(64, item.getMaxStackSize()));
+                slots[i] = StackGuard.copy(item);
+                if (slots[i] == null) return false;
+                slots[i].stackSize = (int) Math.min(remaining, Math.min(64, StackGuard.limit(item)));
                 remaining -= slots[i].stackSize;
             }
             if (remaining > 0) return false;

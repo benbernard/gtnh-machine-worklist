@@ -92,15 +92,20 @@ public final class DisplayCapture {
             y = MathHelper.floor_double(player.boundingBox.minY);
             z = MathHelper.floor_double(player.posZ);
             dimension = player.dimension;
-            dimensionName = mc.theWorld.provider.getDimensionName();
+            dimensionName = StackGuard
+                .read(null, () -> mc.theWorld.provider.getDimensionName(), String.valueOf(dimension));
             facing = Direction.directions[MathHelper.floor_double(player.rotationYaw * 4.0 / 360.0 + 0.5) & 3];
             // Forge 1.7.10 samples F3 bl/sl/rl at eye height with zero sky subtraction.
             int sample = MathHelper.floor_double(player.posY);
-            if (mc.theWorld.blockExists(x, sample, z)) {
-                Chunk chunk = mc.theWorld.getChunkFromBlockCoords(x, z);
-                block = chunk.getSavedLightValue(EnumSkyBlock.Block, x & 15, sample, z & 15);
-                sky = chunk.getSavedLightValue(EnumSkyBlock.Sky, x & 15, sample, z & 15);
-                combined = chunk.getBlockLightValue(x & 15, sample, z & 15, 0);
+            try {
+                if (mc.theWorld.blockExists(x, sample, z)) {
+                    Chunk chunk = mc.theWorld.getChunkFromBlockCoords(x, z);
+                    block = chunk.getSavedLightValue(EnumSkyBlock.Block, x & 15, sample, z & 15);
+                    sky = chunk.getSavedLightValue(EnumSkyBlock.Sky, x & 15, sample, z & 15);
+                    combined = chunk.getBlockLightValue(x & 15, sample, z & 15, 0);
+                }
+            } catch (Throwable failure) {
+                StackGuard.failed(null, failure);
             }
         }
     }
@@ -169,7 +174,7 @@ public final class DisplayCapture {
         active = online;
         if (active) {
             if (world != null && mc.currentScreen instanceof WorklistScreen screen) {
-                DisplaySnapshot selection = screen.newSelection(link);
+                DisplaySnapshot selection = StackGuard.read(null, () -> screen.newSelection(link), null);
                 if (selection != null) worklist = selection;
             }
             link.update(new Live(mc), worklist);
@@ -193,7 +198,7 @@ public final class DisplayCapture {
             finishRecipe();
             if (!drawn) target = null;
             long iconStart = PROFILE ? System.nanoTime() : 0;
-            if (DisplayIcons.render(link) && PROFILE) {
+            if (StackGuard.read(null, () -> DisplayIcons.render(link), false) && PROFILE) {
                 iconNanos += System.nanoTime() - iconStart;
                 iconCount++;
             }
@@ -211,26 +216,32 @@ public final class DisplayCapture {
             return;
         try {
             link.history(DisplaySnapshot.nei(recipe, text, (GuiContainer) recipeScreen));
-        } catch (RuntimeException unsupportedProvider) {
+        } catch (Throwable unsupportedProvider) {
+            StackGuard.failed(null, unsupportedProvider);
             // Unsupported third-party pages should not break rendering or retry on every frame.
         }
     }
 
     public static void waila(Object columns, Object value) {
         if (!active || !(columns instanceof List<?>rows)) return;
-        long before = PROFILE ? System.nanoTime() : 0;
-        drawn = true;
-        List<String> lines = new ArrayList<>();
-        for (Object row : rows) if (row instanceof List<?>cells) {
-            StringBuilder line = new StringBuilder();
-            for (Object cell : cells) {
-                if (line.length() > 0) line.append("  ");
-                line.append(cell);
+        try {
+            long before = PROFILE ? System.nanoTime() : 0;
+            drawn = true;
+            List<String> lines = new ArrayList<>();
+            for (Object row : rows) if (row instanceof List<?>cells) {
+                StringBuilder line = new StringBuilder();
+                for (Object cell : cells) {
+                    if (line.length() > 0) line.append("  ");
+                    line.append(StackGuard.read(null, () -> String.valueOf(cell), "?"));
+                }
+                lines.add(line.toString());
             }
-            lines.add(line.toString());
+            target = capture(target, value instanceof ItemStack stack ? stack : null, lines, true);
+            if (PROFILE) renderNanos += System.nanoTime() - before;
+        } catch (Throwable failure) {
+            StackGuard.failed(value instanceof ItemStack item ? item : null, failure);
+            target = null;
         }
-        target = capture(target, value instanceof ItemStack stack ? stack : null, lines, true);
-        if (PROFILE) renderNanos += System.nanoTime() - before;
     }
 
     public static void subject(Object stack) {
@@ -238,33 +249,43 @@ public final class DisplayCapture {
     }
 
     public static void hover(Object source) {
-        if (active && source instanceof List<?>lines && !lines.isEmpty()) {
-            long before = PROFILE ? System.nanoTime() : 0;
-            Subject next = capture(last, hovered, lines, false);
-            if (next != null && next != last) lastStack = hovered == null ? null : hovered.copy();
-            if (next != null) hover = last = next;
-            if (PROFILE) renderNanos += System.nanoTime() - before;
+        try {
+            if (active && source instanceof List<?>lines && !lines.isEmpty()) {
+                long before = PROFILE ? System.nanoTime() : 0;
+                Subject next = capture(last, hovered, lines, false);
+                if (next != null && next != last) lastStack = StackGuard.copy(hovered);
+                if (next != null) hover = last = next;
+                if (PROFILE) renderNanos += System.nanoTime() - before;
+            }
+        } catch (Throwable failure) {
+            StackGuard.failed(hovered, failure);
         }
     }
 
     // NEI renders chain inputs, available stock, results and remainder as custom icon rows.
     public static void group(String label, List<?> items) {
-        if (!active || items.isEmpty()) return;
+        if (!active || items == null || StackGuard.read(null, items::isEmpty, true)) return;
         labels.add(label);
         groups.add(items);
     }
 
     private static void finishTooltip() {
-        if (groups.isEmpty()) {
-            if (hover != null) chain = null;
-            return;
+        try {
+            if (groups.isEmpty()) {
+                if (hover != null) chain = null;
+                return;
+            }
+            if (chain != null && chain.subject == hover && priorGroups.equals(groups)) return;
+            if (!(Minecraft.getMinecraft().currentScreen instanceof GuiContainer gui)) return;
+            DisplaySnapshot next = new DisplaySnapshot("chain", "NEI");
+            next.subject = hover;
+            for (int i = 0; i < groups.size(); i++) next.group(labels.get(i), groups.get(i), gui);
+            chain = next;
+            priorGroups = new ArrayList<>(groups);
+        } catch (Throwable failure) {
+            StackGuard.failed(hovered, failure);
+            chain = null;
         }
-        if (chain != null && chain.subject == hover && priorGroups.equals(groups)) return;
-        if (!(Minecraft.getMinecraft().currentScreen instanceof GuiContainer gui)) return;
-        chain = new DisplaySnapshot("chain", "NEI");
-        chain.subject = hover;
-        for (int i = 0; i < groups.size(); i++) chain.group(labels.get(i), groups.get(i), gui);
-        priorGroups = new ArrayList<>(groups);
     }
 
     private static Subject capture(Subject previous, ItemStack stack, List<?> raw, boolean waila) {
@@ -283,24 +304,30 @@ public final class DisplayCapture {
             item = waila
                 ? previous != null && key.equals(previous.key) ? previous.item
                     : DisplaySnapshot.detail(stack, null, null)
-                : new DisplaySnapshot.Detail(lines.get(0), lines, stack.getMaxStackSize());
+                : new DisplaySnapshot.Detail(lines.get(0), lines, StackGuard.limit(stack));
         }
         return new Subject(key, lines, item);
     }
 
     public static void widget(Object value, int x, int y) {
         if (!active || !(value instanceof NEIRecipeWidget widget)) return;
-        GuiScreen screen = Minecraft.getMinecraft().currentScreen;
-        if (!(screen instanceof GuiContainer)) return;
-        RecipeHandlerRef ref = widget.getRecipeHandlerRef();
-        if (screen instanceof GuiRecipe<?>page
-            && (ref.handler != page.getHandler() || (recipe != null && !widget.contains(x, y)))) return;
-        if (recipe == null || !(screen instanceof GuiRecipe<?>)) firstVisible = ref.recipeIndex;
-        pointed = !(screen instanceof GuiRecipe<?>) || widget.contains(x, y);
-        recipeScreen = screen;
-        recipe = ref;
-        text = new ArrayList<>();
-        recording = true;
+        try {
+            GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+            if (!(screen instanceof GuiContainer)) return;
+            RecipeHandlerRef ref = widget.getRecipeHandlerRef();
+            if (screen instanceof GuiRecipe<?>page
+                && (ref.handler != page.getHandler() || (recipe != null && !widget.contains(x, y)))) return;
+            if (recipe == null || !(screen instanceof GuiRecipe<?>)) firstVisible = ref.recipeIndex;
+            pointed = !(screen instanceof GuiRecipe<?>) || widget.contains(x, y);
+            recipeScreen = screen;
+            recipe = ref;
+            text = new ArrayList<>();
+            recording = true;
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
+            recording = false;
+            recipe = null;
+        }
     }
 
     public static void beginSlot() {
@@ -332,21 +359,27 @@ public final class DisplayCapture {
         if (screen instanceof InformationScreen page && !page.missingInputs && !GuiScreen.isShiftKeyDown())
             return false;
         if (Keyboard.isRepeatEvent()) return true;
-        long before = PROFILE ? System.nanoTime() : 0;
-        if (GuiScreen.isShiftKeyDown()) link.freeze("clear");
-        else if (screen instanceof WorklistGui gui) {
-            while (gui.parentScreen() instanceof WorklistGui parent && !(gui instanceof WorklistScreen)) gui = parent;
-            if (gui instanceof WorklistScreen list)
-                link.freeze(list.displaySnapshot(screen instanceof InformationScreen info && info.missingInputs));
-        } else if (screen instanceof GuiContainer container && screen == recipeScreen && recipe != null) {
-            DisplaySnapshot page = DisplaySnapshot.nei(recipe, text, container);
-            link.history(page);
-            link.freeze(page);
-        } else {
-            Object item = screen == null ? target : chain != null ? chain : last;
-            if (item != null) link.freeze(item);
+        try {
+            long before = PROFILE ? System.nanoTime() : 0;
+            if (GuiScreen.isShiftKeyDown()) link.freeze("clear");
+            else if (screen instanceof WorklistGui gui) {
+                while (gui.parentScreen() instanceof WorklistGui parent && !(gui instanceof WorklistScreen))
+                    gui = parent;
+                if (gui instanceof WorklistScreen list)
+                    link.freeze(list.displaySnapshot(screen instanceof InformationScreen info && info.missingInputs));
+            } else if (screen instanceof GuiContainer container && screen == recipeScreen && recipe != null) {
+                DisplaySnapshot page = DisplaySnapshot.nei(recipe, text, container);
+                link.history(page);
+                link.freeze(page);
+            } else {
+                Object item = screen == null ? target : chain != null ? chain : last;
+                if (item != null) link.freeze(item);
+            }
+            if (PROFILE) System.out.println("[Worklist freeze] ns=" + (System.nanoTime() - before));
+            return true;
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
+            return true;
         }
-        if (PROFILE) System.out.println("[Worklist freeze] ns=" + (System.nanoTime() - before));
-        return true;
     }
 }

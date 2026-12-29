@@ -44,6 +44,7 @@ public class NeiChainIntegrationTest {
     public static List<String> fixtures() {
         return Arrays.asList(
             "repeatedRecipeSlotsShareOneShortage",
+            "displayBadSlabWaila",
             "displayPublishesGroupBeforeAnySelection",
             "displayFreezesWholeFilteredQueueAndStructuredRecipe",
             "displayPreservesNeiSlotsAndDeduplicatesTheirDetails",
@@ -1265,6 +1266,87 @@ public class NeiChainIntegrationTest {
         assertEquals(1, step.unresolvedInputs.size());
         assertEquals(14, step.unresolvedInputs.get(0).amount);
         assertEquals(14, plan.missingMaterials.get(0).amount);
+    }
+
+    public void displayBadSlabWaila() throws Exception {
+        int[] calls = { 0 };
+        Item slab = new Item() {
+
+            @Override
+            public String getItemStackDisplayName(ItemStack stack) {
+                calls[0]++;
+                return (new String[8])[stack.getItemDamage()];
+            }
+
+            @Override
+            public String getUnlocalizedName(ItemStack stack) {
+                return "tile.ancientSlab";
+            }
+        };
+        ItemStack upper = new ItemStack(slab, 1, 10);
+        java.lang.reflect.Field active = DisplayCapture.class.getDeclaredField("active");
+        java.lang.reflect.Field target = DisplayCapture.class.getDeclaredField("target");
+        active.setAccessible(true);
+        target.setAccessible(true);
+        active.setBoolean(null, true);
+        List<List<String>> rows = Arrays
+            .asList(Arrays.asList("Ancient Cobblestone Slab"), Arrays.asList("Thaumic Bases"));
+        DisplayCapture.waila(rows, upper);
+        DisplayCapture.Subject first = (DisplayCapture.Subject) target.get(null);
+        assertEquals("tile.ancientSlab", first.item.name);
+        assertEquals(Arrays.asList("Ancient Cobblestone Slab", "Thaumic Bases"), first.lines);
+        java.lang.reflect.Field reported = StackGuard.class.getDeclaredField("reported");
+        java.lang.reflect.Field pending = DisplayIcons.class.getDeclaredField("pending");
+        reported.setAccessible(true);
+        pending.setAccessible(true);
+        java.util.Set<?> warnings = (java.util.Set<?>) reported.get(null);
+        java.util.Map<?, ?> icons = (java.util.Map<?, ?>) pending.get(null);
+        int logs = warnings.size(), queued = icons.size(), before = calls[0];
+        assertTrue(before > 0);
+        assertTrue(logs > 0);
+        for (int i = 0; i < 10000; i++) DisplayCapture.waila(rows, upper);
+        assertEquals(before, calls[0]);
+        assertEquals(logs, warnings.size());
+        assertEquals(queued, icons.size());
+        assertSame(first, target.get(null));
+        ItemStack normal = new ItemStack(Items.diamond);
+        DisplayCapture.waila(Arrays.asList(Arrays.asList("Diamond")), normal);
+        assertEquals(normal.getDisplayName(), ((DisplayCapture.Subject) target.get(null)).item.name);
+        // Headless NEI can report its own unavailable tooltip context for the normal item.
+        logs = warnings.size();
+        DisplayCapture.waila(rows, upper);
+        assertEquals(first.lines, ((DisplayCapture.Subject) target.get(null)).lines);
+        assertEquals(logs, warnings.size());
+        assertEquals("tile.ancientSlab", DisplaySnapshot.detail(upper, Collections::emptyList).name);
+        assertTrue(DisplaySnapshot.detail(upper, () -> null).tooltip.isEmpty());
+        DisplaySnapshot.Detail broken = DisplaySnapshot.detail(upper, () -> { throw new AssertionError("tooltip"); });
+        assertTrue(broken.tooltip.isEmpty());
+        assertEquals("tile.ancientSlab", broken.name);
+
+        Item unknown = new Item() {
+
+            @Override
+            public String getItemStackDisplayName(ItemStack stack) {
+                throw new AssertionError();
+            }
+
+            @Override
+            public String getUnlocalizedName(ItemStack stack) {
+                throw new LinkageError();
+            }
+
+            @Override
+            public int getItemStackLimit(ItemStack stack) {
+                throw new AssertionError();
+            }
+        };
+        ItemStack damaged = new ItemStack(unknown, 1, 10);
+        assertEquals("?", StackGuard.name(damaged));
+        registerFixtureItem(unknown, "machineworklist:test_slab");
+        DisplaySnapshot.Detail registered = DisplaySnapshot.detail(damaged, () -> Arrays.asList("Good row"));
+        assertEquals("machineworklist:test_slab:10", registered.name);
+        assertEquals(Arrays.asList("Good row"), registered.tooltip);
+        assertEquals(0, registered.maxStackSize);
     }
 
     public void displayPublishesGroupBeforeAnySelection() throws Exception {

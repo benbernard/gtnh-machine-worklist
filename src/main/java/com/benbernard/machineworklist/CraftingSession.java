@@ -76,7 +76,7 @@ final class CraftingSession {
         try {
             transactions.begin();
             transactions.seal();
-        } catch (RuntimeException failure) {
+        } catch (RuntimeException | Error failure) {
             transactions.close();
             throw failure;
         }
@@ -130,7 +130,8 @@ final class CraftingSession {
         try {
             active = new CraftingSession(owner, container, plan, recipe, count);
             return true;
-        } catch (RuntimeException failure) {
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
             CraftingDiagnostics.event(
                 "Could not start crafting: " + failure.getClass()
                     .getSimpleName());
@@ -174,7 +175,8 @@ final class CraftingSession {
         try {
             if (waitingForInventory) settleTransfer();
             else submitTransfers();
-        } catch (RuntimeException failure) {
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
             finish(
                 "Crafting stopped while synchronizing inventory. Inspect the grid/cursor: " + failure.getClass()
                     .getSimpleName());
@@ -318,7 +320,7 @@ final class CraftingSession {
             CraftingDiagnostics.event(
                 "Submitted " + batches
                     + " batches of "
-                    + current.outputs.get(0).itemStack.getDisplayName()
+                    + StackGuard.name(current.outputs.get(0).itemStack)
                     + "; NEI success="
                     + crafted);
             PendingTransfer transfer = new PendingTransfer(current, beforeInventory, batches, crafted);
@@ -337,7 +339,8 @@ final class CraftingSession {
             submission.batches += batches;
             if (candidate != null) candidate.record(current.id, batches);
             return true;
-        } catch (RuntimeException failure) {
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
             if (submission != null && submission.started) {
                 submission.failed = true;
                 return false;
@@ -370,7 +373,7 @@ final class CraftingSession {
         ItemStack[] items = new ItemStack[window.inventorySlots.size()];
         for (int i = 0; i < items.length; i++) {
             ItemStack stack = ((Slot) window.inventorySlots.get(i)).getStack();
-            items[i] = stack == null ? null : stack.copy();
+            items[i] = StackGuard.requiredCopy(stack);
         }
         return items;
     }
@@ -379,7 +382,7 @@ final class CraftingSession {
         if (window.inventorySlots.size() != expected.length) return false;
         for (int i = 0; i < expected.length; i++) {
             ItemStack actual = ((Slot) window.inventorySlots.get(i)).getStack();
-            if (!ItemStack.areItemStacksEqual(expected[i], actual)) return false;
+            if (!StackGuard.equal(expected[i], actual)) return false;
         }
         return true;
     }

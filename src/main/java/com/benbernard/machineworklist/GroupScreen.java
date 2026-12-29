@@ -118,7 +118,8 @@ final class GroupScreen extends WorklistGui {
         try {
             mc.displayGuiScreen(
                 new WorklistScreen(parent, WorklistPlan.capture(ItemPanels.bookmarkPanel.getGrid(), groups.get(row))));
-        } catch (RuntimeException failure) {
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
             mc.displayGuiScreen(
                 new InformationScreen(
                     this,
@@ -127,7 +128,7 @@ final class GroupScreen extends WorklistGui {
                         "The selected group could not be imported. Reopen inventory and check its chosen recipes in NEI.",
                         failure.getClass()
                             .getSimpleName() + ": "
-                            + failure.getMessage())));
+                            + StackGuard.message(failure))));
         }
     }
 
@@ -139,14 +140,15 @@ final class GroupScreen extends WorklistGui {
             try {
                 mc.displayGuiScreen(
                     new WorklistScreen(parent, WorklistPlan.example(new ItemStack(Blocks.crafting_table), 8)));
-            } catch (RuntimeException failure) {
+            } catch (Throwable failure) {
+                StackGuard.failed(null, failure);
                 mc.displayGuiScreen(
                     new InformationScreen(
                         this,
                         "Example unavailable",
                         Arrays.asList(
                             "NEI could not resolve the crafting-table example in this pack. Choose its recipe manually and save it as an autocrafting group.",
-                            failure.getMessage())));
+                            StackGuard.message(failure))));
             }
         }
     }

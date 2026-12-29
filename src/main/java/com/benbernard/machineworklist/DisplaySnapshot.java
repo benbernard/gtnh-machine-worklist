@@ -85,9 +85,10 @@ final class DisplaySnapshot {
     }
 
     static String key(ItemStack stack) {
-        return Item.itemRegistry.getNameForObject(stack.getItem()) + "@"
-            + stack.getItemDamage()
-            + (stack.stackTagCompound == null ? "" : "#" + Integer.toHexString(stack.stackTagCompound.hashCode()));
+        return StackGuard.read(stack, () -> Item.itemRegistry.getNameForObject(stack.getItem()), "?") + "@"
+            + StackGuard.damage(stack)
+            + (stack.stackTagCompound == null ? ""
+                : "#" + StackGuard.read(stack, () -> Integer.toHexString(stack.stackTagCompound.hashCode()), "?"));
     }
 
     static List<String> clean(List<?> source) {
@@ -108,19 +109,54 @@ final class DisplaySnapshot {
     }
 
     static Detail detail(ItemStack stack, GuiContainer gui, RecipeHandlerRef ref) {
-        List<String> tip = new ArrayList<>();
+        return detail(stack, () -> tooltip(stack, gui, ref));
+    }
+
+    private static List<String> tooltip(ItemStack stack, GuiContainer gui, RecipeHandlerRef ref) {
+        List<String> tip = StackGuard
+            .read(stack, () -> GuiContainerManager.itemDisplayNameMultiline(stack, gui, true), null);
+        if (tip == null) tip = new ArrayList<>();
         try {
-            tip = GuiContainerManager.itemDisplayNameMultiline(stack, gui, true);
             GuiContainerManager.applyItemCountDetails(tip, stack);
-            if (ref != null && gui instanceof GuiRecipe<?>recipe)
-                tip = ref.handler.handleItemTooltip(recipe, stack, tip, ref.recipeIndex);
-            // Same pass as NEI's preset browser. Off-widget coordinates exclude the unrelated hover.
-            for (IContainerTooltipHandler handler : GuiContainerManager.tooltipHandlers)
-                tip = handler.handleItemTooltip(gui, stack, -1, -1, tip);
-        } catch (RuntimeException brokenProvider) {
-            // Preserve the lines already contributed if a GUI-specific provider requires a hovered slot.
+        } catch (Throwable failure) {
+            StackGuard.failed(stack, failure);
         }
-        return new Detail(stack.getDisplayName(), clean(tip), stack.getMaxStackSize());
+        if (ref != null && gui instanceof GuiRecipe<?>recipe) {
+            try {
+                List<String> next = ref.handler.handleItemTooltip(recipe, stack, tip, ref.recipeIndex);
+                if (next != null) tip = next;
+            } catch (Throwable failure) {
+                StackGuard.failed(stack, failure);
+            }
+        }
+        // Preserve previous providers' text even when one handler needs an actual hovered slot.
+        try {
+            for (IContainerTooltipHandler handler : GuiContainerManager.tooltipHandlers) {
+                try {
+                    List<String> next = handler.handleItemTooltip(gui, stack, -1, -1, tip);
+                    if (next != null) tip = next;
+                } catch (Throwable failure) {
+                    StackGuard.failed(stack, failure);
+                }
+            }
+        } catch (Throwable failure) {
+            StackGuard.failed(stack, failure);
+        }
+        return tip;
+    }
+
+    static Detail detail(ItemStack stack, java.util.function.Supplier<List<String>> tooltip) {
+        return new Detail(StackGuard.name(stack), StackGuard.read(stack, () -> {
+            List<String> result = tooltip.get();
+            return result == null ? new ArrayList<String>() : clean(result);
+        }, new ArrayList<>()), StackGuard.limit(stack));
+    }
+
+    static FluidStack liquid(ItemStack stack) {
+        return StackGuard.read(stack, () -> {
+            FluidStack fluid = StackInfo.getFluid(stack);
+            return fluid != null && !StackInfo.isFluidContainer(stack) ? fluid : null;
+        }, null);
     }
 
     private Row row(ItemStack stack, long amount, boolean fluid, boolean reusable, GuiContainer gui,
@@ -131,7 +167,7 @@ final class DisplaySnapshot {
             DisplayIcons.request(key, stack);
         }
         Row row = new Row(key, amount, fluid, reusable);
-        if (reusable && VirtualInputs.isProgrammedCircuit(stack)) row.circuit = stack.getItemDamage();
+        if (reusable && VirtualInputs.isProgrammedCircuit(stack)) row.circuit = StackGuard.damage(stack);
         return row;
     }
 
@@ -147,7 +183,7 @@ final class DisplaySnapshot {
                 row(
                     item.itemStack,
                     perRun ? item.factor : item.amount,
-                    StackInfo.getFluid(item.itemStack) != null && !StackInfo.isFluidContainer(item.itemStack),
+                    liquid(item.itemStack) != null,
                     reusable,
                     gui,
                     null));
@@ -167,7 +203,7 @@ final class DisplaySnapshot {
             page.materials(page.outputs, selected.outputs, null, gui);
             page.materials(page.missing, selected.unresolvedInputs, null, gui);
             page.lines.addAll(selected.notes);
-            RecipeHandlerRef ref = RecipeHandlerRef.of(selected.id);
+            RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(selected.id), null);
             if (ref != null) page.machine(ref);
         } else {
             if (!missingOnly) for (WorklistPlan.Step step : steps) {
@@ -203,9 +239,9 @@ final class DisplaySnapshot {
     }
 
     private void machine(RecipeHandlerRef ref) {
-        if (!(ref.handler instanceof TemplateRecipeHandler handler) || handler.arecipes.size() <= ref.recipeIndex)
-            return;
+        if (!(ref.handler instanceof TemplateRecipeHandler handler)) return;
         try {
+            if (handler.arecipes.size() <= ref.recipeIndex) return;
             Object cached = handler.arecipes.get(ref.recipeIndex);
             Object recipe = cached.getClass()
                 .getField("mRecipe")
@@ -230,7 +266,7 @@ final class DisplaySnapshot {
             while (tier < tiers.length - 1 && Math.abs((long) eu) > amps * (8L << (tier * 2))) tier++;
             power = tiers[tier] + " · " + eu + " EU/t · " + amps + " A · " + (ticks / 20.0) + " s";
             lines.add(power);
-        } catch (ReflectiveOperationException | RuntimeException unsupported) {
+        } catch (Throwable unsupported) {
             // Non-GregTech handlers have no shared power fields.
         }
     }
@@ -251,8 +287,8 @@ final class DisplaySnapshot {
     void group(String label, List<?> stacks, GuiContainer gui) {
         Group group = new Group(label);
         for (Object entry : stacks) if (entry instanceof ItemStack stack) {
-            FluidStack fluid = StackInfo.getFluid(stack);
-            boolean liquid = fluid != null && !StackInfo.isFluidContainer(stack);
+            FluidStack fluid = liquid(stack);
+            boolean liquid = fluid != null;
             group.rows.add(row(stack, liquid ? fluid.amount : stack.stackSize, liquid, false, gui, null));
         }
         if (!group.rows.isEmpty()) groups.add(group);
@@ -260,7 +296,7 @@ final class DisplaySnapshot {
 
     // History describes one run. Worklist input/output amounts are totals over the remaining plan.
     static DisplaySnapshot history(WorklistPlan.Step step, GuiContainer gui) {
-        RecipeHandlerRef ref = RecipeHandlerRef.of(step.id);
+        RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(step.id), null);
         if (ref != null) {
             DisplaySnapshot page = nei(ref, java.util.Collections.emptyList(), gui);
             if (!page.outputs.isEmpty()) return page;
@@ -275,10 +311,10 @@ final class DisplaySnapshot {
     static DisplaySnapshot nei(RecipeHandlerRef ref, List<String> text, GuiContainer gui) {
         IRecipeHandler handler = ref.handler;
         int i = ref.recipeIndex;
-        DisplaySnapshot page = new DisplaySnapshot("nei", handler.getRecipeName());
-        page.tab = handler.getRecipeTabName();
+        DisplaySnapshot page = new DisplaySnapshot("nei", StackGuard.read(null, handler::getRecipeName, "NEI"));
+        page.tab = StackGuard.read(null, handler::getRecipeTabName, null);
         page.index = i + 1;
-        page.total = handler.numRecipes();
+        page.total = StackGuard.read(null, handler::numRecipes, i + 1);
         for (String line : clean(text)) {
             // Item count, chance and catalyst overlays are already attached to the corresponding slot.
             if (!line.matches("(?:§.)*(?:[0-9.,]+(?:%|[kKMGTPE]?L?)|NC)")) page.lines.add(line);
@@ -287,20 +323,25 @@ final class DisplaySnapshot {
         page.machine(ref);
         // Preserve handler text on the pinned page. History also has nominal power if available.
         if (rendered > 0 && page.power != null) page.lines.remove(rendered);
-        for (PositionedStack p : handler.getIngredientStacks(i)) page.position(page.inputs, p, gui, ref);
-        PositionedStack result = handler.getResultStack(i);
+        for (PositionedStack p : positions(() -> handler.getIngredientStacks(i)))
+            page.position(page.inputs, p, gui, ref);
+        PositionedStack result = StackGuard.read(null, () -> handler.getResultStack(i), null);
         if (result != null) page.position(page.outputs, result, gui, ref);
-        for (PositionedStack p : handler.getOtherStacks(i))
+        for (PositionedStack p : positions(() -> handler.getOtherStacks(i)))
             page.position(result == null ? page.outputs : page.inputs, p, gui, ref);
         return page;
+    }
+
+    static List<PositionedStack> positions(java.util.function.Supplier<List<PositionedStack>> provider) {
+        return StackGuard.read(null, () -> new ArrayList<>(provider.get()), java.util.Collections.emptyList());
     }
 
     private void position(List<Row> rows, PositionedStack p, GuiContainer gui, RecipeHandlerRef ref) {
         if (p == null || p.item == null) return;
         ItemStack stack = p.item;
         int amount = stack.stackSize, chance = 10000;
-        FluidStack fluid = StackInfo.getFluid(stack);
-        boolean liquid = fluid != null && !StackInfo.isFluidContainer(stack);
+        FluidStack fluid = liquid(stack);
+        boolean liquid = fluid != null;
         // Other slots can be consumed (notably furnace fuel). Only mark explicit tool settings.
         boolean reusable = amount == 0 && !liquid;
         if (p.getClass()
@@ -319,7 +360,7 @@ final class DisplaySnapshot {
                 liquid = (Boolean) p.getClass()
                     .getMethod("isFluid")
                     .invoke(p);
-            } catch (ReflectiveOperationException unsupported) {
+            } catch (Throwable unsupported) {
                 // Retain NEI's generic representation when the optional extension differs.
             }
         }

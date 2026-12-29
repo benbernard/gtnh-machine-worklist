@@ -74,8 +74,9 @@ final class ProgressScreen extends WorklistGui {
             for (BookmarkItem result : math.recipeResults) if (WorklistPlan.outputKey(result)
                 .equals(WorklistPlan.outputKey(output()))) remaining = Math.addExact(remaining, result.amount);
             error = plan.progressWarning;
-        } catch (RuntimeException exception) {
-            error = exception.getMessage();
+        } catch (Throwable exception) {
+            StackGuard.failed(null, exception);
+            error = StackGuard.message(exception);
         }
     }
 
@@ -88,7 +89,8 @@ final class ProgressScreen extends WorklistGui {
         if (outputs.isEmpty()) {
             drawString(fontRendererObj, "No recipe outputs in this group.", 12, 42, 0xffffff);
         } else {
-            String unit = StackInfo.getFluid(output().itemStack) == null ? "items" : "mB";
+            String unit = StackGuard.read(output().itemStack, () -> StackInfo.getFluid(output().itemStack), null)
+                == null ? "items" : "mB";
             drawString(
                 fontRendererObj,
                 fontRendererObj.trimStringToWidth(
@@ -170,8 +172,9 @@ final class ProgressScreen extends WorklistGui {
             saved = "Saved " + amount + ". Credited stock: " + Math.max(visible, amount) + ".";
         } catch (NumberFormatException exception) {
             error = "Enter a non-negative whole quantity (items or mB).";
-        } catch (RuntimeException exception) {
-            error = "Could not update progress: " + exception.getMessage();
+        } catch (Throwable exception) {
+            StackGuard.failed(null, exception);
+            error = "Could not update progress: " + StackGuard.message(exception);
         }
     }
 

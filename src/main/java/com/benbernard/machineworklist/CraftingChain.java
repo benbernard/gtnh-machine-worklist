@@ -93,7 +93,7 @@ final class CraftingChain {
     }
 
     static String name(WorklistPlan.Step step) {
-        return step.outputs.get(0).itemStack.getDisplayName();
+        return StackGuard.name(step.outputs.get(0).itemStack);
     }
 
     /** Prefer bulk intermediates before consuming small partial supplies; blocked producers do not block consumers. */

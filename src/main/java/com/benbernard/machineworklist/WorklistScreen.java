@@ -121,10 +121,11 @@ public class WorklistScreen extends WorklistGui {
         }
         if (selected == displayed) return null;
         displayedGroup = allSteps;
-        if (displayed == null || !selected.id.equals(displayed.id)) {
+        if (displayed == null || !StackGuard.read(null, () -> selected.id.equals(displayed.id), true)) {
             try {
                 link.history(DisplaySnapshot.history(selected, rootContainer()));
-            } catch (RuntimeException unsupportedProvider) {
+            } catch (Throwable unsupportedProvider) {
+                StackGuard.failed(null, unsupportedProvider);
                 // A broken handler cannot interrupt the normal Worklist view.
             }
         }
@@ -201,7 +202,8 @@ public class WorklistScreen extends WorklistGui {
             List<WorklistPlan.Step> pending = refreshed && selected == null ? allSteps : request.calculate(inventory);
             chainPreview = new CraftingChain(request, pending);
             chainSelection = chainPreview.inspect(pending, step -> CraftingAvailability.inspect(parent, step));
-        } catch (RuntimeException failure) {
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
             chainSelection = new CraftingChain.Selection();
             chainSelection.reasons.add(
                 "Could not prepare the chain: " + failure.getClass()
@@ -424,9 +426,10 @@ public class WorklistScreen extends WorklistGui {
             crafting = selected != null && selected.crafting ? CraftingAvailability.inspect(parent, selected) : null;
             explainSelection();
             clampScroll();
-        } catch (RuntimeException exception) {
+        } catch (Throwable exception) {
+            StackGuard.failed(null, exception);
             error = "Could not calculate this group: " + exception.getClass()
-                .getSimpleName() + ": " + exception.getMessage();
+                .getSimpleName() + ": " + StackGuard.message(exception);
         }
     }
 
@@ -442,8 +445,7 @@ public class WorklistScreen extends WorklistGui {
     private boolean inventoryChanged() {
         ItemStack[] items = availableInventory();
         if (previousInventory == null || items.length != previousInventory.length) return true;
-        for (int i = 0; i < items.length; i++)
-            if (!ItemStack.areItemStacksEqual(items[i], previousInventory[i])) return true;
+        for (int i = 0; i < items.length; i++) if (!StackGuard.equal(items[i], previousInventory[i])) return true;
         return false;
     }
 
@@ -499,18 +501,26 @@ public class WorklistScreen extends WorklistGui {
     }
 
     private String quantity(BookmarkItem item, long count) {
-        return count + (StackInfo.getFluid(item.itemStack) == null ? " x " : " mB ") + itemName(item.itemStack);
+        return count
+            + (StackGuard.read(item.itemStack, () -> StackInfo.getFluid(item.itemStack), null) == null ? " x " : " mB ")
+            + itemName(item.itemStack);
     }
 
     private void icon(ItemStack source, int x, int y) {
-        ItemStack stack = source.copy();
+        ItemStack stack = StackGuard.copy(source);
+        if (stack == null) return;
         stack.stackSize = 1;
         GL11.glPushMatrix();
-        RenderHelper.enableGUIStandardItemLighting();
-        ICONS.renderItemAndEffectIntoGUI(fontRendererObj, mc.getTextureManager(), stack, x, y);
-        RenderHelper.disableStandardItemLighting();
-        GL11.glDisable(GL11.GL_DEPTH_TEST);
-        GL11.glPopMatrix();
+        try {
+            RenderHelper.enableGUIStandardItemLighting();
+            ICONS.renderItemAndEffectIntoGUI(fontRendererObj, mc.getTextureManager(), stack, x, y);
+        } catch (Throwable failure) {
+            StackGuard.failed(stack, failure);
+        } finally {
+            RenderHelper.disableStandardItemLighting();
+            GL11.glDisable(GL11.GL_DEPTH_TEST);
+            GL11.glPopMatrix();
+        }
     }
 
     @Override
@@ -666,7 +676,7 @@ public class WorklistScreen extends WorklistGui {
             if (VirtualInputs.isCircuitSetting(item)) {
                 icon(item.itemStack, 18, y + 5);
                 line(
-                    "Virtual circuit: configuration " + item.itemStack.getItemDamage() + " (always available)",
+                    "Virtual circuit: configuration " + StackGuard.damage(item.itemStack) + " (always available)",
                     40,
                     y + 9,
                     listRight() - 60,
@@ -713,8 +723,9 @@ public class WorklistScreen extends WorklistGui {
                 try {
                     plan.setRecipeCompleted(selected, availableInventory(), button.id == 15);
                     refresh();
-                } catch (RuntimeException failure) {
-                    error = "Could not update progress: " + failure.getMessage();
+                } catch (Throwable failure) {
+                    StackGuard.failed(null, failure);
+                    error = "Could not update progress: " + StackGuard.message(failure);
                 }
             }
             buttons();
@@ -800,7 +811,7 @@ public class WorklistScreen extends WorklistGui {
                             "Choose this recipe again in NEI, then reopen the group. The saved recipe no longer resolves in the current pack.")));
                 return;
             }
-            openRecipe("recipeId", selected.id.getResult(), selected.id);
+            openRecipe("recipeId", StackGuard.read(null, selected.id::getResult, null), selected.id);
             return;
         }
         scroll = 0;
@@ -949,7 +960,8 @@ public class WorklistScreen extends WorklistGui {
 
     private String dependencyLabel(codechicken.nei.recipe.Recipe.RecipeId id) {
         WorklistPlan.Step step = dependency(id);
-        return step == null ? itemName(id.getResult()) : step.machine + " / " + itemName(step.outputs.get(0).itemStack);
+        return step == null ? itemName(StackGuard.read(null, id::getResult, null))
+            : step.machine + " / " + itemName(step.outputs.get(0).itemStack);
     }
 
     private void openDependency(int row) {

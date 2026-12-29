@@ -12,20 +12,25 @@ final class ContainerLocation {
     private ContainerLocation() {}
 
     static String at(World world, int x, int y, int z, boolean doubleChest) {
-        Block block = world.getBlock(x, y, z);
-        String first = coordinates(x, y, z);
-        String second = "";
-        if (doubleChest && block instanceof BlockChest) {
-            for (int[] offset : CHEST_NEIGHBORS) {
-                int adjacentX = x + offset[0], adjacentZ = z + offset[1];
-                if (world.getBlock(adjacentX, y, adjacentZ) == block) {
-                    second = coordinates(adjacentX, y, adjacentZ);
-                    break;
+        try {
+            Block block = world.getBlock(x, y, z);
+            String first = coordinates(x, y, z);
+            String second = "";
+            if (doubleChest && block instanceof BlockChest) {
+                for (int[] offset : CHEST_NEIGHBORS) {
+                    int adjacentX = x + offset[0], adjacentZ = z + offset[1];
+                    if (world.getBlock(adjacentX, y, adjacentZ) == block) {
+                        second = coordinates(adjacentX, y, adjacentZ);
+                        break;
+                    }
                 }
+                if (second.isEmpty()) return null;
             }
-            if (second.isEmpty()) return null;
+            return key(world.provider.dimensionId, first, second, Block.blockRegistry.getNameForObject(block));
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
+            return null;
         }
-        return key(world.provider.dimensionId, first, second, Block.blockRegistry.getNameForObject(block));
     }
 
     static String key(int dimension, String first, String second, String block) {
@@ -64,21 +69,27 @@ final class ContainerLocation {
     }
 
     private static boolean changed(String position, String expectedNeighbor, String id, LoadedBlock blocks) {
-        if (position.isEmpty()) return false;
-        String[] coordinates = position.split(",");
-        int x = Integer.parseInt(coordinates[0]), y = Integer.parseInt(coordinates[1]),
-            z = Integer.parseInt(coordinates[2]);
-        Block block = blocks.get(x, y, z);
-        if (block == null) return false;
-        if (!id.equals(Block.blockRegistry.getNameForObject(block))) return true;
-        if (!(block instanceof BlockChest)) return false;
-        for (int[] offset : CHEST_NEIGHBORS) {
-            int adjacentX = x + offset[0], adjacentZ = z + offset[1];
-            Block neighbor = blocks.get(adjacentX, y, adjacentZ);
-            if (neighbor != null
-                && (neighbor == block) != expectedNeighbor.equals(coordinates(adjacentX, y, adjacentZ))) return true;
+        try {
+            if (position.isEmpty()) return false;
+            String[] coordinates = position.split(",");
+            int x = Integer.parseInt(coordinates[0]), y = Integer.parseInt(coordinates[1]),
+                z = Integer.parseInt(coordinates[2]);
+            Block block = blocks.get(x, y, z);
+            if (block == null) return false;
+            if (!id.equals(Block.blockRegistry.getNameForObject(block))) return true;
+            if (!(block instanceof BlockChest)) return false;
+            for (int[] offset : CHEST_NEIGHBORS) {
+                int adjacentX = x + offset[0], adjacentZ = z + offset[1];
+                Block neighbor = blocks.get(adjacentX, y, adjacentZ);
+                if (neighbor != null
+                    && (neighbor == block) != expectedNeighbor.equals(coordinates(adjacentX, y, adjacentZ)))
+                    return true;
+            }
+            return false;
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
+            return false;
         }
-        return false;
     }
 
     private static String coordinates(int x, int y, int z) {

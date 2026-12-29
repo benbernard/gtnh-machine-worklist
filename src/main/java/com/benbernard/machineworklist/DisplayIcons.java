@@ -40,7 +40,8 @@ final class DisplayIcons {
             DisplaySnapshot page = screen.selectionSnapshot();
             selection = capturing;
             return page;
-        } catch (RuntimeException unsupportedProvider) {
+        } catch (Throwable unsupportedProvider) {
+            StackGuard.failed(null, unsupportedProvider);
             // An optional NEI tooltip or recipe provider must not break the game tick.
             return null;
         } finally {
@@ -61,15 +62,23 @@ final class DisplayIcons {
             ItemStack stack = (ItemStack) list.getMethod("get", long.class, Object[].class)
                 .invoke(cell, 1L, new Object[0]);
             if (stack != null) request("worklist:aluminium_cell", stack);
-        } catch (ReflectiveOperationException | LinkageError | RuntimeException unavailable) {
+        } catch (Throwable unavailable) {
             // Other packs can use the same display without GregTech or this cell.
         }
     }
 
     static void request(String key, ItemStack stack) {
-        if (capturing != null && !failed && capturing.size() < 512) capturing.put(key, stack.copy());
-        if (!failed && !sent.contains(key) && pending.size() < 512 && !pending.containsKey(key))
-            pending.put(key, stack.copy());
+        if (failed) return;
+        boolean remember = capturing != null && capturing.size() < 512;
+        boolean queue = !sent.contains(key) && pending.size() < 512 && !pending.containsKey(key);
+        if (!remember && !queue) return;
+        ItemStack copy = StackGuard.copy(stack);
+        if (copy == null) return;
+        if (remember) capturing.put(key, copy);
+        if (queue) {
+            ItemStack icon = remember ? StackGuard.copy(stack) : copy;
+            if (icon != null) pending.put(key, icon);
+        }
     }
 
     static boolean render(DisplayLink link) {
@@ -100,20 +109,25 @@ final class DisplayIcons {
             GL11.glEnable(GL11.GL_TEXTURE_2D);
             GL11.glEnable(GL11.GL_ALPHA_TEST);
             RenderHelper.enableGUIStandardItemLighting();
-            renderer.renderItemAndEffectIntoGUI(mc.fontRenderer, mc.getTextureManager(), stack, 0, 0);
+            try {
+                renderer.renderItemAndEffectIntoGUI(mc.fontRenderer, mc.getTextureManager(), stack, 0, 0);
+            } catch (Throwable failure) {
+                StackGuard.failed(stack, failure);
+                return false;
+            }
             ByteBuffer buffer = BufferUtils.createByteBuffer(SIZE * SIZE * 4);
             GL11.glReadPixels(0, 0, SIZE, SIZE, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, buffer);
             byte[] rgba = new byte[buffer.capacity()];
             buffer.get(rgba);
             link.icon(key, rgba);
+        } catch (Throwable unavailable) {
+            failed = true;
+            reset();
+        } finally {
             sent.add(key);
             if (sent.size() > 1024) sent.remove(
                 sent.iterator()
                     .next());
-        } catch (RuntimeException unavailable) {
-            failed = true;
-            reset();
-        } finally {
             OpenGlHelper.func_153171_g(OpenGlHelper.field_153198_e, previous);
             GL11.glMatrixMode(GL11.GL_MODELVIEW);
             GL11.glPopMatrix();

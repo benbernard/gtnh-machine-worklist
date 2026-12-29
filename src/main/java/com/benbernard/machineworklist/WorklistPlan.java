@@ -54,11 +54,12 @@ public final class WorklistPlan {
     private ItemStack[] selectRememberedStock(ItemStack[] contents) {
         Set<Item> types = Collections.newSetFromMap(new IdentityHashMap<>());
         for (BookmarkItem item : source) {
-            if (StackInfo.getFluid(item.itemStack) != null) return contents;
+            if (StackGuard.read(item.itemStack, () -> StackInfo.getFluid(item.itemStack) != null, true))
+                return contents;
             types.add(item.itemStack.getItem());
             for (ItemStack alternative : item.permutations.values()) {
                 // Equivalent fluids can come from different container items.
-                if (StackInfo.getFluid(alternative) != null) return contents;
+                if (StackGuard.read(alternative, () -> StackInfo.getFluid(alternative) != null, true)) return contents;
                 types.add(alternative.getItem());
             }
         }
@@ -95,8 +96,11 @@ public final class WorklistPlan {
             if (!name.equals("ShapedRecipeHandler") && !name.equals("ShapelessRecipeHandler")) continue;
             for (int index = 0; index < handler.numRecipes(); index++) {
                 codechicken.nei.recipe.Recipe recipe = codechicken.nei.recipe.Recipe.of(handler, index);
-                if (recipe.getResult() == null || !recipe.getResult()
-                    .isItemEqual(target)) continue;
+                if (!StackGuard.read(
+                    target,
+                    () -> recipe.getResult() != null && recipe.getResult()
+                        .isItemEqual(target),
+                    false)) continue;
                 List<BookmarkItem> items = new ArrayList<>();
                 for (codechicken.nei.recipe.Recipe.RecipeIngredient input : recipe.getIngredients()) items.add(
                     BookmarkItem
@@ -125,10 +129,24 @@ public final class WorklistPlan {
     }
 
     static String outputKey(BookmarkItem item) {
-        FluidStack fluid = StackInfo.getFluid(item.itemStack);
-        return fluid == null ? StackInfo.getItemStackGUID(item.itemStack)
-            : "fluid:" + fluid.getFluid()
-                .getName() + ":" + fluid.tag;
+        try {
+            FluidStack fluid = StackInfo.getFluid(item.itemStack);
+            return fluid == null ? StackInfo.getItemStackGUID(item.itemStack)
+                : "fluid:" + fluid.getFluid()
+                    .getName() + ":" + fluid.tag;
+        } catch (Throwable failure) {
+            StackGuard.failed(item.itemStack, failure);
+            throw new IllegalStateException("Cannot determine output identity");
+        }
+    }
+
+    private static String ingredientKey(ItemStack stack) {
+        try {
+            return StackInfo.getItemStackGUID(stack);
+        } catch (Throwable failure) {
+            StackGuard.failed(stack, failure);
+            throw new IllegalStateException("Cannot determine ingredient identity");
+        }
     }
 
     List<BookmarkItem> progressOutputs() {
@@ -338,7 +356,7 @@ public final class WorklistPlan {
         Map<BookmarkItem, BookmarkItem> supplies = new LinkedHashMap<>();
         for (ItemStack stack : inventory) {
             if (stack == null || stack.stackSize <= 0) continue;
-            BookmarkItem item = new MatchingBookmarkItem(BookmarkItem.of(groupId, stack.copy()));
+            BookmarkItem item = new MatchingBookmarkItem(BookmarkItem.of(groupId, StackGuard.requiredCopy(stack)));
             BookmarkItem existing = supplies.get(item);
             if (existing == null) supplies.put(item, item);
             else existing.amount = Math.addExact(existing.amount, item.amount);
@@ -421,18 +439,23 @@ public final class WorklistPlan {
 
     private static void normalizeFluids(List<BookmarkItem> items, Map<BookmarkItem, ItemStack> originals) {
         for (BookmarkItem item : items) {
-            FluidStack fluid = StackInfo.getFluid(item.itemStack);
-            if (fluid == null) continue;
-            originals.put(item, item.itemStack);
-            ItemStack token = new ItemStack(Items.paper);
-            NBTTagCompound identity = new NBTTagCompound();
-            identity.setString(
-                "machineworklistFluid",
-                fluid.getFluid()
-                    .getName());
-            if (fluid.tag != null) identity.setTag("fluidTag", fluid.tag.copy());
-            token.setTagCompound(identity);
-            item.itemStack = token;
+            try {
+                FluidStack fluid = StackInfo.getFluid(item.itemStack);
+                if (fluid == null) continue;
+                originals.put(item, item.itemStack);
+                ItemStack token = new ItemStack(Items.paper);
+                NBTTagCompound identity = new NBTTagCompound();
+                identity.setString(
+                    "machineworklistFluid",
+                    fluid.getFluid()
+                        .getName());
+                if (fluid.tag != null) identity.setTag("fluidTag", fluid.tag.copy());
+                token.setTagCompound(identity);
+                item.itemStack = token;
+            } catch (Throwable failure) {
+                StackGuard.failed(item.itemStack, failure);
+                throw new IllegalStateException("Cannot determine fluid identity");
+            }
         }
     }
 
@@ -458,7 +481,7 @@ public final class WorklistPlan {
                     if (candidate.factor > 0 && candidate.containsItems(input)) {
                         step.inputsWithUnlinkedProducer.add(input);
                         step.notes.add(
-                            "External supply needed for " + input.itemStack.getDisplayName()
+                            "External supply needed for " + StackGuard.name(input.itemStack)
                                 + "; NEI left a matching recipe unlinked (cycle or competing recipe).");
                         break;
                     }
@@ -508,7 +531,8 @@ public final class WorklistPlan {
 
         Readiness(int groupId, ItemStack[] inventory) {
             for (ItemStack stack : inventory) {
-                if (stack != null && stack.stackSize > 0) stockItems.add(BookmarkItem.of(groupId, stack.copy()));
+                if (stack != null && stack.stackSize > 0)
+                    stockItems.add(BookmarkItem.of(groupId, StackGuard.requiredCopy(stack)));
             }
             stock = stockItems.stream()
                 .mapToLong(item -> item.amount)
@@ -564,15 +588,14 @@ public final class WorklistPlan {
                 boolean owned = false;
                 for (ItemStack stack : inventory) {
                     if (stack != null && stack.stackSize > 0
-                        && matchesInput(input, BookmarkItem.of(groupId, stack.copy()))) {
+                        && matchesInput(input, BookmarkItem.of(groupId, StackGuard.requiredCopy(stack)))) {
                         owned = true;
                         break;
                     }
                 }
                 if (!owned) {
                     recordUnresolvedInput(input, 1, steps);
-                    shortages
-                        .putIfAbsent("tool:" + StackInfo.getItemStackGUID(input.itemStack), input.copyWithAmount(1));
+                    shortages.putIfAbsent("tool:" + ingredientKey(input.itemStack), input.copyWithAmount(1));
                 }
                 continue;
             }
@@ -581,7 +604,7 @@ public final class WorklistPlan {
             long missing = math.requiredAmount.getOrDefault(input, 0L);
             if (missing <= 0) continue;
             recordUnresolvedInput(input, missing, steps);
-            String key = StackInfo.getItemStackGUID(input.itemStack);
+            String key = ingredientKey(input.itemStack);
             BookmarkItem existing = shortages.get(key);
             if (existing == null) shortages.put(key, input.copyWithAmount(missing));
             else existing.amount = Math.addExact(existing.amount, missing);
@@ -616,17 +639,18 @@ public final class WorklistPlan {
 
         private Step(RecipeId id) {
             this.id = id;
-            RecipeHandlerRef reference = RecipeHandlerRef.of(id);
+            RecipeHandlerRef reference = StackGuard.read(null, () -> RecipeHandlerRef.of(id), null);
             recipeAvailable = reference != null;
-            machine = reference == null ? "Unavailable recipe" : reference.handler.getRecipeName();
+            machine = reference == null ? "Unavailable recipe"
+                : StackGuard.read(null, reference.handler::getRecipeName, "Unavailable recipe");
             String handler = reference == null ? ""
                 : reference.handler.getClass()
                     .getSimpleName();
             crafting = handler.equals("ShapedRecipeHandler") || handler.equals("ShapelessRecipeHandler");
             if (reference != null) {
-                noteChance(reference.handler.getResultStack(reference.recipeIndex));
-                for (codechicken.nei.PositionedStack output : reference.handler.getOtherStacks(reference.recipeIndex))
-                    noteChance(output);
+                noteChance(StackGuard.read(null, () -> reference.handler.getResultStack(reference.recipeIndex), null));
+                for (codechicken.nei.PositionedStack output : DisplaySnapshot
+                    .positions(() -> reference.handler.getOtherStacks(reference.recipeIndex))) noteChance(output);
             }
         }
 
@@ -641,11 +665,11 @@ public final class WorklistPlan {
                     .getField("mChance")
                     .getInt(stack);
                 if (chance > 0 && chance < 10000) notes.add(
-                    "Chance output: " + stack.item.getDisplayName()
+                    "Chance output: " + StackGuard.name(stack.item)
                         + " ("
                         + (chance / 100.0)
                         + "%). Counts assume successful outputs; repeats may be needed.");
-            } catch (ReflectiveOperationException unavailable) {
+            } catch (Throwable unavailable) {
                 notes.add("Output probability unavailable; check this recipe in NEI.");
             }
         }

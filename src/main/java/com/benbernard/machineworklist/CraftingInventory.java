@@ -108,7 +108,7 @@ final class CraftingInventory {
     static ItemStack[] snapshot(GuiScreen screen) {
         List<ItemStack> stock = new ArrayList<>();
         for (ItemStack item : Minecraft.getMinecraft().thePlayer.inventory.mainInventory)
-            stock.add(item == null ? null : item.copy());
+            stock.add(StackGuard.copy(item));
         GuiContainer gui = activeGui(screen, Minecraft.getMinecraft().thePlayer.openContainer);
         if (gui != null && (backpack(gui) || station(gui)))
             appendStorage(stock, ContainerStorage.slots(gui.inventorySlots, backpack(gui)), gui.mc.thePlayer);
@@ -118,8 +118,10 @@ final class CraftingInventory {
     static void appendStorage(List<ItemStack> stock, List<Slot> slots,
         net.minecraft.entity.player.EntityPlayer player) {
         for (Slot slot : slots) {
-            ItemStack item = slot.getStack();
-            stock.add(item == null || !slot.canTakeStack(player) ? null : item.copy());
+            ItemStack item = StackGuard.read(null, slot::getStack, null);
+            stock.add(
+                item == null || !StackGuard.read(item, () -> slot.canTakeStack(player), false) ? null
+                    : StackGuard.copy(item));
         }
     }
 
