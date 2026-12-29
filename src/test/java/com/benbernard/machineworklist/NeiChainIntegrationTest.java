@@ -1342,7 +1342,7 @@ public class NeiChainIntegrationTest {
         };
         ItemStack damaged = new ItemStack(unknown, 1, 10);
         assertEquals("?", StackGuard.name(damaged));
-        Item.itemRegistry.addObject(30000, "machineworklist:test_slab", unknown);
+        registerFixtureItem(unknown, "machineworklist:test_slab");
         DisplaySnapshot.Detail registered = DisplaySnapshot.detail(damaged, () -> Arrays.asList("Good row"));
         assertEquals("machineworklist:test_slab:10", registered.name);
         assertEquals(Arrays.asList("Good row"), registered.tooltip);
