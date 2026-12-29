@@ -116,6 +116,96 @@ public class DisplayLinkTest {
         }
     }
 
+    @Test
+    public void encodesBottomUpPixelsAsAnOpaquePngWithClearCorners() throws Exception {
+        // Two columns, two rows. OpenGL's first row is the bottom one.
+        byte[] rgba = { 10, 20, 30, (byte) 128, 0, 0, 0, 0, (byte) 200, 100, 50, (byte) 255, 1, 2, 3, 1 };
+        java.awt.image.BufferedImage image = javax.imageio.ImageIO
+            .read(new java.io.ByteArrayInputStream(Png.encode(2, 2, rgba)));
+        assertEquals(2, image.getWidth());
+        assertEquals(2, image.getHeight());
+        assertEquals(0xffc86432, image.getRGB(0, 0));
+        assertEquals(0xff010203, image.getRGB(1, 0));
+        assertEquals(0xff0a141e, image.getRGB(0, 1));
+        assertEquals(0, image.getRGB(1, 1) >>> 24);
+        try {
+            Png.encode(2, 2, new byte[15]);
+            fail("A short buffer must not be sent as a picture");
+        } catch (IllegalArgumentException expected) {
+            // Rejected before any stream is written.
+        }
+    }
+
+    @Test
+    public void frameGrowsToHoldTextDrawnPastTheHandlersPage() {
+        int room = 20, width = 10, height = 3;
+        byte[] rgba = new byte[room * height * 4];
+        // Inside the page, drawing never widens it.
+        rgba[(room + 9) * 4 + 3] = (byte) 255;
+        assertEquals(0, RecipePicture.spill(rgba, room, width, height));
+        // The last drawn column is 14: one clear column, then the border.
+        rgba[(2 * room + 12) * 4 + 3] = (byte) 255;
+        rgba[14 * 4 + 3] = 1;
+        assertEquals(16 + RecipePicture.PAD - width, RecipePicture.spill(rgba, room, width, height));
+    }
+
+    @Test(timeout = 15000)
+    public void pictureReachesTheDisplayBeforeTheSnapshotsThatNameIt() throws Exception {
+        Path endpoint = directory.getRoot()
+            .toPath()
+            .resolve("display");
+        DisplayLink link = new DisplayLink(endpoint, () -> true);
+        try (ServerSocket listener = listen()) {
+            announce(endpoint, listener, "first");
+            link.start();
+            try (Socket client = listener.accept()) {
+                client.setSoTimeout(4000);
+                BufferedReader in = reader(client);
+                PrintWriter out = new PrintWriter(client.getOutputStream(), true);
+                assertEquals("1 first", in.readLine());
+                // Everything below is queued before the worker's first pass.
+                link.picture("p1", 1, 1, new byte[] { 1, 2, 3, 4 });
+                link.update(Collections.singletonMap("x", 1), "plan");
+                link.freeze("pin");
+                link.history("older");
+                // The flip has its own rebindable key. It is not one of the Left Alt chords.
+                assertNull(DisplayKeys.command(Keyboard.KEY_INSERT, false));
+                link.history("view");
+                out.println("ok");
+                String picture = in.readLine();
+                assertTrue(picture, picture.startsWith("picture [\"p1\",\"iVBOR"));
+                String[] sentPicture = new com.google.gson.Gson().fromJson(picture.substring(8), String[].class);
+                java.awt.image.BufferedImage still = javax.imageio.ImageIO.read(
+                    new java.io.ByteArrayInputStream(
+                        java.util.Base64.getDecoder()
+                            .decode(sentPicture[1])));
+                assertEquals(1, still.getWidth());
+                assertEquals(0xff010203, still.getRGB(0, 0));
+                out.println("ok");
+                assertEquals("live {\"x\":1}", in.readLine());
+                out.println("ok");
+                assertEquals("worklist \"plan\"", in.readLine());
+                out.println("ok");
+                assertEquals("pin \"pin\"", in.readLine());
+                out.println("ok");
+                assertEquals("history \"older\"", in.readLine());
+                out.println("ok");
+                assertEquals("control \"view\"", in.readLine());
+                out.println("ok");
+                // Only the newest six stills wait for a stalled display.
+                for (int i = 0; i < 9; i++) link.picture("q" + i, 1, 1, new byte[4]);
+                for (int i = 3; i < 9; i++) {
+                    assertTrue(
+                        in.readLine()
+                            .startsWith("picture [\"q" + i + "\""));
+                    out.println("ok");
+                }
+            }
+        } finally {
+            link.close();
+        }
+    }
+
     private static ServerSocket listen() throws Exception {
         ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
         socket.setSoTimeout(6000);

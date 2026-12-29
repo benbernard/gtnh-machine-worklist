@@ -2,6 +2,43 @@
 
 ## Second display
 
+### Beta.30 machine pictures, December 29, 2026
+
+A disposable GTNH 2.8.4 client (311 mods, NEI 2.8.44-GTNH, GregTech
+5.09.51.482, Java 25) ran under Xvfb with software OpenGL on a Linux test
+machine, with the display renderer on a simulated 2560×720 screen and once
+at 720×2560. No physical Edge, server account or real inventory was used.
+NEI group 0 held four bookmarked recipes with ingredients: an Assembler recipe
+with a fluid input and a programmed circuit (four runs), a Blast Furnace
+recipe with a fluid output (three runs), a Macerator recipe with 10% and 50%
+by-products (six runs) and a Shapeless Crafting recipe (two runs).
+
+Each recipe was opened in the Worklist. The game drew NEI's own handler page
+with a hover tooltip per slot, and the totals for the remaining runs under it.
+**V** switched to the text rows and back. The display showed the same picture
+in the Recipes pane and, after `‹ Recipe`, in the Worklist pane, with run
+totals beside it. Tapping the view switch flipped both panes to text; pressing
+**Insert** in the game flipped them back. Restarting the display host restored
+the pictures on reconnect. The Blast Furnace page draws `Heat Capacity: 1,500 K
+(Cupronickel)` past NEI's 166 pixel page; the frame grew to hold it. The
+Macerator totals read `about 0.6 x Nickel Dust (10% per run)` and `about 3 x
+Black Granite Dust (50% per run)` for by-products that were not bookmarked.
+
+Captures are in `docs/evidence/machine-view/`: `game-*-machine.png`,
+`game-*-text.png`, `edge-*-machine.png` and `edge-*-text.png` for `assembler`,
+`ebf`, `macerator` and `crafting`, plus `game-macerator-tooltip.png` and
+`edge-crafting-portrait-machine.png`.
+
+With `-Dmachineworklist.profileDisplay=true` the client printed one line per
+picture (`picture-timing.txt`). Drawing and reading back a 528×489 or 591×489
+picture took 1.1 to 3.9 ms, once per recipe per connection. Measuring the page
+for overflowing text took 3.2 to 9.2 ms once per recipe, and 34 ms once when
+NEI first built a handler. Between recipe changes the display hook cost about
+10 µs per tick and 2 µs per frame, and the client held 27 to 28 FPS with
+the display connected, under software rendering throughout.
+No handler failed to draw. A physical Edge and a hardware GPU were not
+measured here.
+
 ### Beta.27 page controls
 
 The loopback fixture sends page and calculator chords through the same bounded

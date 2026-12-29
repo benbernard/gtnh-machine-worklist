@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.30
+
+- Show a Worklist recipe as the machine interface NEI draws for it: slots, item and fluid icons, per-run counts and the handler's own tier, power and duration notes. This works for GregTech machines and multiblocks, the crafting table, furnaces and other NEI handlers. Totals for the remaining runs sit with the picture, with "about" for chance outputs. They list every output of the recipe, including by-products the group never bookmarked. The frame widens to hold footer lines that GregTech writes past its own page, such as an Electric Blast Furnace's heat capacity. **V** or the button switches to the earlier text rows.
+- Send the same picture to Minecraft Sync for the Edge, drawn once per recipe at three display pixels per GUI pixel, with its slot positions so a tap still opens the item or fluid detail. **Insert** flips the display between the picture and the text view. Rebind it under Controls.
+- Fall back to the text rows, and log once, when a handler cannot be drawn.
+
 ## 0.1.0-beta.29
 
 - Fix a crash when joining a world facing an upper Thaumic Bases slab with a connected display. Keep valid WAILA rows and use a fallback name when an item cannot describe itself.

@@ -31,7 +31,7 @@ import cpw.mods.fml.common.gameevent.TickEvent;
 public final class DisplayCapture {
 
     private static DisplayLink link;
-    private static KeyBinding freeze;
+    private static KeyBinding freeze, flip;
     private static World world;
     private static Subject target, last, hover;
     private static final List<List<?>> groups = new ArrayList<>();
@@ -51,9 +51,12 @@ public final class DisplayCapture {
     static void register() {
         freeze = new KeyBinding("key.machineworklist.freeze", Keyboard.KEY_END, "GTNH Machine Worklist");
         ClientRegistry.registerKeyBinding(freeze);
+        flip = new KeyBinding("key.machineworklist.view", Keyboard.KEY_INSERT, "GTNH Machine Worklist");
+        ClientRegistry.registerKeyBinding(flip);
         link = new DisplayLink(
             Paths.get(System.getProperty("user.home"), ".machineworklist", "display"),
             () -> ClientConfig.displayLink);
+        RecipePicture.output = link::picture;
         link.start();
         FMLCommonHandler.instance()
             .bus()
@@ -163,6 +166,8 @@ public final class DisplayCapture {
             recipeScreen = null;
             visit.clear();
             DisplayIcons.reset();
+            RecipePicture.reset(changed);
+            if (online && !changed) RecipePicture.restore();
             if (online || changed) DisplayIcons.restore(changed);
             if (online && world != null) DisplayIcons.requestCell();
             if (online && lastStack != null) DisplayIcons.request(last.key, lastStack);
@@ -310,7 +315,8 @@ public final class DisplayCapture {
     }
 
     public static void widget(Object value, int x, int y) {
-        if (!active || !(value instanceof NEIRecipeWidget widget)) return;
+        // Our own still of this widget is not a page the player is looking at.
+        if (!active || RecipePicture.painting() || !(value instanceof NEIRecipeWidget widget)) return;
         try {
             GuiScreen screen = Minecraft.getMinecraft().currentScreen;
             if (!(screen instanceof GuiContainer)) return;
@@ -348,6 +354,10 @@ public final class DisplayCapture {
 
     static boolean key(int key) {
         if (!active || key == Keyboard.KEY_NONE) return false;
+        if (key == flip.getKeyCode() && key != freeze.getKeyCode()) {
+            if (!Keyboard.isRepeatEvent()) link.history("view");
+            return true;
+        }
         if (key != freeze.getKeyCode()) {
             if (!Keyboard.isKeyDown(Keyboard.KEY_LMENU)) return false;
             String command = DisplayKeys.command(key, GuiScreen.isShiftKeyDown());

@@ -36,9 +36,12 @@ final class DisplayIcons {
 
     static DisplaySnapshot capture(WorklistScreen screen) {
         capturing = new LinkedHashMap<>();
+        boolean kept = false;
+        RecipePicture.begin();
         try {
             DisplaySnapshot page = screen.selectionSnapshot();
             selection = capturing;
+            kept = true;
             return page;
         } catch (Throwable unsupportedProvider) {
             StackGuard.failed(null, unsupportedProvider);
@@ -46,6 +49,7 @@ final class DisplayIcons {
             return null;
         } finally {
             capturing = null;
+            RecipePicture.end(kept);
         }
     }
 

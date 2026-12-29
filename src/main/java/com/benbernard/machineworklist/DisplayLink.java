@@ -55,6 +55,29 @@ final class DisplayLink implements Runnable {
         }
     }
 
+    private static final class Picture {
+
+        final String id;
+        final int width, height;
+        final byte[] rgba;
+
+        Picture(String id, int width, int height, byte[] rgba) {
+            this.id = id;
+            this.width = width;
+            this.height = height;
+            this.rgba = rgba;
+        }
+    }
+
+    // A few megabytes each, and only until the worker compresses them.
+    private final ConcurrentLinkedDeque<Picture> pictures = new ConcurrentLinkedDeque<>();
+
+    /** Call before publishing the snapshot that names this picture. */
+    void picture(String id, int width, int height, byte[] rgba) {
+        pictures.addLast(new Picture(id, width, height, rgba));
+        if (pictures.size() > 6) pictures.pollFirst();
+    }
+
     boolean iconReady() {
         return pendingIcon.get() == null;
     }
@@ -127,6 +150,7 @@ final class DisplayLink implements Runnable {
                 live.set(null);
                 action.set(null);
                 history.clear();
+                pictures.clear();
                 pendingIcon.set(null);
             }
             try {
@@ -146,6 +170,15 @@ final class DisplayLink implements Runnable {
         while (!closed && enabled.getAsBoolean()) {
             Update next = live.getAndSet(null);
             Object pin = action.getAndSet(null);
+            java.util.List<Object> events = new java.util.ArrayList<>(4);
+            for (Object entry; events.size() < 4 && (entry = history.pollFirst()) != null;) events.add(entry);
+            // Taken after the snapshots above: each picture was queued before the snapshot that names it.
+            for (Picture shot; (shot = pictures.pollFirst()) != null;) {
+                String encoded = java.util.Base64.getEncoder()
+                    .encodeToString(Png.encode(shot.width, shot.height, shot.rgba));
+                if (encoded.length() < 4 * 1024 * 1024 - 256)
+                    exchange(out, response, "picture " + gson.toJson(java.util.Arrays.asList(shot.id, encoded)));
+            }
             String json = next == null ? null : gson.toJson(next.live);
             if (json != null && !json.equals(previous)) {
                 exchange(out, response, "live " + json);
@@ -158,9 +191,7 @@ final class DisplayLink implements Runnable {
                 exchange(out, response, "worklist " + (shown == null ? "{}" : gson.toJson(shown)));
             }
             if (pin != null) exchange(out, response, "pin " + gson.toJson(pin));
-            for (int i = 0; i < 4; i++) {
-                Object entry = history.pollFirst();
-                if (entry == null) break;
+            for (Object entry : events) {
                 boolean control = entry instanceof String value && !"older".equals(value)
                     && !"newer".equals(value)
                     && !"newest".equals(value);

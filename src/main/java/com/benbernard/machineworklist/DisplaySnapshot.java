@@ -68,6 +68,40 @@ final class DisplaySnapshot {
         }
     }
 
+    /** GUI pixels inside the picture. The row is one run of that slot, for a tap on the display. */
+    static final class Slot {
+
+        final int x, y, w = 18, h = 18;
+        final boolean output;
+        final Row row;
+
+        Slot(int x, int y, boolean output, Row row) {
+            this.x = x;
+            this.y = y;
+            this.output = output;
+            this.row = row;
+        }
+    }
+
+    static final class Picture {
+
+        final String id;
+        final int w, h, scale;
+        final List<Slot> slots = new ArrayList<>();
+        private final transient int left, top;
+
+        Picture(RecipePicture source) {
+            id = source.id;
+            w = source.width();
+            h = source.height;
+            scale = source.scale();
+            left = source.left;
+            top = source.top;
+        }
+    }
+
+    Picture picture;
+
     static final class Operation {
 
         final String machine;
@@ -204,7 +238,16 @@ final class DisplaySnapshot {
             page.materials(page.missing, selected.unresolvedInputs, null, gui);
             page.lines.addAll(selected.notes);
             RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(selected.id), null);
-            if (ref != null) page.machine(ref);
+            if (ref != null) {
+                page.machine(ref);
+                for (Coproduct extra : StackGuard
+                    .read(null, () -> coproducts(ref, selected.outputs), new ArrayList<Coproduct>())) {
+                    Row row = page.row(extra.stack, extra.amount * selected.runs, extra.liquid, false, gui, ref);
+                    row.chance = extra.chance();
+                    page.outputs.add(row);
+                }
+                page.depict(ref, gui);
+            }
         } else {
             if (!missingOnly) for (WorklistPlan.Step step : steps) {
                 List<Row> outputs = new ArrayList<>();
@@ -323,49 +366,142 @@ final class DisplaySnapshot {
         page.machine(ref);
         // Preserve handler text on the pinned page. History also has nominal power if available.
         if (rendered > 0 && page.power != null) page.lines.remove(rendered);
-        for (PositionedStack p : positions(() -> handler.getIngredientStacks(i)))
-            page.position(page.inputs, p, gui, ref);
-        PositionedStack result = StackGuard.read(null, () -> handler.getResultStack(i), null);
-        if (result != null) page.position(page.outputs, result, gui, ref);
-        for (PositionedStack p : positions(() -> handler.getOtherStacks(i)))
-            page.position(result == null ? page.outputs : page.inputs, p, gui, ref);
+        page.picture = RecipePicture.capture(ref);
+        page.slots(ref, gui, page.inputs, page.outputs);
         return page;
+    }
+
+    // NEI's result is the output and its other stacks are catalysts, unless the handler has no single result.
+    private void slots(RecipeHandlerRef ref, GuiContainer gui, List<Row> in, List<Row> out) {
+        IRecipeHandler handler = ref.handler;
+        int i = ref.recipeIndex;
+        for (PositionedStack p : positions(() -> handler.getIngredientStacks(i))) position(in, p, gui, ref, false);
+        PositionedStack result = StackGuard.read(null, () -> handler.getResultStack(i), null);
+        if (result != null) position(out, result, gui, ref, true);
+        for (PositionedStack p : positions(() -> handler.getOtherStacks(i)))
+            position(result == null ? out : in, p, gui, ref, result == null);
+    }
+
+    /** The plan's rows are totals of its chosen items. The slots are the handler's own, for one run. */
+    private void depict(RecipeHandlerRef ref, GuiContainer gui) {
+        Map<String, Integer> odds = StackGuard.read(null, () -> chances(ref), java.util.Collections.emptyMap());
+        for (Row total : outputs) total.chance = odds.getOrDefault(total.key, total.chance);
+        picture = RecipePicture.capture(ref);
+        if (picture != null) slots(ref, gui, new ArrayList<>(), new ArrayList<>());
     }
 
     static List<PositionedStack> positions(java.util.function.Supplier<List<PositionedStack>> provider) {
         return StackGuard.read(null, () -> new ArrayList<>(provider.get()), java.util.Collections.emptyList());
     }
 
-    private void position(List<Row> rows, PositionedStack p, GuiContainer gui, RecipeHandlerRef ref) {
-        if (p == null || p.item == null) return;
-        ItemStack stack = p.item;
-        int amount = stack.stackSize, chance = 10000;
-        FluidStack fluid = liquid(stack);
-        boolean liquid = fluid != null;
-        // Other slots can be consumed (notably furnace fuel). Only mark explicit tool settings.
-        boolean reusable = amount == 0 && !liquid;
-        if (p.getClass()
-            .getName()
-            .equals("gregtech.nei.GTNEIDefaultHandler$FixedPositionedStack")) {
-            try {
-                amount = p.getClass()
-                    .getField("realStackSize")
-                    .getInt(p);
-                chance = p.getClass()
-                    .getField("mChance")
-                    .getInt(p);
-                reusable = (Boolean) p.getClass()
-                    .getMethod("isNotConsumed")
-                    .invoke(p);
-                liquid = (Boolean) p.getClass()
-                    .getMethod("isFluid")
-                    .invoke(p);
-            } catch (Throwable unsupported) {
-                // Retain NEI's generic representation when the optional extension differs.
+    /** One slot of one run, before any tooltip or icon work. */
+    private static final class Reading {
+
+        long amount;
+        int chance = 10000;
+        boolean liquid, reusable;
+
+        Reading(PositionedStack p) {
+            ItemStack stack = p.item;
+            int count = stack.stackSize;
+            FluidStack fluid = liquid(stack);
+            liquid = fluid != null;
+            // Other slots can be consumed (notably furnace fuel). Only mark explicit tool settings.
+            reusable = count == 0 && !liquid;
+            if (p.getClass()
+                .getName()
+                .equals("gregtech.nei.GTNEIDefaultHandler$FixedPositionedStack")) {
+                try {
+                    count = p.getClass()
+                        .getField("realStackSize")
+                        .getInt(p);
+                    int odds = p.getClass()
+                        .getField("mChance")
+                        .getInt(p);
+                    reusable = (Boolean) p.getClass()
+                        .getMethod("isNotConsumed")
+                        .invoke(p);
+                    liquid = (Boolean) p.getClass()
+                        .getMethod("isFluid")
+                        .invoke(p);
+                    if (odds > 0 && odds < 10000) chance = odds;
+                } catch (Throwable unsupported) {
+                    // Retain NEI's generic representation when the optional extension differs.
+                }
             }
+            amount = liquid && fluid != null ? fluid.amount : count;
         }
-        Row row = row(stack, liquid && fluid != null ? fluid.amount : amount, liquid, reusable, gui, ref);
-        if (chance > 0 && chance < 10000) row.chance = chance;
+    }
+
+    /** NEI's single result, or every other stack of a handler that has none. */
+    private static List<PositionedStack> produced(RecipeHandlerRef ref) {
+        IRecipeHandler handler = ref.handler;
+        int i = ref.recipeIndex;
+        PositionedStack result = StackGuard.read(null, () -> handler.getResultStack(i), null);
+        if (result != null) return java.util.Collections.singletonList(result);
+        return positions(() -> handler.getOtherStacks(i));
+    }
+
+    /** What one run also makes that the saved group does not track, such as a Macerator's chanced dust. */
+    static final class Coproduct {
+
+        final ItemStack stack;
+        final boolean liquid;
+        long amount;
+        private long weighted;
+
+        Coproduct(ItemStack stack, boolean liquid) {
+            this.stack = stack;
+            this.liquid = liquid;
+        }
+
+        /** Ten-thousandths, averaged over the slots that hold this item. */
+        int chance() {
+            return (int) Math.max(1, weighted / amount);
+        }
+    }
+
+    static List<Coproduct> coproducts(RecipeHandlerRef ref, List<BookmarkItem> planned) {
+        Map<String, Coproduct> found = new LinkedHashMap<>();
+        for (PositionedStack p : produced(ref)) if (p != null && p.item != null) {
+            Reading slot = new Reading(p);
+            BookmarkItem made = slot.amount <= 0 ? null
+                : StackGuard.read(p.item, () -> BookmarkItem.of(0, p.item), null);
+            if (made == null) continue;
+            boolean tracked = false;
+            for (BookmarkItem output : planned) tracked |= WorklistPlan.matchesInput(made, output);
+            if (tracked) continue;
+            Coproduct extra = found.computeIfAbsent(key(p.item), unseen -> new Coproduct(p.item, slot.liquid));
+            extra.amount += slot.amount;
+            extra.weighted += slot.amount * slot.chance;
+        }
+        return new ArrayList<>(found.values());
+    }
+
+    /** Average chance in ten-thousandths by item key, for outputs the handler does not guarantee. */
+    static Map<String, Integer> chances(RecipeHandlerRef ref) {
+        Map<String, long[]> sums = new LinkedHashMap<>();
+        for (PositionedStack p : produced(ref)) if (p != null && p.item != null) {
+            Reading slot = new Reading(p);
+            long[] sum = sums.computeIfAbsent(key(p.item), unseen -> new long[2]);
+            sum[0] += slot.amount;
+            sum[1] += slot.amount * slot.chance;
+        }
+        Map<String, Integer> odds = new LinkedHashMap<>();
+        sums.forEach(
+            (item, sum) -> {
+                if (sum[0] > 0 && sum[1] < sum[0] * 10000) odds.put(item, (int) Math.max(1, sum[1] / sum[0]));
+            });
+        return odds;
+    }
+
+    private void position(List<Row> rows, PositionedStack p, GuiContainer gui, RecipeHandlerRef ref, boolean output) {
+        if (p == null || p.item == null) return;
+        Reading slot = new Reading(p);
+        Row row = row(p.item, slot.amount, slot.liquid, slot.reusable, gui, ref);
+        row.chance = slot.chance;
         rows.add(row);
+        if (picture != null)
+            picture.slots.add(new Slot(picture.left + p.relx - 1, picture.top + p.rely - 1, output, row));
     }
 }

@@ -10,6 +10,7 @@ public final class ClientConfig {
     private static boolean showBonusAspectSparkle;
     private static boolean syncMinecraftWorlds;
     static volatile boolean displayLink;
+    static boolean machineView = true;
 
     private ClientConfig() {}
 
@@ -37,6 +38,20 @@ public final class ClientConfig {
             true,
             "Share tooltips and position with the local Minecraft Sync display when it is running.",
             "machineworklist.config.displayLink");
+        machineView = config.getBoolean(
+            "machineView",
+            Configuration.CATEGORY_GENERAL,
+            true,
+            "Show a Worklist recipe as its NEI machine picture with total quantities. Press V in the recipe to switch to the text rows.",
+            "machineworklist.config.machineView");
+        if (config.hasChanged()) config.save();
+    }
+
+    static void setMachineView(boolean enabled) {
+        machineView = enabled;
+        if (config == null) return;
+        general().get("machineView")
+            .set(enabled);
         if (config.hasChanged()) config.save();
     }
 
