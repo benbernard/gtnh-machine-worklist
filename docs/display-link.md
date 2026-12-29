@@ -49,10 +49,11 @@ compact JSON after an operation and one space. The app never sends game actions.
 | Operation | Body and meaning |
 | --- | --- |
 | `live` | Complete state. Booleans `joined`, `gui`. While joined, integer feet coordinates `x y z`, `dimension`, `dimensionName`, cardinal `facing`, `block sky combined` in 0–15. Optional `waila` and `tooltip` subjects. Missing WAILA means no visible target. Last tooltip persists until replaced or the world changes. |
-| `control` | A JSON string selected by a Left Alt chord. `worklist` and `calculator` select pages. The calculator accepts single digits, `.`, `+`, `-`, `*`, `/`, `(`, `)`, `=`, `erase` or `clear`. No raw typing. Uses the bounded history queue in order. |
+| `control` | A JSON string selected by a Left Alt chord. `worklist` and `calculator` select pages. `view` flips recipes between the machine picture and text and comes from its own key (Insert by default). The calculator accepts single digits, `.`, `+`, `-`, `*`, `/`, `(`, `)`, `=`, `erase` or `clear`. No raw typing. Uses the bounded history queue in order. |
 | `history` | A one-run recipe snapshot or the JSON string `"older"`, `"newer"` or `"newest"`. Ignored by older receivers. |
 | `worklist` | Last Worklist detail opened in this world, independent of the pin. An empty object clears it. Older receivers acknowledge and ignore it. |
 | `pin` | One subject, structured snapshot or JSON string `"clear"`. A new pin replaces the previous one. Clear is also local to the app. Disconnect and world exit return the app to idle. |
+| `picture` | JSON array of an identifier and a base64 PNG: the NEI drawing of one recipe. Sent once per connection, always before the first snapshot whose `picture.id` names it. Older receivers acknowledge and ignore it. |
 | `icon` | JSON array of key and base64 pixels. Exactly 48 × 48 straight RGBA bytes, bottom row first. An icon may arrive after its text or be absent. |
 | `ping` | No space or body. Sent after two seconds without a live change. The app times out after six seconds without input. |
 
@@ -93,6 +94,49 @@ receiver reconnects and discards it on world change. Up to 512 selection
 stacks stay on the client thread for icon replay after reconnect. A pointer crossing a
 row never replaces the selection. The worker compares references before
 serializing, so moving and looking around do not resend the plan.
+
+### Machine pictures
+
+A `recipe`, `worklist` or `nei` snapshot may carry `picture`: `id`, the size
+`w` and `h` in GUI pixels, the integer `scale` of the PNG and `slots`. Each
+slot has `x`, `y`, `w`, `h` in GUI pixels from the picture's top left, `output`
+and a `row` for one run of that slot. The display maps a tap through these
+rectangles to the same item and fluid details as a text row. A snapshot
+without `picture` is shown as text.
+
+The client draws the picture with NEI's own `NEIRecipeWidget`, the class its
+bookmark tooltip uses, inside NEI's recipe frame with the handler name as a
+title. Every handler therefore looks as it does in NEI, including GregTech's
+tier, power and duration lines. GregTech writes some of those lines wider than
+its page, and NEI lets them run past the edge. One extra drawing at one pixel
+per GUI pixel measures how far, up to 96 GUI pixels, and the frame is widened
+to hold them. It renders once into an offscreen framebuffer
+at three pixels per GUI pixel, so the 176-pixel NEI layout is 528 display
+pixels wide: one to one on a 2560 × 720 Edge, where four would not fit the
+pane's height. Rebuilding the layout in Sync was rejected because it would
+need every mod's backgrounds, slot positions and text rules again.
+
+Drawing happens on the client thread when a snapshot is captured, only for a
+recipe not yet sent on this connection. Later snapshots of the same recipe
+reuse the identifier. The sender keeps at most six pictures waiting and writes
+them ahead of the state they belong to. Identifiers start with a per-launch
+value, so a saved history page never matches a later game's picture. A handler
+that throws while drawing is recorded by handler class and recipe name, logged
+once, and its recipes are sent as text for the rest of the session. OpenGL
+attribute and matrix stacks are restored after a failure. Sync stores one PNG
+per history page under `pictures-v1` and deletes it with its page.
+
+A Worklist recipe's `outputs` are totals for the remaining runs. They start
+with the outputs the group bookmarked and continue with every other stack the
+handler produces, each with its `chance`, so a Macerator's chanced dusts are
+listed although NEI's chain does not track them.
+
+The display keeps one view for all recipes in the file `view`. In the machine
+view the Worklist recipe lists its totals with the picture: beside it when the
+pane is at least 330 units wider than the picture, otherwise below. A history
+page with the same `picture.id` as the open Worklist recipe lists those totals
+too. Any other history page lists one run. A whole
+number of display pixels per GUI pixel is used when the pane allows it.
 
 ### Quantities and calculator
 

@@ -11,7 +11,9 @@ import static org.junit.Assert.assertTrue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Items;
@@ -48,6 +50,8 @@ public class NeiChainIntegrationTest {
             "displayPublishesGroupBeforeAnySelection",
             "displayFreezesWholeFilteredQueueAndStructuredRecipe",
             "displayPreservesNeiSlotsAndDeduplicatesTheirDetails",
+            "displayPicturesSlotsOnceAndFallsBackToText",
+            "displayTotalsRespectOutputChances",
             "recipeCompletionCreditsInventoryAndResets",
             "typedBookmarkCraftsScaleOnlyTheSelectedRecipe",
             "inactiveBookmarkEditorLeavesKeysToNei",
@@ -1464,6 +1468,208 @@ public class NeiChainIntegrationTest {
         assertEquals(16, DisplaySnapshot.detail(new ItemStack(Items.ender_pearl), null, null).maxStackSize);
         assertEquals(1, DisplaySnapshot.detail(new ItemStack(Items.iron_pickaxe), null, null).maxStackSize);
         assertEquals(Collections.singletonList("24 EU/t"), page.lines);
+    }
+
+    public void displayPicturesSlotsOnceAndFallsBackToText() {
+        ShapedRecipeHandler handler = new ShapedRecipeHandler(new ItemStack(Items.gold_ingot, 3)) {
+
+            @Override
+            public codechicken.nei.PositionedStack getResultStack(int recipe) {
+                return new codechicken.nei.PositionedStack(new ItemStack(Items.gold_ingot, 3), 119, 24);
+            }
+
+            @Override
+            public List<codechicken.nei.PositionedStack> getIngredientStacks(int index) {
+                return Collections
+                    .singletonList(new codechicken.nei.PositionedStack(new ItemStack(Items.iron_ingot), 25, 6));
+            }
+        };
+        codechicken.nei.recipe.RecipeHandlerRef ref = codechicken.nei.recipe.RecipeHandlerRef.of(handler, 0);
+        List<String> sent = new ArrayList<>();
+        int[] painted = { 0 };
+        RecipePicture.Painter original = RecipePicture.painter;
+        try {
+            // Without a display the snapshot stays text and nothing is drawn.
+            RecipePicture.output = null;
+            assertNull(DisplaySnapshot.nei(ref, Collections.emptyList(), null).picture);
+            String[] dropped = { null };
+            RecipePicture.output = (id, width, height, rgba) -> {
+                sent.add(id + " " + width + "x" + height);
+                return dropped[0];
+            };
+            RecipePicture.painter = picture -> {
+                painted[0]++;
+                return new byte[picture.width() * picture.scale() * picture.height * picture.scale() * 4];
+            };
+            DisplaySnapshot page = DisplaySnapshot.nei(ref, Collections.emptyList(), null);
+            assertNotNull(page.picture);
+            assertEquals(176, page.picture.w);
+            assertEquals(87, page.picture.h);
+            assertEquals(3, page.picture.scale);
+            assertEquals(Collections.singletonList(page.picture.id + " 528x261"), sent);
+            assertEquals(2, page.picture.slots.size());
+            DisplaySnapshot.Slot input = page.picture.slots.get(0), output = page.picture.slots.get(1);
+            // NEI's frame, its title row and the one pixel border PositionedStack treats as part of a slot.
+            assertEquals(29, input.x);
+            assertEquals(22, input.y);
+            assertEquals(18, input.w);
+            assertFalse(input.output);
+            assertSame(page.inputs.get(0), input.row);
+            assertEquals(123, output.x);
+            assertEquals(40, output.y);
+            assertTrue(output.output);
+            assertEquals(3, output.row.amount);
+            assertTrue(page.items.containsKey(output.row.key));
+            assertFalse(
+                new com.google.gson.Gson().toJson(page.picture)
+                    .contains("left"));
+
+            // The same recipe is not drawn or sent again, until a new receiver needs it.
+            assertEquals(page.picture.id, DisplaySnapshot.nei(ref, Collections.emptyList(), null).picture.id);
+            assertEquals(1, painted[0]);
+            RecipePicture.begin();
+            DisplaySnapshot.nei(ref, Collections.emptyList(), null);
+            RecipePicture.end(true);
+            RecipePicture.reset(false);
+            RecipePicture.restore();
+            assertEquals(2, painted[0]);
+            assertEquals(2, sent.size());
+
+            // A stalled display made room by dropping this picture: the next snapshot sends it again.
+            MachineRecipeHandler later = new MachineRecipeHandler(new ItemStack(Items.emerald));
+            dropped[0] = page.picture.id;
+            assertNotNull(
+                DisplaySnapshot
+                    .nei(codechicken.nei.recipe.RecipeHandlerRef.of(later, 0), Collections.emptyList(), null).picture);
+            dropped[0] = null;
+            assertEquals(3, sent.size());
+            assertEquals(page.picture.id, DisplaySnapshot.nei(ref, Collections.emptyList(), null).picture.id);
+            assertEquals(4, sent.size());
+            assertEquals(sent.get(0), sent.get(3));
+            DisplaySnapshot.nei(ref, Collections.emptyList(), null);
+            assertEquals(4, sent.size());
+
+            int before = painted[0], queued = sent.size();
+
+            // A handler that cannot draw is tried once. Its recipes keep their rows.
+            MachineRecipeHandler odd = new MachineRecipeHandler(new ItemStack(Items.diamond));
+            codechicken.nei.recipe.RecipeHandlerRef broken = codechicken.nei.recipe.RecipeHandlerRef.of(odd, 0);
+            RecipePicture.painter = picture -> {
+                painted[0]++;
+                throw new IllegalStateException("handler");
+            };
+            DisplaySnapshot text = DisplaySnapshot.nei(broken, Collections.emptyList(), null);
+            assertNull(text.picture);
+            assertEquals(1, text.outputs.size());
+            assertNull(DisplaySnapshot.nei(broken, Collections.emptyList(), null).picture);
+            assertNull(RecipePicture.of(broken));
+            assertEquals(before + 1, painted[0]);
+            assertEquals(queued, sent.size());
+            // Other handlers are unaffected, and so is a later world.
+            RecipePicture.painter = picture -> new byte[picture.width() * picture.scale()
+                * picture.height
+                * picture.scale()
+                * 4];
+            RecipePicture.reset(true);
+            assertNotNull(DisplaySnapshot.nei(ref, Collections.emptyList(), null).picture);
+
+            // The real painter has no OpenGL here. That failure must also end as text, not as an exception.
+            RecipePicture.painter = original;
+            ShapedRecipeHandler headless = new ShapedRecipeHandler(new ItemStack(Items.coal)) {
+
+                @Override
+                public String getRecipeName() {
+                    return "Headless";
+                }
+            };
+            assertNull(
+                DisplaySnapshot.nei(
+                    codechicken.nei.recipe.RecipeHandlerRef.of(headless, 0),
+                    Collections.emptyList(),
+                    null).picture);
+        } finally {
+            RecipePicture.painter = original;
+            RecipePicture.output = null;
+            RecipePicture.reset(true);
+        }
+    }
+
+    public void displayTotalsRespectOutputChances() throws Exception {
+        List<BookmarkItem> entries = new ArrayList<>();
+        RecipeId id = recipe(entries, "macerate", Items.flint, 1, 12, new ItemStack(Items.clay_ball));
+        entries.add(
+            BookmarkItem.of(
+                1,
+                new ItemStack(Items.gold_nugget, 24),
+                2,
+                id,
+                BookmarkItemType.RESULT,
+                BookmarkItem
+                    .generatePermutations(new ItemStack(Items.gold_nugget, 2), (codechicken.nei.recipe.Recipe) null)));
+        MachineRecipeHandler handler = new MachineRecipeHandler(new ItemStack(Items.flint)) {
+
+            @Override
+            public codechicken.nei.PositionedStack getResultStack(int recipe) {
+                return null;
+            }
+
+            @Override
+            public List<codechicken.nei.PositionedStack> getIngredientStacks(int recipe) {
+                return Collections
+                    .singletonList(new codechicken.nei.PositionedStack(new ItemStack(Items.clay_ball), 10, 10));
+            }
+
+            @Override
+            public List<codechicken.nei.PositionedStack> getOtherStacks(int recipe) {
+                return Arrays.asList(
+                    new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                        new ItemStack(Items.flint),
+                        100,
+                        10,
+                        10000),
+                    new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                        new ItemStack(Items.gold_nugget, 2),
+                        118,
+                        10,
+                        2500),
+                    // Never bookmarked, so the group has no entry for it. A run still makes it.
+                    new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                        new ItemStack(Items.redstone, 3),
+                        136,
+                        10,
+                        5000));
+            }
+        };
+        cacheHandler(id, handler);
+        codechicken.nei.recipe.RecipeHandlerRef ref = codechicken.nei.recipe.RecipeHandlerRef.of(id);
+        Map<String, Integer> odds = new HashMap<>();
+        odds.put(DisplaySnapshot.key(new ItemStack(Items.gold_nugget)), 2500);
+        odds.put(DisplaySnapshot.key(new ItemStack(Items.redstone)), 5000);
+        assertEquals(odds, DisplaySnapshot.chances(ref));
+        WorklistPlan plan = new WorklistPlan(3, entries);
+        WorklistPlan.Step step = plan.calculate(stock())
+            .get(0);
+        DisplaySnapshot detail = DisplaySnapshot
+            .worklist("Machines", Collections.emptyList(), step, plan.missingMaterials, false, null);
+        assertEquals(12, detail.runs);
+        DisplaySnapshot.Row flint = detail.outputs.get(0), nuggets = detail.outputs.get(1);
+        assertEquals(12, flint.amount);
+        assertEquals(10000, flint.chance);
+        assertEquals(24, nuggets.amount);
+        assertEquals(2500, nuggets.chance);
+        assertEquals("6", WorklistScreen.expected(nuggets.amount, nuggets.chance));
+        assertEquals(3, detail.outputs.size());
+        DisplaySnapshot.Row dust = detail.outputs.get(2);
+        assertEquals(DisplaySnapshot.key(new ItemStack(Items.redstone)), dust.key);
+        assertEquals(36, dust.amount);
+        assertEquals(5000, dust.chance);
+        assertEquals("0.5", WorklistScreen.expected(2, 2500));
+        assertEquals("13", WorklistScreen.expected(100, 1250));
+        assertEquals("25%", WorklistScreen.percent(2500));
+        assertEquals("12.5%", WorklistScreen.percent(1250));
+        assertEquals("0.01%", WorklistScreen.percent(1));
+        // Without a display there is still no picture, only the same rows as before.
+        assertNull(detail.picture);
     }
 
     public void virtualCircuitsDoNotHideMissingToolsOrMaterials() throws Exception {

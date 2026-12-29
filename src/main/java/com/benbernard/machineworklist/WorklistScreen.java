@@ -12,7 +12,9 @@ import net.minecraft.item.ItemStack;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
+import codechicken.nei.PositionedStack;
 import codechicken.nei.bookmark.BookmarkItem;
+import codechicken.nei.recipe.RecipeHandlerRef;
 import codechicken.nei.recipe.StackInfo;
 
 /** Machine queue with a separate scrollable recipe detail view. */
@@ -45,6 +47,28 @@ public class WorklistScreen extends WorklistGui {
     private String error;
     private final java.nio.file.Path navigationFile;
     private WorklistPosition restore;
+
+    /** One line under the machine picture: a total over the remaining runs. */
+    private static final class Quantity {
+
+        final BookmarkItem item;
+        final String text;
+        final int color;
+
+        Quantity(BookmarkItem item, String text, int color) {
+            this.item = item;
+            this.text = text;
+            this.color = color;
+        }
+    }
+
+    private static final int QUANTITY_ROW = 20;
+    private final List<Quantity> quantities = new ArrayList<>();
+    private RecipePicture picture;
+    private codechicken.nei.recipe.Recipe.RecipeId pictured;
+    // Where the picture and its totals were last laid out, in GUI pixels.
+    private int pictureX, pictureY, totalsLeft, totalsTop, totalsRight, totalsBottom;
+    private float pictureScale = 1;
 
     public WorklistScreen(GuiScreen parent, WorklistPlan plan) {
         this(parent, plan, null);
@@ -247,6 +271,16 @@ public class WorklistScreen extends WorklistGui {
         buttonList.add(new GuiButton(6, width - 170, 10, 96, 20, "Stock [C]"));
         buttonList.add(new GuiButton(0, width - 68, 10, 56, 20, "Close"));
         if (selected != null) {
+            GuiButton view = new GuiButton(
+                19,
+                width - 330,
+                10,
+                96,
+                20,
+                picture() == null && ClientConfig.machineView ? "Text only"
+                    : ClientConfig.machineView ? "Text view [V]" : "Machine view [V]");
+            view.enabled = picture() != null || !ClientConfig.machineView;
+            buttonList.add(view);
             int buttonWidth = Math.min(300, (width - 32) / 3);
             buttonList.add(new GuiButton(14, 12, 68, buttonWidth, 20, "Back to queue [Esc]"));
             GuiButton complete = new GuiButton(15, 16 + buttonWidth, 68, buttonWidth, 20, "Mark complete");
@@ -310,8 +344,182 @@ public class WorklistScreen extends WorklistGui {
         explainSelection();
     }
 
+    /** The picture already shows one run. These rows are only the totals for every remaining run. */
+    private void quantify() {
+        quantities.clear();
+        if (selected == null) return;
+        RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(selected.id), null);
+        java.util.Map<String, Integer> odds = ref == null ? java.util.Collections.emptyMap()
+            : StackGuard.read(null, () -> DisplaySnapshot.chances(ref), java.util.Collections.emptyMap());
+        quantities.add(
+            new Quantity(
+                null,
+                "Totals for " + selected.runs
+                    + (selected.runs == 1 ? " run / " : " runs / ")
+                    + selected.readyRuns
+                    + " ready",
+                selected.readyRuns >= selected.runs ? 0x67dbc4 : 0xe9bd72));
+        for (BookmarkItem input : selected.inputs) {
+            if (VirtualInputs.isCircuitSetting(input)) quantities.add(
+                new Quantity(
+                    input,
+                    "Circuit " + StackGuard.damage(input.itemStack) + " (machine setting, not consumed)",
+                    0xa9b7cb));
+            else {
+                // The picture has no room for shortages. Each short input says so on its own row.
+                long shortfall = 0;
+                for (BookmarkItem missing : selected.unresolvedInputs)
+                    if (WorklistPlan.matchesInput(input, missing)) shortfall += missing.amount;
+                int color = shortfall > 0 ? 0xe9bd72 : 0xffffff;
+                if (selected.reusableInputs.contains(input)) quantities.add(
+                    new Quantity(
+                        input,
+                        "Not consumed: " + itemName(input.itemStack) + (shortfall > 0 ? " / missing" : ""),
+                        shortfall > 0 ? color : 0xa9b7cb));
+                else quantities.add(
+                    new Quantity(
+                        input,
+                        "In: " + quantity(input, input.amount) + (shortfall > 0 ? " / short " + shortfall : ""),
+                        color));
+            }
+        }
+        for (BookmarkItem output : selected.outputs) {
+            Integer chance = odds
+                .get(StackGuard.read(output.itemStack, () -> DisplaySnapshot.key(output.itemStack), ""));
+            quantities.add(
+                new Quantity(
+                    output,
+                    chance == null ? "Out: " + quantity(output, output.amount)
+                        : "Out: about " + expected(output.amount, chance)
+                            + unit(output)
+                            + " ("
+                            + percent(chance)
+                            + " per run)",
+                    0x67dbc4));
+        }
+        // The group tracks the outputs it was saved for. A run still makes the handler's other outputs.
+        if (ref != null) for (DisplaySnapshot.Coproduct extra : StackGuard.read(
+            null,
+            () -> DisplaySnapshot.coproducts(ref, selected.outputs),
+            new ArrayList<DisplaySnapshot.Coproduct>())) {
+                BookmarkItem item = StackGuard.read(extra.stack, () -> BookmarkItem.of(0, extra.stack), null);
+                if (item == null) continue;
+                long total = extra.amount * selected.runs;
+                String name = (extra.liquid ? " mB " : " x ") + itemName(extra.stack);
+                quantities.add(
+                    new Quantity(
+                        item,
+                        extra.chance() >= 10000 ? "Out: " + total + name
+                            : "Out: about " + expected(total, extra.chance())
+                                + name
+                                + " ("
+                                + percent(extra.chance())
+                                + " per run)",
+                        0x67dbc4));
+            }
+        if (!selected.unresolvedInputs.isEmpty()) quantities.add(
+            new Quantity(
+                null,
+                "Short of " + selected.unresolvedInputs.size()
+                    + (selected.unresolvedInputs.size() == 1 ? " input" : " inputs")
+                    + ". V lists what is missing.",
+                0xe9bd72));
+    }
+
+    static String expected(long amount, int chance) {
+        double value = amount * (chance / 10000.0);
+        if (value >= 10) return Long.toString(Math.round(value));
+        String text = String.format(java.util.Locale.ROOT, "%.1f", value);
+        return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+    }
+
+    static String percent(int chance) {
+        String text = String.format(java.util.Locale.ROOT, "%.2f", chance / 100.0);
+        text = text.replaceAll("0+$", "")
+            .replaceAll("\\.$", "");
+        return text + "%";
+    }
+
+    /** NEI's own drawing of the selected recipe, or null to show the text rows. */
+    private RecipePicture picture() {
+        if (selected == null || error != null || !selected.recipeAvailable) return null;
+        if (!selected.id.equals(pictured)) {
+            pictured = selected.id;
+            picture = RecipePicture.of(StackGuard.read(null, () -> RecipeHandlerRef.of(selected.id), null));
+        }
+        return picture != null && picture.usable() ? picture : null;
+    }
+
+    /** Lays out the picture at full size where it fits, with the totals below it or beside it. */
+    private boolean machine() {
+        RecipePicture shot = ClientConfig.machineView ? picture() : null;
+        if (shot == null || fontRendererObj == null) return false;
+        int left = 12, top = TOP, right = listRight() - 12, bottom = height - 34;
+        if (right - left < 60 || bottom - top < 40) return false;
+        float fit = Math.min(1f, Math.min((bottom - top) / (float) shot.height, (right - left) / (float) shot.width()));
+        int rows = Math.min(3, quantities.size()) * QUANTITY_ROW;
+        boolean beside = right - left - Math.round(shot.width() * fit) - 8 >= 130;
+        if (!beside && bottom - top - Math.round(shot.height * fit) - 6 < rows)
+            fit = Math.min(fit, (bottom - top - 6 - rows) / (float) shot.height);
+        // Below half size the slots are too small to read. The text rows remain available.
+        if (fit < 0.5f) return false;
+        pictureScale = fit;
+        pictureX = left;
+        pictureY = top;
+        int shownWidth = Math.round(shot.width() * fit), shownHeight = Math.round(shot.height * fit);
+        if (bottom - top - shownHeight - 6 >= rows || !beside) {
+            totalsLeft = left;
+            totalsTop = top + shownHeight + 6;
+        } else {
+            totalsLeft = left + shownWidth + 8;
+            totalsTop = top;
+        }
+        totalsRight = right;
+        totalsBottom = bottom;
+        return true;
+    }
+
+    private void drawMachine(int mouseX, int mouseY) {
+        RecipePicture shot = picture;
+        GL11.glPushMatrix();
+        GL11.glTranslatef(pictureX, pictureY, 0);
+        GL11.glScalef(pictureScale, pictureScale, 1);
+        boolean drawn = shot
+            .draw(0, 0, Math.round((mouseX - pictureX) / pictureScale), Math.round((mouseY - pictureY) / pictureScale));
+        GL11.glPopMatrix();
+        GL11.glDisable(GL11.GL_DEPTH_TEST);
+        RenderHelper.disableStandardItemLighting();
+        GL11.glColor4f(1, 1, 1, 1);
+        // A handler that failed is reported once. The next frame draws the text rows instead.
+        if (!drawn) return;
+        for (int index = scroll; index < Math.min(quantities.size(), scroll + visibleRows()); index++) {
+            Quantity row = quantities.get(index);
+            int y = totalsTop + (index - scroll) * QUANTITY_ROW;
+            boolean hovered = index == keyboardRow || (row.item != null && mouseX >= totalsLeft
+                && mouseX < totalsRight
+                && mouseY >= y
+                && mouseY < y + QUANTITY_ROW - 2);
+            drawRect(totalsLeft, y, totalsRight, y + QUANTITY_ROW - 2, hovered ? 0xff293b52 : 0xff202d40);
+            if (row.item != null) icon(row.item.itemStack, totalsLeft + 2, y + 1);
+            line(row.text, totalsLeft + (row.item == null ? 6 : 22), y + 5, totalsRight - totalsLeft - 28, row.color);
+        }
+    }
+
+    private PositionedStack slotAt(int x, int y) {
+        return machine()
+            ? picture.slotAt(Math.round((x - pictureX) / pictureScale), Math.round((y - pictureY) / pictureScale))
+            : null;
+    }
+
+    private Quantity quantityAt(int x, int y) {
+        if (!machine() || x < totalsLeft || x >= totalsRight || y < totalsTop) return null;
+        int index = scroll + (y - totalsTop) / QUANTITY_ROW;
+        return index < Math.min(quantities.size(), scroll + visibleRows()) ? quantities.get(index) : null;
+    }
+
     private void explainSelection() {
         explanations.clear();
+        quantify();
         if (selected == null) return;
         if (!selected.recipeAvailable) explanations
             .add("Recipe unavailable in NEI. Choose the recipe again in your bookmarks and reopen this group.");
@@ -450,6 +658,7 @@ public class WorklistScreen extends WorklistGui {
     }
 
     private int rowHeight() {
+        if (machine()) return QUANTITY_ROW;
         if (selected != null) {
             int result = 32;
             for (String note : explanations) result = Math.max(
@@ -466,10 +675,12 @@ public class WorklistScreen extends WorklistGui {
     }
 
     private int visibleRows() {
+        if (machine()) return Math.max(1, (totalsBottom - totalsTop) / QUANTITY_ROW);
         return Math.max(1, (height - TOP - 30) / rowHeight());
     }
 
     private int rowCount() {
+        if (machine()) return quantities.size();
         if (selected != null) return explanations.size() + selected.outputs.size()
             + selected.inputs.size()
             + selected.dependencies.size()
@@ -489,6 +700,7 @@ public class WorklistScreen extends WorklistGui {
             mc.displayGuiScreen(null);
             return;
         }
+        if (ClientConfig.machineView && picture() != null) picture.tick();
         if (++ticks % 10 == 0 && mc.thePlayer != null) {
             if (inventoryChanged()) refresh();
             crafting = selected != null && selected.crafting ? CraftingAvailability.inspect(parent, selected) : null;
@@ -501,9 +713,12 @@ public class WorklistScreen extends WorklistGui {
     }
 
     private String quantity(BookmarkItem item, long count) {
-        return count
-            + (StackGuard.read(item.itemStack, () -> StackInfo.getFluid(item.itemStack), null) == null ? " x " : " mB ")
-            + itemName(item.itemStack);
+        return count + unit(item);
+    }
+
+    private String unit(BookmarkItem item) {
+        return (StackGuard.read(item.itemStack, () -> StackInfo.getFluid(item.itemStack), null) == null ? " x "
+            : " mB ") + itemName(item.itemStack);
     }
 
     private void icon(ItemStack source, int x, int y) {
@@ -530,7 +745,12 @@ public class WorklistScreen extends WorklistGui {
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         RenderHelper.disableStandardItemLighting();
         drawRect(0, 0, width, height, 0xf5101723);
-        line(selected == null ? "WORKLIST" : selected.machine, 14, 14, width - 246, 0x67dbc4);
+        line(
+            selected == null ? "WORKLIST" : selected.machine,
+            14,
+            14,
+            width - (selected == null ? 246 : 346),
+            0x67dbc4);
         String subtitle = selected == null
             ? (plan.groupId == -1 ? "Example: 8 crafting tables" : "NEI group " + plan.groupId) + " / "
                 + CraftingInventory.context(parent)
@@ -560,7 +780,9 @@ public class WorklistScreen extends WorklistGui {
                 listRight() - 28,
                 0xe9bd72);
         }
+        boolean machine = machine();
         if (error != null) fontRendererObj.drawSplitString(error, 14, TOP, width - 28, 0xff8989);
+        else if (machine) drawMachine(mouseX, mouseY);
         else if (rowCount() == 0) line(
             showMissing ? "No missing external inputs or tools in this chain."
                 : allSteps.isEmpty() ? "No work remains. C: review available stock records."
@@ -581,7 +803,18 @@ public class WorklistScreen extends WorklistGui {
                 drawMaterial(item, item.factor == 0 ? "Reusable missing: " : "Missing: ", y, 0xe9bd72);
             } else drawStep(steps.get(index), y);
         }
-        if (error == null && rowCount() > visibleRows()) {
+        if (error == null && machine && rowCount() > visibleRows()) line(
+            "Totals " + (scroll + 1)
+                + "-"
+                + Math.min(rowCount(), scroll + visibleRows())
+                + " of "
+                + rowCount()
+                + " / scroll",
+            14,
+            height - 30,
+            width - 28,
+            0xa9b7cb);
+        else if (error == null && rowCount() > visibleRows()) {
             int track = visibleRows() * rowHeight() - 4;
             int thumb = Math.max(8, track * visibleRows() / rowCount());
             int offset = (track - thumb) * scroll / (rowCount() - visibleRows());
@@ -601,8 +834,9 @@ public class WorklistScreen extends WorklistGui {
         }
         line(
             selected == null ? "H: help; G: group; C: stock; Arrows + Enter: recipe."
-                : selected.crafting ? "H: help; F: one; G: chain; B: why; Esc: back."
-                    : "H: help; N: NEI; B: why; C: stock; Enter: upstream.",
+                : machine ? "V: text rows; H: help; N: NEI; G: chain; Esc: back."
+                    : selected.crafting ? "H: help; F: one; G: chain; B: why; Esc: back."
+                        : "H: help; N: NEI; B: why; C: stock; Enter: upstream.",
             14,
             height - 18,
             width - 28,
@@ -613,6 +847,20 @@ public class WorklistScreen extends WorklistGui {
     }
 
     private void drawItemTooltip(int x, int y) {
+        PositionedStack slot = slotAt(x, y);
+        if (slot != null && slot.item != null) {
+            try {
+                // The handler adds what only it knows, such as an output chance or "not consumed".
+                codechicken.lib.gui.GuiDraw
+                    .drawMultilineTip(fontRendererObj, x + 12, y - 12, picture.tooltip(slot.item));
+            } catch (Throwable failure) {
+                StackGuard.failed(slot.item, failure);
+                renderToolTip(slot.item, x, y);
+            }
+            GL11.glDisable(GL11.GL_DEPTH_TEST);
+            RenderHelper.disableStandardItemLighting();
+            return;
+        }
         BookmarkItem item = itemAt(x, y);
         if (item != null) renderToolTip(item.itemStack, x, y);
     }
@@ -625,6 +873,10 @@ public class WorklistScreen extends WorklistGui {
             && y < TOP + missingRows() * 32) {
             int index = missingScroll + (y - TOP) / 32;
             return index < plan.missingMaterials.size() ? plan.missingMaterials.get(index) : null;
+        }
+        if (machine()) {
+            Quantity row = error == null ? quantityAt(x, y) : null;
+            return row == null ? null : row.item;
         }
         if (error != null || x < 12 || x >= listRight() - 12 || y < TOP || y >= TOP + visibleRows() * rowHeight())
             return null;
@@ -735,6 +987,13 @@ public class WorklistScreen extends WorklistGui {
             mc.displayGuiScreen(new HelpScreen(this));
             return;
         }
+        if (button.id == 19) {
+            ClientConfig.setMachineView(!ClientConfig.machineView);
+            scroll = 0;
+            keyboardRow = -1;
+            buttons();
+            return;
+        }
         if (button.id == 8) {
             // Preserve the detail's scope if a last-moment inventory change completes its target.
             codechicken.nei.recipe.Recipe.RecipeId target = selected == null ? null : selected.id;
@@ -823,6 +1082,11 @@ public class WorklistScreen extends WorklistGui {
     protected void mouseClicked(int x, int y, int button) {
         super.mouseClicked(x, y, button);
         if (button != 0 || mc.currentScreen != this) return;
+        PositionedStack slot = slotAt(x, y);
+        if (slot != null && slot.item != null) {
+            openItemRecipe(slot.item);
+            return;
+        }
         // Queue rows already open the selected plan recipe. Other item rows browse NEI.
         if (selected != null || showMissing || x >= listRight()) {
             BookmarkItem item = itemAt(x, y);
@@ -831,6 +1095,7 @@ public class WorklistScreen extends WorklistGui {
                 return;
             }
         }
+        if (machine()) return;
         if (selected != null && y >= TOP && y < TOP + visibleRows() * rowHeight() && x >= 12 && x < listRight() - 12) {
             keyboardRow = scroll + (y - TOP) / rowHeight();
             openDependency(keyboardRow);
@@ -883,6 +1148,10 @@ public class WorklistScreen extends WorklistGui {
             else mc.displayGuiScreen(new GroupScreen(parent));
             return;
         }
+        if (key == org.lwjgl.input.Keyboard.KEY_V && selected != null) {
+            if (!org.lwjgl.input.Keyboard.isRepeatEvent()) actionPerformed(new GuiButton(19, 0, 0, ""));
+            return;
+        }
         if (key == org.lwjgl.input.Keyboard.KEY_I) {
             showItemInformation();
             return;
@@ -907,7 +1176,7 @@ public class WorklistScreen extends WorklistGui {
             return;
         }
         if (key == org.lwjgl.input.Keyboard.KEY_RETURN && selected != null) {
-            openDependency(keyboardRow < 0 ? scroll : keyboardRow);
+            if (!machine()) openDependency(keyboardRow < 0 ? scroll : keyboardRow);
             return;
         }
         if (key == org.lwjgl.input.Keyboard.KEY_RETURN && selected == null && !showMissing && !steps.isEmpty()) {
@@ -981,7 +1250,8 @@ public class WorklistScreen extends WorklistGui {
     private void showItemInformation() {
         int index = keyboardRow < 0 ? scroll : keyboardRow;
         BookmarkItem item = null;
-        if (selected != null) {
+        if (machine()) item = index < quantities.size() ? quantities.get(index).item : null;
+        else if (selected != null) {
             index -= explanations.size();
             if (index >= 0 && index < selected.outputs.size()) item = selected.outputs.get(index);
             else if (index >= selected.outputs.size() && index < selected.outputs.size() + selected.inputs.size())

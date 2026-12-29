@@ -7,3 +7,6 @@ machineworklist.config.syncMinecraftWorlds.tooltip=Sync VisualProspecting discov
 
 key.machineworklist.freeze=Freeze on display (Shift to clear)
 machineworklist.config.displayLink=Share with local display
+key.machineworklist.view=Flip display between machine picture and text
+machineworklist.config.machineView=Show recipes as machine pictures
+machineworklist.config.machineView.tooltip=Show a Worklist recipe as its NEI machine picture with total quantities. Press V in the recipe to switch to the text rows.
