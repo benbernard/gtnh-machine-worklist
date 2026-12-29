@@ -106,13 +106,14 @@ abstract class WorklistGui extends GuiScreen {
 
     static String itemName(ItemStack stack) {
         if (stack == null) return "Unknown item; reselect this recipe in NEI";
-        String name = stack.getDisplayName();
-        if (VirtualInputs.isProgrammedCircuit(stack)) name += " (configuration " + stack.getItemDamage() + ")";
+        String name = StackGuard.name(stack);
+        if (VirtualInputs.isProgrammedCircuit(stack)) name += " (configuration " + StackGuard.damage(stack) + ")";
         return name;
     }
 
     protected void openItemRecipe(ItemStack stack) {
-        if (stack != null) openRecipe("item", stack.copy());
+        ItemStack copy = StackGuard.copy(stack);
+        if (copy != null) openRecipe("item", copy);
     }
 
     protected void openRecipe(String type, Object... arguments) {
@@ -126,7 +127,7 @@ abstract class WorklistGui extends GuiScreen {
         // Give NEI its normal real-container parent. Escape/Back then restores that window and resyncs it.
         mc.displayGuiScreen(original);
         if (mc.currentScreen == original && EntryFeedback.allow(original))
-            codechicken.nei.recipe.GuiCraftingRecipe.openRecipeGui(type, arguments);
+            StackGuard.read(null, () -> codechicken.nei.recipe.GuiCraftingRecipe.openRecipeGui(type, arguments), false);
     }
 
     final net.minecraft.client.gui.inventory.GuiContainer recipeReturnTarget(
@@ -138,8 +139,11 @@ abstract class WorklistGui extends GuiScreen {
     protected List<String> itemInformation(ItemStack stack) {
         List<String> lines = new ArrayList<>();
         lines.add(itemName(stack));
-        List<String> tooltip = stack.getTooltip(mc.thePlayer, mc.gameSettings.advancedItemTooltips);
-        for (int i = 1; i < tooltip.size(); i++) lines.add(tooltip.get(i));
+        List<String> tooltip = StackGuard.read(
+            stack,
+            () -> new ArrayList<>(stack.getTooltip(mc.thePlayer, mc.gameSettings.advancedItemTooltips)),
+            new ArrayList<>());
+        for (int i = 1; i < tooltip.size(); i++) if (tooltip.get(i) != null) lines.add(tooltip.get(i));
         return lines;
     }
 

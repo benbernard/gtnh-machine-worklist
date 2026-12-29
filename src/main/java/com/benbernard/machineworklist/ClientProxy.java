@@ -272,7 +272,8 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
         }
         try {
             mc.displayGuiScreen(new WorklistScreen(gui, WorklistPlan.capture(grid, group)));
-        } catch (RuntimeException failure) {
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
             mc.displayGuiScreen(
                 new InformationScreen(
                     gui,
@@ -281,7 +282,7 @@ public class ClientProxy extends CommonProxy implements IContainerInputHandler {
                         "Check the selected recipes in NEI and reopen the worklist. If this persists, include the following detail in a bug report.",
                         failure.getClass()
                             .getSimpleName() + ": "
-                            + failure.getMessage())));
+                            + StackGuard.message(failure))));
         }
     }
 

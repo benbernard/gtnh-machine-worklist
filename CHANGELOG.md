@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.29
+
+- Fix a crash when joining a world facing an upper Thaumic Bases slab with a connected display. Keep valid WAILA rows and use a fallback name when an item cannot describe itself.
+- Isolate failures in mod-provided tooltips, icons, recipes and stack data. Report a broken item once instead of on every frame.
+
 ## 0.1.0-beta.28
 
 - Follow the group when it opens. Keep its list and shortages in view while browsing individual recipes.

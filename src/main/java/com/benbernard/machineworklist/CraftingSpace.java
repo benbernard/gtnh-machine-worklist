@@ -109,7 +109,7 @@ final class CraftingSpace {
         return transfer.active() && same(place.slot.getStack(), place.before)
             && place.slot.isItemValid(item)
             && place.slot.canTakeStack(transfer.player())
-            && Math.min(place.slot.getSlotStackLimit(), item.getMaxStackSize())
+            && Math.min(place.slot.getSlotStackLimit(), StackGuard.limit(item))
                 >= (place.before == null ? 0 : place.before.stackSize) + place.count;
     }
 
@@ -119,7 +119,7 @@ final class CraftingSpace {
         if (transfer.active() && cursor != null
             && source.getStack() == null
             && source.isItemValid(cursor)
-            && cursor.stackSize <= Math.min(source.getSlotStackLimit(), cursor.getMaxStackSize()))
+            && cursor.stackSize <= Math.min(source.getSlotStackLimit(), StackGuard.limit(cursor)))
             transfer.click(source);
     }
 
@@ -184,7 +184,7 @@ final class CraftingSpace {
             if ((before == null) != empty || before != null && !matches(before, move.stack)
                 || !slot.isItemValid(move.stack)
                 || !slot.canTakeStack(player)) continue;
-            int space = Math.min(slot.getSlotStackLimit(), move.stack.getMaxStackSize())
+            int space = Math.min(slot.getSlotStackLimit(), StackGuard.limit(move.stack))
                 - (before == null ? 0 : before.stackSize);
             int amount = Math.min(move.remainder, space);
             if (amount > 0) {
@@ -195,16 +195,24 @@ final class CraftingSpace {
     }
 
     static int returnedSlots(RecipeHandlerRef handler) {
-        int slots = 0;
-        if (handler != null) for (codechicken.nei.PositionedStack ingredient : handler.handler
-            .getIngredientStacks(handler.recipeIndex)) {
-                for (ItemStack option : ingredient.items) if (option.getItem()
-                    .hasContainerItem(option.copy()) || option.stackSize == 0) {
-                        slots++;
-                        break;
-                    }
-            }
-        return slots;
+        try {
+            int slots = 0;
+            if (handler != null) for (codechicken.nei.PositionedStack ingredient : handler.handler
+                .getIngredientStacks(handler.recipeIndex)) {
+                    for (ItemStack option : ingredient.items) if (StackGuard.read(
+                        option,
+                        () -> option.getItem()
+                            .hasContainerItem(option.copy()),
+                        true) || option.stackSize == 0) {
+                            slots++;
+                            break;
+                        }
+                }
+            return slots;
+        } catch (Throwable failure) {
+            StackGuard.failed(null, failure);
+            return Integer.MAX_VALUE;
+        }
     }
 
     static Plan plan(GuiContainer gui, WorklistPlan.Step step, long maximum) {
@@ -228,7 +236,7 @@ final class CraftingSpace {
             storage,
             step.outputs,
             Math.min(maximum, CraftingBurst.MAX_BATCHES),
-            returnedSlots(RecipeHandlerRef.of(step.id)),
+            StackGuard.read(null, () -> returnedSlots(RecipeHandlerRef.of(step.id)), Integer.MAX_VALUE),
             player.inventory.currentItem,
             player);
     }
@@ -264,7 +272,7 @@ final class CraftingSpace {
                     remaining,
                     Math.max(
                         0,
-                        Math.min(target.getSlotStackLimit(), move.stack.getMaxStackSize())
+                        Math.min(target.getSlotStackLimit(), StackGuard.limit(move.stack))
                             - (before == null ? 0 : before.stackSize)));
                 if (count > 0) {
                     move.placements.add(new Placement(target, before, count));
@@ -299,14 +307,14 @@ final class CraftingSpace {
     }
 
     private static ItemStack copy(ItemStack item) {
-        return item == null ? null : item.copy();
+        return StackGuard.requiredCopy(item);
     }
 
     private static boolean matches(ItemStack a, ItemStack b) {
-        return a != null && b != null && a.isItemEqual(b) && ItemStack.areItemStackTagsEqual(a, b);
+        return StackGuard.matches(a, b);
     }
 
     private static boolean same(ItemStack a, ItemStack b) {
-        return ItemStack.areItemStacksEqual(a, b);
+        return StackGuard.equal(a, b);
     }
 }

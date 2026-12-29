@@ -11,9 +11,14 @@ final class CraftingToolUses {
     private CraftingToolUses() {}
 
     static boolean canReturn(ItemStack stack) {
-        return stack != null && stack.getMaxStackSize() == 1
-            && stack.getItem()
-                .hasContainerItem(stack.copy());
+        try {
+            return stack != null && stack.getMaxStackSize() == 1
+                && stack.getItem()
+                    .hasContainerItem(stack.copy());
+        } catch (Throwable failure) {
+            StackGuard.failed(stack, failure);
+            return false;
+        }
     }
 
     static boolean reusable(ItemStack stack) {
@@ -23,13 +28,21 @@ final class CraftingToolUses {
         try {
             ItemStack returned = next(stack);
             return returned == null || sameTool(stack, returned);
+        } catch (Throwable failure) {
+            StackGuard.failed(stack, failure);
+            return false;
         } finally {
             StackInfo.pauseItemDamageSound(paused);
         }
     }
 
     static boolean sameIdentity(ItemStack first, ItemStack second) {
-        return sameTool(first, second) && java.util.Objects.equals(identityTag(first), identityTag(second));
+        try {
+            return sameTool(first, second) && java.util.Objects.equals(identityTag(first), identityTag(second));
+        } catch (Throwable failure) {
+            StackGuard.failed(first, failure);
+            return false;
+        }
     }
 
     private static NBTTagCompound identityTag(ItemStack stack) {
@@ -42,8 +55,13 @@ final class CraftingToolUses {
     }
 
     static boolean sameTool(ItemStack original, ItemStack other) {
-        return original.getItem() == other.getItem()
-            && (!original.getHasSubtypes() || original.getItemDamage() == other.getItemDamage());
+        try {
+            return original.getItem() == other.getItem()
+                && (!original.getHasSubtypes() || original.getItemDamage() == other.getItemDamage());
+        } catch (Throwable failure) {
+            StackGuard.failed(original, failure);
+            return false;
+        }
     }
 
     private static ItemStack next(ItemStack original) {
@@ -52,7 +70,7 @@ final class CraftingToolUses {
     }
 
     static boolean matchesReturn(ItemStack original, ItemStack actual, int uses) {
-        return actual != null && ItemStack.areItemStacksEqual(returnedAfter(original, uses), actual);
+        return actual != null && StackGuard.equal(returnedAfter(original, uses), actual);
     }
 
     static ItemStack returnedAfter(ItemStack original, int uses) {
@@ -68,6 +86,9 @@ final class CraftingToolUses {
                     || current.isItemStackDamageable() && current.getItemDamage() > current.getMaxDamage()) return null;
             }
             return current;
+        } catch (Throwable failure) {
+            StackGuard.failed(original, failure);
+            return null;
         } finally {
             StackInfo.pauseItemDamageSound(paused);
         }
@@ -92,6 +113,9 @@ final class CraftingToolUses {
                 current = returned.copy();
             }
             return CraftingBurst.MAX_BATCHES;
+        } catch (Throwable failure) {
+            StackGuard.failed(original, failure);
+            return 0;
         } finally {
             StackInfo.pauseItemDamageSound(paused);
         }

@@ -86,7 +86,7 @@ final class CraftingToolReturns {
         if (CraftingToolUses.canReturn(sourceBefore) && source.getStack() == null) {
             Slot destination = null;
             for (Map.Entry<Slot, ItemStack> entry : gridBefore.entrySet()) {
-                if (entry.getValue() == null && ItemStack.areItemStacksEqual(
+                if (entry.getValue() == null && StackGuard.equal(
                     sourceBefore,
                     entry.getKey()
                         .getStack())) {
@@ -116,10 +116,10 @@ final class CraftingToolReturns {
             ItemStack expected = CraftingToolUses.returnedAfter(origin.stack, batches);
             if (expected == null) continue; // exhausted or consumed tool
             Slot returned = null;
-            if (!claimed.contains(origin.source) && ItemStack.areItemStacksEqual(expected, origin.source.getStack()))
+            if (!claimed.contains(origin.source) && StackGuard.equal(expected, origin.source.getStack()))
                 returned = origin.source;
             // A tool which stays in its crafting slot has an exact recorded location.
-            if (returned == null && ItemStack.areItemStacksEqual(
+            if (returned == null && StackGuard.equal(
                 expected,
                 entry.getKey()
                     .getStack()))
@@ -127,8 +127,8 @@ final class CraftingToolReturns {
             if (returned == null) for (Slot slot : slots) {
                 // Equal returned tools are a multiset: claim each new physical stack only once.
                 // Unmoved player tools are excluded, even if their material and wear match.
-                if (!claimed.contains(slot) && !ItemStack.areItemStacksEqual(before.get(slot), slot.getStack())
-                    && ItemStack.areItemStacksEqual(expected, slot.getStack())) {
+                if (!claimed.contains(slot) && !StackGuard.equal(before.get(slot), slot.getStack())
+                    && StackGuard.equal(expected, slot.getStack())) {
                     returned = slot;
                     break;
                 }
@@ -159,6 +159,6 @@ final class CraftingToolReturns {
     }
 
     private static ItemStack copy(ItemStack stack) {
-        return stack == null ? null : stack.copy();
+        return StackGuard.requiredCopy(stack);
     }
 }

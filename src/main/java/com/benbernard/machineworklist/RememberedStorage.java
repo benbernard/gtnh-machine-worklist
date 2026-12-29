@@ -277,8 +277,11 @@ final class RememberedStorage {
             // contains local utility slots. Only count the block inventory after all slots exist.
             slots.removeIf(
                 slot -> !(slot.inventory instanceof TileEntity) || !"BinnieCore:storage".equals(
-                    net.minecraft.block.Block.blockRegistry
-                        .getNameForObject(((TileEntity) slot.inventory).getBlockType())));
+                    StackGuard.read(
+                        null,
+                        () -> net.minecraft.block.Block.blockRegistry
+                            .getNameForObject(((TileEntity) slot.inventory).getBlockType()),
+                        null)));
         }
         if (slots.isEmpty()) return null;
         IInventory inventory = slots.get(0).inventory;
@@ -296,15 +299,22 @@ final class RememberedStorage {
             .getName()
             .equals("com.darkona.adventurebackpack.block.TileAdventureBackpack"))) tile = null;
         boolean complete = !station || completeStationStorage(slots, doubleChest);
-        String location = complete && tile != null && tile.getWorldObj() == world
+        String location = complete && tile != null && StackGuard.read(null, tile::getWorldObj, null) == world
             ? ContainerLocation.at(world, tile.xCoord, tile.yCoord, tile.zCoord, doubleChest)
             : null;
         String name;
-        if (binnie && tile != null)
-            name = new ItemStack(tile.getBlockType(), 1, tile.getBlockMetadata()).getDisplayName();
-        else if (backpack) name = "Adventure Backpack";
-        else name = inventory.hasCustomInventoryName() ? inventory.getInventoryName()
-            : net.minecraft.util.StatCollector.translateToLocal(inventory.getInventoryName());
+        if (binnie && tile != null) {
+            TileEntity storage = tile;
+            name = StackGuard.read(
+                null,
+                () -> StackGuard.name(new ItemStack(storage.getBlockType(), 1, storage.getBlockMetadata())),
+                "?");
+        } else if (backpack) name = "Adventure Backpack";
+        else name = StackGuard.read(
+            null,
+            () -> inventory.hasCustomInventoryName() ? inventory.getInventoryName()
+                : net.minecraft.util.StatCollector.translateToLocal(inventory.getInventoryName()),
+            "?");
         opened = new Attachment(gui, slots, location, name, backpack || station);
         return opened;
     }

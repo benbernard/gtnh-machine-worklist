@@ -17,7 +17,7 @@ final class VirtualInputs {
 
     static boolean isProgrammedCircuit(ItemStack stack) {
         // Exact GTNH 2.8.4 registry identity; keep GregTech's machine registry optional in tests.
-        return stack != null
-            && "gregtech:gt.integrated_circuit".equals(Item.itemRegistry.getNameForObject(stack.getItem()));
+        return stack != null && "gregtech:gt.integrated_circuit"
+            .equals(StackGuard.read(stack, () -> Item.itemRegistry.getNameForObject(stack.getItem()), null));
     }
 }

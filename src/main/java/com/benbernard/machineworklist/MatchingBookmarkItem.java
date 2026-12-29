@@ -20,13 +20,13 @@ final class MatchingBookmarkItem extends BookmarkItem {
             item.groupId,
             item.amount,
             item.fluidCellAmount,
-            item.itemStack.copy(),
+            StackGuard.requiredCopy(item.itemStack),
             new LinkedHashMap<>(),
             item.factor,
             item.recipeId,
             item.type);
-        matchingStack = actualStack(item).copy();
-        item.permutations.forEach((key, stack) -> permutations.put(key, stack.copy()));
+        matchingStack = StackGuard.requiredCopy(actualStack(item));
+        item.permutations.forEach((key, stack) -> permutations.put(key, StackGuard.requiredCopy(stack)));
     }
 
     @Override
@@ -44,12 +44,16 @@ final class MatchingBookmarkItem extends BookmarkItem {
     static boolean matches(BookmarkItem requirement, BookmarkItem supply) {
         ItemStack actual = actualStack(supply);
         for (ItemStack template : requirement.permutations.values()) {
-            FluidStack requiredFluid = StackInfo.getFluid(template);
-            if (requiredFluid != null) {
-                FluidStack availableFluid = StackInfo.getFluid(actual);
-                if (availableFluid != null && requiredFluid.isFluidEqual(availableFluid)) return true;
-            } else if (NEIServerUtils.areStacksSameTypeCrafting(template, actual)
-                && NBTHelper.matchTag(template.getTagCompound(), actual.getTagCompound())) return true;
+            try {
+                FluidStack requiredFluid = StackInfo.getFluid(template);
+                if (requiredFluid != null) {
+                    FluidStack availableFluid = StackInfo.getFluid(actual);
+                    if (availableFluid != null && requiredFluid.isFluidEqual(availableFluid)) return true;
+                } else if (NEIServerUtils.areStacksSameTypeCrafting(template, actual)
+                    && NBTHelper.matchTag(template.getTagCompound(), actual.getTagCompound())) return true;
+            } catch (Throwable failure) {
+                StackGuard.failed(template, failure);
+            }
         }
         return false;
     }

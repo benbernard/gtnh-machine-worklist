@@ -20,7 +20,8 @@ final class ContainerStorage {
     private ContainerStorage() {}
 
     static boolean canTake(Slot slot, net.minecraft.client.gui.inventory.GuiContainer gui) {
-        return slot.canTakeStack(gui == null || gui.mc == null ? null : gui.mc.thePlayer);
+        return StackGuard
+            .read(null, () -> slot.canTakeStack(gui == null || gui.mc == null ? null : gui.mc.thePlayer), false);
     }
 
     static List<Slot> outputSlots(Container container, boolean backpack) {

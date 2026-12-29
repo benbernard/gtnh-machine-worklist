@@ -49,15 +49,19 @@ final class InventorySnapshots {
             NBTTagList items = new NBTTagList();
             for (ItemStack stack : contents) {
                 if (stack == null || stack.stackSize <= 0) continue;
-                NBTTagCompound entry = new NBTTagCompound();
-                entry.setString("name", Item.itemRegistry.getNameForObject(stack.getItem()));
-                entry.setInteger("count", stack.stackSize);
-                entry.setInteger("damage", stack.getItemDamage());
-                if (stack.hasTagCompound()) entry.setTag(
-                    "tag",
-                    stack.getTagCompound()
-                        .copy());
-                items.appendTag(entry);
+                try {
+                    NBTTagCompound entry = new NBTTagCompound();
+                    entry.setString("name", Item.itemRegistry.getNameForObject(stack.getItem()));
+                    entry.setInteger("count", stack.stackSize);
+                    entry.setInteger("damage", stack.getItemDamage());
+                    if (stack.hasTagCompound()) entry.setTag(
+                        "tag",
+                        stack.getTagCompound()
+                            .copy());
+                    items.appendTag(entry);
+                } catch (Throwable failure) {
+                    StackGuard.failed(stack, failure);
+                }
             }
             return items;
         }
@@ -126,7 +130,7 @@ final class InventorySnapshots {
     private static boolean equal(ItemStack[] first, ItemStack[] second) {
         if (first.length != second.length) return false;
         for (int i = 0; i < first.length; i++) {
-            if (!ItemStack.areItemStacksEqual(first[i], second[i])) return false;
+            if (!StackGuard.equal(first[i], second[i])) return false;
         }
         return true;
     }
@@ -141,7 +145,7 @@ final class InventorySnapshots {
     static ItemStack[] combine(ItemStack[] player, ItemStack[] storage) {
         ItemStack[] combined = Arrays.copyOf(player, player.length + storage.length);
         for (int i = 0; i < storage.length; i++) {
-            if (storage[i] != null) combined[player.length + i] = storage[i].copy();
+            if (storage[i] != null) combined[player.length + i] = StackGuard.copy(storage[i]);
         }
         return combined;
     }
