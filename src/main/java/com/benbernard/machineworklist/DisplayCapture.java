@@ -280,8 +280,10 @@ public final class DisplayCapture {
         DisplaySnapshot.Detail item = null;
         if (stack != null) {
             DisplayIcons.request(key, stack);
-            item = waila ? previous != null && key.equals(previous.key) ? previous.item
-                : DisplaySnapshot.detail(stack, null, null) : new DisplaySnapshot.Detail(lines.get(0), lines);
+            item = waila
+                ? previous != null && key.equals(previous.key) ? previous.item
+                    : DisplaySnapshot.detail(stack, null, null)
+                : new DisplaySnapshot.Detail(lines.get(0), lines, stack.getMaxStackSize());
         }
         return new Subject(key, lines, item);
     }

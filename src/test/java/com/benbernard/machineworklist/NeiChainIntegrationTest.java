@@ -44,6 +44,7 @@ public class NeiChainIntegrationTest {
     public static List<String> fixtures() {
         return Arrays.asList(
             "repeatedRecipeSlotsShareOneShortage",
+            "displayPublishesGroupBeforeAnySelection",
             "displayFreezesWholeFilteredQueueAndStructuredRecipe",
             "displayPreservesNeiSlotsAndDeduplicatesTheirDetails",
             "recipeCompletionCreditsInventoryAndResets",
@@ -1266,6 +1267,35 @@ public class NeiChainIntegrationTest {
         assertEquals(14, plan.missingMaterials.get(0).amount);
     }
 
+    public void displayPublishesGroupBeforeAnySelection() throws Exception {
+        List<BookmarkItem> entries = new ArrayList<>();
+        RecipeId id = recipe(entries, "press", Items.diamond, 1, 12, new ItemStack(Items.iron_ingot));
+        cacheHandler(id, new MachineRecipeHandler(new ItemStack(Items.diamond)));
+        WorklistPlan plan = new WorklistPlan(7, entries);
+        List<WorklistPlan.Step> steps = plan.calculate(stock());
+        try (DesyncAuditProbe.Client client = new DesyncAuditProbe.Client()) {
+            WorklistScreen screen = new WorklistScreen(null, plan);
+            java.lang.reflect.Field all = WorklistScreen.class.getDeclaredField("allSteps");
+            all.setAccessible(true);
+            all.set(screen, steps);
+            DisplayLink link = new DisplayLink(null, () -> true);
+            DisplaySnapshot group = screen.newSelection(link);
+            assertNotNull("Opening the group must publish it before any row is selected", group);
+            assertEquals("queue", group.kind);
+            assertEquals("NEI group 7", group.groupTitle);
+            assertNotNull(group.groupVisit);
+            assertEquals(1, group.operations.size());
+            assertEquals(12, group.operations.get(0).outputs.get(0).amount);
+            assertEquals(12, group.missing.get(0).amount);
+            assertNull(screen.newSelection(link));
+            WorklistScreen reopened = new WorklistScreen(null, plan);
+            all.set(reopened, steps);
+            DisplaySnapshot again = reopened.newSelection(link);
+            assertNotEquals(group.groupVisit, again.groupVisit);
+            assertEquals(group.groupTitle, again.groupTitle);
+        }
+    }
+
     public void displayFreezesWholeFilteredQueueAndStructuredRecipe() throws Exception {
         Item circuit = programmedCircuit();
         List<BookmarkItem> entries = new ArrayList<>();
@@ -1309,10 +1339,13 @@ public class NeiChainIntegrationTest {
         assertEquals(4, detail.operations.get(0).ready);
         assertEquals(12, detail.operations.get(0).outputs.get(0).amount);
         assertEquals(3, detail.items.size());
+        assertEquals(64, detail.items.get(detail.overall.get(0).key).maxStackSize);
+        assertEquals(64, detail.items.get(detail.operations.get(0).outputs.get(0).key).maxStackSize);
         assertTrue(detail.available);
         assertFalse(detail.crafting);
         DisplaySnapshot seen = DisplaySnapshot.history(step, null);
         assertEquals(1, seen.outputs.get(0).amount);
+        assertEquals(64, seen.items.get(seen.outputs.get(0).key).maxStackSize);
         assertEquals(step.machine, seen.title);
         assertTrue(seen.operations.isEmpty());
         assertTrue(seen.missing.isEmpty());
@@ -1345,6 +1378,9 @@ public class NeiChainIntegrationTest {
         assertFalse(page.inputs.get(2).reusable);
         assertEquals(3, page.items.size());
         assertEquals(3, page.outputs.get(0).amount);
+        assertEquals(64, page.items.get(page.outputs.get(0).key).maxStackSize);
+        assertEquals(16, DisplaySnapshot.detail(new ItemStack(Items.ender_pearl), null, null).maxStackSize);
+        assertEquals(1, DisplaySnapshot.detail(new ItemStack(Items.iron_pickaxe), null, null).maxStackSize);
         assertEquals(Collections.singletonList("24 EU/t"), page.lines);
     }
 

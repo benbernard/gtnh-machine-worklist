@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.28
+
+- Follow the group when it opens. Keep its list and shortages in view while browsing individual recipes.
+
+- Send each item’s actual stack limit to Minecraft Sync so the Edge can show full stacks, the remainder and the exact total.
+
 ## 0.1.0-beta.27
 
 - Add Left Alt page controls and calculator input for the matching Sync update. The companion adds momentum scrolling, a separate missing-input column and a calculator with reusable results.

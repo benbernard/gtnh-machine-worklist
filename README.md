@@ -23,11 +23,13 @@ With **0.1.0-beta.27** and [Minecraft Sync](https://app.crabanddog.com/#desktop)
 
 **Missing** stays beside the Worklist. It scrolls independently and switches from the selected recipe to overall shortages in List. One GT litre equals one Forge mB. From 32,000 L up the display shows whole Large Aluminium Fluid Cells and the exact remainder alongside the total.
 
+With beta.28 and matching Sync, quantities use each item’s in-game stack limit. For example, 150 flint reads **2 × 64 + 22 (150)**. Smaller quantities and unstackable items show just the count. This applies after combining repeated ingredients, including in history, Missing, pins and the group list.
+
 **Recipe history** keeps the last 32 recipes on this computer across restarts. Open a Worklist detail or view an NEI crafting or usage page, including a recipe pop-up over a bookmark. Pause for 0.3 seconds on an NEI recipe or pin it with End. The first visible recipe is the default on a new page. Point at another to select it. Moving through a gap leaves history alone. Consecutive repeats take one spot. Plain item hovers and WAILA stay available through End.
 
 Swipe left for older recipes, right for newer ones. Drag vertically to scroll. Click the arrows or **Newest** with a mouse. In Minecraft use **Left Alt+Right**, **Left Alt+Left** and **Left Alt+Home** respectively (left Option on Mac). While at the newest recipe you follow new views. While browsing, the same entry stays selected until you return to the newest or it falls out of the 32. The history shows **one run**.
 
-**Worklist** keeps the last opened plan beside history, position, facing and light. Click a row or press Enter to replace the plan. **List** shows the group's remaining operations and shortages in that space. Tap **Recipe** to return.
+**Worklist** shows the group's remaining operations and overall shortages as soon as you open the group. Clicking a row or pressing Enter updates history and the last recipe without moving the list. Tap **Recipe** to inspect that item and **List** to return. Opening another group switches the display to its list, even when Minecraft restores a recipe.
 
 Read the Worklist quantities as totals for the remaining runs. The gauge shows how many have inputs ready in the plan. Reopen the detail to refresh it after working elsewhere. Power and duration are recipe values where known. A storage location identifies stock. The mod cannot locate a built machine or measure its operating progress remotely. Aim at the machine to see its actual WAILA status.
 
