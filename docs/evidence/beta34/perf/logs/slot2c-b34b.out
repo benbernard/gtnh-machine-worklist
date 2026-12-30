@@ -1,0 +1,28 @@
+saved 3 stacks
+08:41:14 launch 3
+baubles
+texts
+rnard  46842 Dec 30 08:44 /home/bernard/gtnh-b34-perf/shots/b34b-group64-list-stock-b-restarted-game.png
+rnard 167221 Dec 30 08:44 /home/bernard/gtnh-b34-perf/shots/b34b-group64-list-stock-b-restarted.png
+rnard  48113 Dec 30 08:44 /home/bernard/gtnh-b34-perf/shots/b34b-group64-list-stock-a-reused-game.png
+rnard 163892 Dec 30 08:44 /home/bernard/gtnh-b34-perf/shots/b34b-group64-list-stock-a-reused.png
+rnard  46665 Dec 30 08:44 /home/bernard/gtnh-b34-perf/shots/b34b-group64-list-stock-b-reused-game.png
+rnard 167221 Dec 30 08:44 /home/bernard/gtnh-b34-perf/shots/b34b-group64-list-stock-b-reused.png
+LIST: DISPLAY CAPTURES IDENTICAL (restarted, reused)
+rnard  53873 Dec 30 08:44 /home/bernard/gtnh-b34-perf/shots/b34b-group64-recipe-game.png
+rnard 168100 Dec 30 08:44 /home/bernard/gtnh-b34-perf/shots/b34b-group64-recipe.png
+08:44:40 the same with the released display code
+Running as unit: worklist-edge.service; invocation ID: 1e87d949cfce48109506fae9a071a80c
+active
+display code: /home/bernard/gtnh-b34-perf/client-released
+rnard  46834 Dec 30 08:45 /home/bernard/gtnh-b34-perf/shots/b34b-group64-list-released-display-game.png
+rnard 167221 Dec 30 08:45 /home/bernard/gtnh-b34-perf/shots/b34b-group64-list-released-display.png
+1609 logs/journal-b34b.txt
+08:45:21 stop and release
+Running as unit: worklist-edge.service; invocation ID: 96fa407d071a438c86e249d8bb75e941
+Wed Dec 30 08:45:35 AM UTC 2026
+baubles
+texts
+08:45:35
+baubles
+texts

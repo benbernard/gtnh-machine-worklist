@@ -1,0 +1,160 @@
+07:36:57 listening
+07:38:07 connected
+07:42:29 STATS b33 before-open: lines={'ping': 128, 'live': 3, 'icon': 3} bytes={'ping': 640, 'live': 755, 'icon': 36956} biggest={'ping': 5, 'live': 462, 'icon': 12324}
+07:42:29   this connection: icons=3 pictures=0; page recipes=0 items=0 missing icons=0 pictures named=0 never received=0 icon span s=1.2
+07:42:35 worklist 115186 bytes, 64 recipes, pictures named=0 never received=0 missing icons=175 +0.0s
+07:42:42 worklist 160207 bytes, 64 recipes, pictures named=64 never received=0 missing icons=140 +6.9s
+07:42:42 ALL PICTURES named=64 +6.9s
+07:42:56 ALL ICONS items=205 +20.9s
+07:43:26 STATS b33 group64-open-first: lines={'live': 1, 'icon': 206, 'ping': 28, 'picture': 64, 'worklist': 2} bytes={'live': 377, 'icon': 2541038, 'ping': 140, 'picture': 1556211, 'worklist': 275393} biggest={'live': 377, 'icon': 12358, 'ping': 5, 'picture': 56712, 'worklist': 160207}
+07:43:26   this connection: icons=209 pictures=64; page recipes=64 items=205 missing icons=0 pictures named=64 never received=0 icon span s=207.4
+07:43:27 dropping
+07:43:27 disconnected
+07:43:29 connected
+07:43:29 worklist 160207 bytes, 64 recipes, pictures named=64 never received=64 missing icons=205 +0.0s
+07:43:34 worklist 133387 bytes, 64 recipes, pictures named=23 never received=0 missing icons=162 +0.0s
+07:43:38 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=139 +4.4s
+07:43:38 ALL PICTURES named=64 +4.4s
+07:43:53 ALL ICONS items=205 +18.7s
+07:44:25 STATS b33 group64-open-second: lines={'live': 3, 'picture': 64, 'worklist': 3, 'icon': 209, 'ping': 27} bytes={'live': 1627, 'picture': 1556658, 'worklist': 453816, 'icon': 2577994, 'ping': 135} biggest={'live': 625, 'picture': 56476, 'worklist': 160222, 'icon': 12358, 'ping': 5}
+07:44:25   this connection: icons=209 pictures=64; page recipes=64 items=205 missing icons=0 pictures named=64 never received=0 icon span s=23.5
+07:44:27 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +0.0s
+07:44:27 ALL PICTURES named=16 +0.0s
+07:44:27 ALL ICONS items=49 +0.0s
+07:44:49 STATS b33 before-churn-16: lines={'live': 2, 'worklist': 1, 'ping': 11} bytes={'live': 1002, 'worklist': 38155, 'ping': 55} biggest={'live': 625, 'worklist': 38155, 'ping': 5}
+07:44:49   this connection: icons=209 pictures=64; page recipes=16 items=49 missing icons=0 pictures named=16 never received=0 icon span s=23.5
+07:44:50 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +22.5s
+07:44:50 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +23.0s
+07:44:51 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +23.5s
+07:44:51 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +24.0s
+07:44:52 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +24.5s
+07:44:52 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +24.9s
+07:44:53 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +25.4s
+07:44:53 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +26.0s
+07:44:54 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +26.4s
+07:44:54 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +26.9s
+07:44:55 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +27.4s
+07:44:55 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +28.0s
+07:44:56 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +28.5s
+07:44:56 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +29.0s
+07:44:57 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +29.5s
+07:44:57 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +30.0s
+07:44:58 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +30.5s
+07:44:58 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +31.0s
+07:44:59 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +31.5s
+07:44:59 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=0 +32.0s
+07:45:00 STATS b33 online-16-churn: lines={'worklist': 20, 'ping': 5} bytes={'worklist': 763100, 'ping': 25} biggest={'worklist': 38155, 'ping': 5}
+07:45:00   this connection: icons=209 pictures=64; page recipes=16 items=49 missing icons=0 pictures named=16 never received=0 icon span s=23.5
+07:45:03 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=1 +0.0s
+07:45:03 ALL PICTURES named=32 +0.0s
+07:45:03 ALL ICONS items=110 +0.0s
+07:45:25 STATS b33 before-churn-32: lines={'live': 2, 'ping': 12, 'worklist': 1, 'icon': 1} bytes={'live': 1002, 'ping': 60, 'worklist': 86211, 'icon': 12347} biggest={'live': 625, 'ping': 5, 'worklist': 86211, 'icon': 12347}
+07:45:25   this connection: icons=210 pictures=64; page recipes=32 items=110 missing icons=0 pictures named=32 never received=0 icon span s=93.5
+07:45:26 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +23.5s
+07:45:27 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +24.1s
+07:45:27 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +24.5s
+07:45:28 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +25.0s
+07:45:28 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +25.5s
+07:45:29 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +26.0s
+07:45:29 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +26.5s
+07:45:30 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +27.0s
+07:45:30 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +27.5s
+07:45:31 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +28.0s
+07:45:31 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +28.6s
+07:45:32 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +29.1s
+07:45:32 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +29.6s
+07:45:33 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +30.1s
+07:45:33 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +30.6s
+07:45:34 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +31.1s
+07:45:34 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +31.6s
+07:45:35 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +32.1s
+07:45:35 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +32.5s
+07:45:36 worklist 86211 bytes, 32 recipes, pictures named=32 never received=0 missing icons=0 +33.1s
+07:45:36 STATS b33 online-32-churn: lines={'worklist': 20, 'ping': 5} bytes={'worklist': 1724220, 'ping': 25} biggest={'worklist': 86211, 'ping': 5}
+07:45:36   this connection: icons=210 pictures=64; page recipes=32 items=110 missing icons=0 pictures named=32 never received=0 icon span s=93.5
+07:45:40 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +0.0s
+07:45:40 ALL PICTURES named=64 +0.0s
+07:45:40 ALL ICONS items=205 +0.0s
+07:46:02 STATS b33 before-churn-64: lines={'live': 2, 'ping': 12, 'worklist': 1} bytes={'live': 1002, 'ping': 60, 'worklist': 160222} biggest={'live': 625, 'ping': 5, 'worklist': 160222}
+07:46:02   this connection: icons=210 pictures=64; page recipes=64 items=205 missing icons=0 pictures named=64 never received=0 icon span s=93.5
+07:46:03 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +23.7s
+07:46:04 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +24.2s
+07:46:04 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +24.6s
+07:46:05 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +25.1s
+07:46:05 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +25.6s
+07:46:06 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +26.1s
+07:46:06 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +26.7s
+07:46:07 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +27.2s
+07:46:07 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +27.7s
+07:46:08 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +28.2s
+07:46:08 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +28.7s
+07:46:09 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +29.2s
+07:46:09 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +29.7s
+07:46:10 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +30.1s
+07:46:10 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +30.6s
+07:46:11 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +31.1s
+07:46:11 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +31.6s
+07:46:12 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +32.2s
+07:46:12 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +32.7s
+07:46:13 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +33.2s
+07:46:13 STATS b33 online-64-churn: lines={'ping': 6, 'worklist': 20} bytes={'ping': 30, 'worklist': 3204440} biggest={'ping': 5, 'worklist': 160222}
+07:46:13   this connection: icons=210 pictures=64; page recipes=64 items=205 missing icons=0 pictures named=64 never received=0 icon span s=93.5
+07:46:15 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +35.7s
+07:46:16 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +36.1s
+07:46:16 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +36.6s
+07:46:17 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +37.1s
+07:46:17 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +37.6s
+07:46:18 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +38.1s
+07:46:18 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +38.7s
+07:46:19 worklist 160132 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +39.2s
+07:46:19 worklist 160132 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +39.7s
+07:46:20 worklist 160132 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +40.2s
+07:46:20 worklist 160132 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +40.7s
+07:46:21 worklist 160132 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +41.1s
+07:46:21 worklist 160132 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +41.7s
+07:46:22 worklist 160132 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +42.1s
+07:46:22 worklist 160130 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +42.6s
+07:46:23 worklist 160130 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +43.1s
+07:46:23 worklist 160130 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +43.6s
+07:46:24 worklist 160130 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +44.2s
+07:46:24 worklist 160130 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +44.7s
+07:46:25 worklist 160222 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +45.2s
+07:46:26 STATS b33 online-64-churn-needed-item: lines={'ping': 6, 'worklist': 20} bytes={'ping': 30, 'worklist': 3203350} biggest={'ping': 5, 'worklist': 160222}
+07:46:26   this connection: icons=210 pictures=64; page recipes=64 items=205 missing icons=0 pictures named=64 never received=0 icon span s=93.5
+07:46:26 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +46.7s
+07:46:29 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +49.7s
+07:46:30 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +50.1s
+07:46:30 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +50.6s
+07:46:31 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +51.1s
+07:46:31 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +51.6s
+07:46:32 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +52.1s
+07:46:32 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +52.7s
+07:46:33 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +53.2s
+07:46:33 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +53.7s
+07:46:34 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +54.2s
+07:46:34 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +54.7s
+07:46:35 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +55.2s
+07:46:35 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +55.6s
+07:46:36 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +56.1s
+07:46:36 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +56.6s
+07:46:37 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +57.1s
+07:46:37 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +57.6s
+07:46:38 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +58.2s
+07:46:38 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +58.7s
+07:46:39 worklist 161631 bytes, 64 recipes, pictures named=64 never received=0 missing icons=0 +59.2s
+07:46:39 STATS b33 online-64-recipe-churn: lines={'picture': 1, 'worklist': 21, 'history': 1, 'ping': 6} bytes={'picture': 30196, 'worklist': 3394251, 'history': 2205, 'ping': 30} biggest={'picture': 30196, 'worklist': 161631, 'history': 2205, 'ping': 5}
+07:46:39   this connection: icons=210 pictures=64; page recipes=64 items=205 missing icons=0 pictures named=64 never received=0 icon span s=93.5
+07:46:40 dropping
+07:46:40 disconnected
+07:46:42 connected
+07:46:42 worklist 161631 bytes, 64 recipes, pictures named=64 never received=63 missing icons=205 +0.0s
+07:46:48 worklist 138648 bytes, 64 recipes, pictures named=29 never received=0 missing icons=166 +0.0s
+07:46:51 worklist 38155 bytes, 16 recipes, pictures named=16 never received=0 missing icons=41 +0.0s
+07:46:51 ALL PICTURES named=16 +0.0s
+07:46:54 STATS b33 16-group-3s-after-64-group: lines={'live': 6, 'picture': 50, 'worklist': 3, 'icon': 78, 'ping': 4} bytes={'live': 3007, 'picture': 1242581, 'worklist': 338434, 'icon': 961968, 'ping': 20} biggest={'live': 625, 'picture': 56266, 'worklist': 161631, 'icon': 12358, 'ping': 5}
+07:46:54   this connection: icons=78 pictures=50; page recipes=16 items=49 missing icons=16 pictures named=16 never received=0 icon span s=12.5
+07:47:02 STATS b33 16-group-10s: lines={'icon': 78, 'ping': 4} bytes={'icon': 961999, 'ping': 20} biggest={'icon': 12353, 'ping': 5}
+07:47:02   this connection: icons=156 pictures=50; page recipes=16 items=49 missing icons=9 pictures named=16 never received=0 icon span s=20.6
+07:47:07 ALL ICONS items=49 +16.3s
+07:47:13 STATS b33 16-group-20s: lines={'icon': 53, 'ping': 5} bytes={'icon': 654027, 'ping': 25} biggest={'icon': 12348, 'ping': 5}
+07:47:13   this connection: icons=209 pictures=50; page recipes=16 items=49 missing icons=0 pictures named=16 never received=0 icon span s=26.0

@@ -1,0 +1,47 @@
+08:42:21.035 loaded
+08:43:42.472 > prop machineworklist.checkDisplayPage true
+08:43:42.472 property machineworklist.checkDisplayPage=true
+08:43:42.522 > inv
+08:43:42.550 inventory false
+08:43:42.672 > wait 20
+08:43:43.640 > group 64
+08:43:47.399   group of 64 recipes, 219 rows, built in ms 3758 {Alloy Smelter Molding=2, Alloy Smelter Recycling=1, Arc Furnace Recycling=1, Assembler=8, Assemblyline Process=1, Bending Machine=1, Blast Furnace=1, Centrifuge=1, Compressor=3, Cutting Machine=6, Distillation Tower=2, Distillery=1, Extruder=7, Fluid Canner=2, Fluid Extractor=1, Fluid Solidifier=8, Forming Press=1, Lathe=3, Macerator=2, Multiblock Centrifuge=1, Ore Washer=1, Packager=1, Research Station=1, Rock Breaker=1, TiC Part Extruding=5, Tree Growth Simulator=1, Wiremill=1}
+08:43:47.656 > wait 560
+08:44:16.520 > gl a5170
+08:44:16.521 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@387ff30d err=0
+08:44:18.774 > give 20 dreamcraft:item.StonePlate 40
+08:44:18.774   slot 20 = 40xitem.StonePlate@0
+08:44:18.817 > give 21 gregtech:gt.metaitem.01 10 11348
+08:44:18.818   slot 21 = 10xgt.metaitem.01@11348
+08:44:18.865 > wait 60
+08:44:21.928 > gl b5170
+08:44:21.928 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@387ff30d err=0
+08:44:24.284 > give 20 minecraft:dirt 0
+08:44:24.284   slot 20 = null
+08:44:24.329 > give 21 minecraft:dirt 0
+08:44:24.329   slot 21 = null
+08:44:24.375 > wait 60
+08:44:27.425 > gl c5170
+08:44:27.425 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@387ff30d err=0
+08:44:29.272 > select 5
+08:44:29.328 > wait 160
+08:44:37.364 > prop machineworklist.checkDisplayPage false
+08:44:37.364 property machineworklist.checkDisplayPage=false
+08:44:37.419 > gl w5170
+08:44:37.419 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@387ff30d err=0
+08:44:39.746 > close
+08:44:39.788 > wait 5
+08:44:40.107 > gl x5170
+08:44:40.107 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=null err=0
+08:44:47.774 > inv
+08:44:47.778 inventory false
+08:44:47.835 > wait 20
+08:44:48.865 > group 64
+08:44:51.382   group of 64 recipes, 219 rows, built in ms 2516 {Alloy Smelter Molding=2, Alloy Smelter Recycling=1, Arc Furnace Recycling=1, Assembler=8, Assemblyline Process=1, Bending Machine=1, Blast Furnace=1, Centrifuge=1, Compressor=3, Cutting Machine=6, Distillation Tower=2, Distillery=1, Extruder=7, Fluid Canner=2, Fluid Extractor=1, Fluid Solidifier=8, Forming Press=1, Lathe=3, Macerator=2, Multiblock Centrifuge=1, Ore Washer=1, Packager=1, Research Station=1, Rock Breaker=1, TiC Part Extruding=5, Tree Growth Simulator=1, Wiremill=1}
+08:44:51.500 > wait 520
+08:45:18.277 > gl y5170
+08:45:18.277 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@bd44998 err=0
+08:45:20.099 > close
+08:45:20.143 > wait 5
+08:45:20.422 > gl z5170
+08:45:20.422 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=null err=0
