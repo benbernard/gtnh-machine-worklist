@@ -1,0 +1,318 @@
+07:38:26.322 loaded
+07:42:29.301 > inv
+07:42:29.334 inventory false
+07:42:29.432 > wait 40
+07:42:31.384 > rec b33 group64-open-first
+07:42:31.426 > group 64
+07:42:35.259   group of 64 recipes, 218 rows, built in ms 3832 {Alloy Smelter Molding=2, Alloy Smelter Recycling=1, Arc Furnace Recycling=1, Assembler=8, Assemblyline Process=1, Bending Machine=1, Blast Furnace=1, Centrifuge=1, Compressor=3, Cutting Machine=6, Distillation Tower=2, Distillery=1, Extruder=7, Fluid Canner=2, Fluid Extractor=1, Fluid Solidifier=8, Forming Press=1, Lathe=3, Macerator=2, Multiblock Centrifuge=1, Ore Washer=1, Packager=1, Research Station=1, Rock Breaker=1, TiC Part Extruding=5, Tree Growth Simulator=1, Wiremill=1}
+07:42:35.502 > wait 1000
+07:42:36.277   b33 group64-open-first icons waiting pending=157 later=14
+07:42:37.460   b33 group64-open-first icons waiting pending=146 later=19
+07:42:38.586   b33 group64-open-first icons waiting pending=135 later=29
+07:42:39.692   b33 group64-open-first icons waiting pending=125 later=32
+07:42:40.799   b33 group64-open-first icons waiting pending=114 later=40
+07:42:41.872   b33 group64-open-first icons waiting pending=104 later=41
+07:42:42.903   b33 group64-open-first icons waiting pending=94 later=41
+07:42:43.928   b33 group64-open-first icons waiting pending=84 later=41
+07:42:44.976   b33 group64-open-first icons waiting pending=73 later=41
+07:42:46.016   b33 group64-open-first icons waiting pending=63 later=41
+07:42:47.028   b33 group64-open-first icons waiting pending=53 later=41
+07:42:48.051   b33 group64-open-first icons waiting pending=43 later=41
+07:42:49.032   b33 group64-open-first icons waiting pending=33 later=41
+07:42:50.034   b33 group64-open-first icons waiting pending=23 later=41
+07:42:51.064   b33 group64-open-first icons waiting pending=13 later=41
+07:42:52.085   b33 group64-open-first icons waiting pending=3 later=41
+07:42:53.057   b33 group64-open-first icons waiting pending=0 later=34
+07:42:54.075   b33 group64-open-first icons waiting pending=0 later=24
+07:42:55.098   b33 group64-open-first icons waiting pending=0 later=14
+07:42:56.101   b33 group64-open-first icons waiting pending=0 later=4
+07:42:57.068   b33 group64-open-first icons waiting pending=0 later=0
+07:42:58.070   b33 group64-open-first icons waiting pending=0 later=0
+07:42:59.085   b33 group64-open-first icons waiting pending=0 later=0
+07:43:00.073   b33 group64-open-first icons waiting pending=0 later=0
+07:43:01.115   b33 group64-open-first icons waiting pending=0 later=0
+07:43:02.086   b33 group64-open-first icons waiting pending=0 later=0
+07:43:03.091   b33 group64-open-first icons waiting pending=0 later=0
+07:43:04.081   b33 group64-open-first icons waiting pending=0 later=0
+07:43:05.102   b33 group64-open-first icons waiting pending=0 later=0
+07:43:06.076   b33 group64-open-first icons waiting pending=0 later=0
+07:43:07.090   b33 group64-open-first icons waiting pending=0 later=0
+07:43:08.108   b33 group64-open-first icons waiting pending=0 later=0
+07:43:09.080   b33 group64-open-first icons waiting pending=0 later=0
+07:43:10.095   b33 group64-open-first icons waiting pending=0 later=0
+07:43:11.118   b33 group64-open-first icons waiting pending=0 later=0
+07:43:12.080   b33 group64-open-first icons waiting pending=0 later=0
+07:43:13.085   b33 group64-open-first icons waiting pending=0 later=0
+07:43:14.106   b33 group64-open-first icons waiting pending=0 later=0
+07:43:15.092   b33 group64-open-first icons waiting pending=0 later=0
+07:43:16.091   b33 group64-open-first icons waiting pending=0 later=0
+07:43:17.084   b33 group64-open-first icons waiting pending=0 later=0
+07:43:18.111   b33 group64-open-first icons waiting pending=0 later=0
+07:43:19.087   b33 group64-open-first icons waiting pending=0 later=0
+07:43:20.107   b33 group64-open-first icons waiting pending=0 later=0
+07:43:21.096   b33 group64-open-first icons waiting pending=0 later=0
+07:43:22.108   b33 group64-open-first icons waiting pending=0 later=0
+07:43:23.087   b33 group64-open-first icons waiting pending=0 later=0
+07:43:24.103   b33 group64-open-first icons waiting pending=0 later=0
+07:43:25.095   b33 group64-open-first icons waiting pending=0 later=0
+07:43:26.106   b33 group64-open-first icons waiting pending=0 later=0
+07:43:26.332 > stop
+07:43:26.333   [b33 group64-open-first] frame end handlers (icons, recipe capture)   n=1106 mean=1.906 p50=0.050 p95=7.544 p99=27.693 max=33.057 ms, over 5 ms: 205
+07:43:26.333   [b33 group64-open-first] frame interval                               n=1105 mean=49.690 p50=44.861 p95=57.977 p99=74.862 max=3958.326 ms, over 5 ms: 1105
+07:43:26.334   [b33 group64-open-first] tick body (gui update etc)                   n=1003 mean=2.377 p50=1.592 p95=9.110 p99=10.313 max=22.079 ms, over 5 ms: 100
+07:43:26.334   [b33 group64-open-first] tick body (gui update etc) ticks over 5 ms (index:ms) 10:13.9 20:11.8 30:12.0 40:10.9 50:10.6 60:10.6 70:10.6 80:10.1 90:10.0 100:22.1 110:15.1 120:10.4 130:9.8 140:9.4 150:9.5 160:9.6 170:9.5 180:9.3 190:9.4 200:9.0 210:9.3 220:9.1 230:9.9 240:9.4 250:9.2 260:9.2 270:9.3 280:9.2 290:9.3 300:8.9 310:9.2 320:8.9 330:9.0 340:9.0 350:9.0 360:9.1 370:9.2 380:9.4 390:9.1 400:9.2 410:9.0 420:9.1 430:9.0 440:9.3 450:9.4 460:9.1 470:9.0 480:8.8 490:9.1 500:9.0 510:10.3 520:9.2 530:9.1 540:9.1 550:9.1 560:9.0 570:9.2 580:9.1 590:9.1 600:8.9 610:9.4 620:9.4 630:9.0 640:8.9 650:8.9 660:9.1 670:8.9 680:9.0 690:9.0 700:9.0 710:9.0 720:9.0 730:8.9 740:8.9 750:8.9 760:9.0 770:9.0 780:8.9 790:9.1 800:9.0 810:9.0 820:9.0 830:9.1 840:9.3 850:8.9 860:9.0 870:8.9 880:8.8 890:8.8 900:9.0 910:8.9 920:9.0 930:8.9 940:8.9 950:9.0 960:9.1 970:9.0 980:8.9 990:9.2 1000:9.4
+07:43:26.334   [b33 group64-open-first] tick end handlers (page, pictures)           n=1003 mean=0.913 p50=0.461 p95=3.898 p99=9.586 max=41.784 ms, over 5 ms: 31
+07:43:26.334   [b33 group64-open-first] tick end handlers (page, pictures) ticks over 5 ms (index:ms) 1:41.8 2:31.2 6:5.8 8:6.1 10:7.5 12:7.3 14:6.3 16:10.4 18:5.1 22:5.1 24:5.3 26:12.1 28:5.1 32:6.3 34:6.2 40:6.7 42:5.6 52:12.9 56:5.5 58:5.1 78:11.1 94:26.6 96:33.8 102:9.6 106:5.7 108:5.2 110:20.2 112:14.7 122:5.1 126:5.4 128:6.6
+07:43:26.379 > gl a12527
+07:43:26.379 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@67b15574 err=0
+07:43:27.084 > close
+07:43:27.145 > wait 5
+07:43:27.444 > dropcache
+07:43:27.483 > gl b12527
+07:43:27.483 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=null err=0
+07:43:31.081 > inv
+07:43:31.085 inventory false
+07:43:31.134 > wait 10
+07:43:31.706 > rec b33 group64-open-second
+07:43:31.760 > group 64
+07:43:34.045   group of 64 recipes, 218 rows, built in ms 2285 {Alloy Smelter Molding=2, Alloy Smelter Recycling=1, Arc Furnace Recycling=1, Assembler=8, Assemblyline Process=1, Bending Machine=1, Blast Furnace=1, Centrifuge=1, Compressor=3, Cutting Machine=6, Distillation Tower=2, Distillery=1, Extruder=7, Fluid Canner=2, Fluid Extractor=1, Fluid Solidifier=8, Forming Press=1, Lathe=3, Macerator=2, Multiblock Centrifuge=1, Ore Washer=1, Packager=1, Research Station=1, Rock Breaker=1, TiC Part Extruding=5, Tree Growth Simulator=1, Wiremill=1}
+07:43:34.218 > wait 1000
+07:43:34.504   b33 group64-open-second icons waiting pending=140 later=41
+07:43:35.537   b33 group64-open-second icons waiting pending=131 later=41
+07:43:36.677   b33 group64-open-second icons waiting pending=120 later=41
+07:43:37.807   b33 group64-open-second icons waiting pending=109 later=41
+07:43:38.874   b33 group64-open-second icons waiting pending=99 later=41
+07:43:39.957   b33 group64-open-second icons waiting pending=88 later=41
+07:43:40.989   b33 group64-open-second icons waiting pending=78 later=41
+07:43:42.030   b33 group64-open-second icons waiting pending=67 later=41
+07:43:43.056   b33 group64-open-second icons waiting pending=57 later=41
+07:43:44.098   b33 group64-open-second icons waiting pending=47 later=41
+07:43:45.119   b33 group64-open-second icons waiting pending=37 later=41
+07:43:46.104   b33 group64-open-second icons waiting pending=27 later=41
+07:43:47.132   b33 group64-open-second icons waiting pending=17 later=41
+07:43:48.124   b33 group64-open-second icons waiting pending=7 later=41
+07:43:49.154   b33 group64-open-second icons waiting pending=0 later=38
+07:43:50.141   b33 group64-open-second icons waiting pending=0 later=28
+07:43:51.165   b33 group64-open-second icons waiting pending=0 later=18
+07:43:52.154   b33 group64-open-second icons waiting pending=0 later=8
+07:43:53.178   b33 group64-open-second icons waiting pending=0 later=0
+07:43:54.166   b33 group64-open-second icons waiting pending=0 later=0
+07:43:55.151   b33 group64-open-second icons waiting pending=0 later=0
+07:43:56.189   b33 group64-open-second icons waiting pending=0 later=0
+07:43:57.175   b33 group64-open-second icons waiting pending=0 later=0
+07:43:58.163   b33 group64-open-second icons waiting pending=0 later=0
+07:43:59.168   b33 group64-open-second icons waiting pending=0 later=0
+07:44:00.177   b33 group64-open-second icons waiting pending=0 later=0
+07:44:01.181   b33 group64-open-second icons waiting pending=0 later=0
+07:44:02.166   b33 group64-open-second icons waiting pending=0 later=0
+07:44:03.160   b33 group64-open-second icons waiting pending=0 later=0
+07:44:04.178   b33 group64-open-second icons waiting pending=0 later=0
+07:44:05.159   b33 group64-open-second icons waiting pending=0 later=0
+07:44:06.192   b33 group64-open-second icons waiting pending=0 later=0
+07:44:07.164   b33 group64-open-second icons waiting pending=0 later=0
+07:44:08.201   b33 group64-open-second icons waiting pending=0 later=0
+07:44:09.191   b33 group64-open-second icons waiting pending=0 later=0
+07:44:10.164   b33 group64-open-second icons waiting pending=0 later=0
+07:44:11.172   b33 group64-open-second icons waiting pending=0 later=0
+07:44:12.201   b33 group64-open-second icons waiting pending=0 later=0
+07:44:13.179   b33 group64-open-second icons waiting pending=0 later=0
+07:44:14.161   b33 group64-open-second icons waiting pending=0 later=0
+07:44:15.182   b33 group64-open-second icons waiting pending=0 later=0
+07:44:16.193   b33 group64-open-second icons waiting pending=0 later=0
+07:44:17.183   b33 group64-open-second icons waiting pending=0 later=0
+07:44:18.167   b33 group64-open-second icons waiting pending=0 later=0
+07:44:19.196   b33 group64-open-second icons waiting pending=0 later=0
+07:44:20.175   b33 group64-open-second icons waiting pending=0 later=0
+07:44:21.194   b33 group64-open-second icons waiting pending=0 later=0
+07:44:22.170   b33 group64-open-second icons waiting pending=0 later=0
+07:44:23.195   b33 group64-open-second icons waiting pending=0 later=0
+07:44:24.166   b33 group64-open-second icons waiting pending=0 later=0
+07:44:24.937 > stop
+07:44:24.938   [b33 group64-open-second] frame end handlers (icons, recipe capture)   n=1128 mean=1.451 p50=0.046 p95=6.127 p99=27.059 max=32.433 ms, over 5 ms: 186
+07:44:24.938   [b33 group64-open-second] frame interval                               n=1127 mean=47.196 p50=43.863 p95=53.752 p99=67.834 max=2361.314 ms, over 5 ms: 1127
+07:44:24.939   [b33 group64-open-second] tick body (gui update etc)                   n=1003 mean=2.276 p50=1.540 p95=8.803 p99=9.006 max=10.190 ms, over 5 ms: 102
+07:44:24.939   [b33 group64-open-second] tick body (gui update etc) ticks over 5 ms (index:ms) 10:10.2 20:9.1 30:8.9 40:9.1 50:8.9 60:8.8 70:8.9 80:9.0 90:8.9 100:9.0 110:8.9 120:8.9 130:9.1 140:8.9 150:8.9 158:6.5 160:8.8 170:8.8 180:9.0 190:8.7 200:8.8 210:9.0 220:9.0 230:9.1 240:8.8 250:8.8 260:8.7 270:8.7 280:9.0 290:8.7 300:8.9 310:8.7 320:8.9 330:8.7 340:8.9 350:8.7 360:8.7 370:8.7 380:8.7 390:8.9 400:8.9 410:8.8 420:8.8 430:8.8 440:8.7 450:8.7 460:8.7 470:9.3 480:8.8 490:8.7 500:8.8 510:8.7 520:8.9 530:8.7 540:8.7 550:8.8 560:8.8 570:8.7 580:8.7 590:8.7 600:9.0 610:9.2 614:5.3 620:9.0 630:8.9 640:8.6 650:8.7 660:8.7 670:8.8 680:8.6 690:8.8 700:8.8 710:8.7 720:8.9 730:8.8 740:8.7 750:8.8 760:8.9 770:8.7 780:8.7 790:8.7 800:8.7 810:8.6 820:8.9 830:8.7 840:8.8 850:8.5 860:8.7 870:8.6 880:8.7 890:8.8 900:8.7 910:8.9 920:8.8 930:8.8 940:8.6 950:8.7 960:8.6 970:8.7 980:8.6 990:8.6 1000:8.6
+07:44:24.939   [b33 group64-open-second] tick end handlers (page, pictures)           n=1003 mean=0.614 p50=0.445 p95=0.565 p99=4.180 max=30.232 ms, over 5 ms: 3
+07:44:24.939   [b33 group64-open-second] tick end handlers (page, pictures) ticks over 5 ms (index:ms) 1:30.2 5:6.2 7:6.0
+07:44:24.983 > gl c12527
+07:44:24.983 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@3e3f1039 err=0
+07:44:26.176 > close
+07:44:26.230 > wait 5
+07:44:26.515 > inv
+07:44:26.519 inventory false
+07:44:26.563 > wait 10
+07:44:27.139 > group 16
+07:44:27.827   group of 16 recipes, 51 rows, built in ms 687 {Alloy Smelter Molding=1, Assembler=1, Compressor=1, Cutting Machine=1, Extruder=2, Fluid Canner=1, Fluid Extractor=1, Fluid Solidifier=3, Rock Breaker=1, TiC Part Extruding=3, Tree Growth Simulator=1}
+07:44:27.886 > wait 420
+07:44:48.471 > gl d1612527
+07:44:48.471 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@692177ed err=0
+07:44:49.445 > churn on
+07:44:49.484 > rec b33 online-16-churn
+07:44:49.527 > wait 200
+07:44:50.426   b33 online-16-churn icons waiting pending=0 later=0
+07:44:51.427   b33 online-16-churn icons waiting pending=0 later=0
+07:44:52.443   b33 online-16-churn icons waiting pending=0 later=0
+07:44:53.416   b33 online-16-churn icons waiting pending=0 later=0
+07:44:54.431   b33 online-16-churn icons waiting pending=0 later=0
+07:44:55.453   b33 online-16-churn icons waiting pending=0 later=0
+07:44:56.451   b33 online-16-churn icons waiting pending=0 later=0
+07:44:57.417   b33 online-16-churn icons waiting pending=0 later=0
+07:44:58.433   b33 online-16-churn icons waiting pending=0 later=0
+07:44:59.442   b33 online-16-churn icons waiting pending=0 later=0
+07:44:59.569 > stop
+07:44:59.569   [b33 online-16-churn] frame end handlers (icons, recipe capture)   n=229 mean=0.042 p50=0.041 p95=0.048 p99=0.068 max=0.075 ms, over 5 ms: 0
+07:44:59.569   [b33 online-16-churn] frame interval                               n=228 mean=44.048 p50=43.771 p95=51.457 p99=52.576 max=58.836 ms, over 5 ms: 228
+07:44:59.570   [b33 online-16-churn] tick body (gui update etc)                   n=202 mean=1.665 p50=1.461 p95=3.444 p99=3.693 max=4.763 ms, over 5 ms: 0
+07:44:59.570   [b33 online-16-churn] tick body (gui update etc) ticks over 5 ms (index:ms)
+07:44:59.570   [b33 online-16-churn] tick end handlers (page, pictures)           n=202 mean=0.962 p50=0.443 p95=5.744 p99=6.245 max=6.917 ms, over 5 ms: 19
+07:44:59.570   [b33 online-16-churn] tick end handlers (page, pictures) ticks over 5 ms (index:ms) 17:6.2 27:6.9 37:6.2 47:6.0 57:5.9 67:6.2 77:5.8 87:6.5 97:5.7 107:5.7 117:5.6 127:5.9 137:5.4 147:5.7 157:5.7 167:5.9 177:5.4 187:5.7 197:5.5
+07:44:59.615 > churn off
+07:44:59.700 > gl e1612527
+07:44:59.700 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@692177ed err=0
+07:45:00.445 > close
+07:45:00.485 > wait 5
+07:45:00.774 > inv
+07:45:00.777 inventory false
+07:45:00.832 > wait 10
+07:45:01.381 > group 32
+07:45:02.833   group of 32 recipes, 115 rows, built in ms 1451 {Alloy Smelter Molding=1, Assembler=3, Assemblyline Process=1, Blast Furnace=1, Compressor=1, Cutting Machine=4, Extruder=4, Fluid Canner=1, Fluid Extractor=1, Fluid Solidifier=5, Forming Press=1, Ore Washer=1, Packager=1, Research Station=1, Rock Breaker=1, TiC Part Extruding=4, Tree Growth Simulator=1}
+07:45:03.004 > wait 420
+07:45:24.628 > gl d3212527
+07:45:24.628 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@51451162 err=0
+07:45:25.576 > churn on
+07:45:25.623 > rec b33 online-32-churn
+07:45:25.708 > wait 200
+07:45:26.589   b33 online-32-churn icons waiting pending=0 later=0
+07:45:27.612   b33 online-32-churn icons waiting pending=0 later=0
+07:45:28.591   b33 online-32-churn icons waiting pending=0 later=0
+07:45:29.598   b33 online-32-churn icons waiting pending=0 later=0
+07:45:30.633   b33 online-32-churn icons waiting pending=0 later=0
+07:45:31.606   b33 online-32-churn icons waiting pending=0 later=0
+07:45:32.614   b33 online-32-churn icons waiting pending=0 later=0
+07:45:33.610   b33 online-32-churn icons waiting pending=0 later=0
+07:45:34.620   b33 online-32-churn icons waiting pending=0 later=0
+07:45:35.591   b33 online-32-churn icons waiting pending=0 later=0
+07:45:35.765 > stop
+07:45:35.765   [b33 online-32-churn] frame end handlers (icons, recipe capture)   n=225 mean=0.042 p50=0.041 p95=0.047 p99=0.063 max=0.078 ms, over 5 ms: 0
+07:45:35.765   [b33 online-32-churn] frame interval                               n=224 mean=45.070 p50=43.612 p95=57.805 p99=65.437 max=75.682 ms, over 5 ms: 224
+07:45:35.765   [b33 online-32-churn] tick body (gui update etc)                   n=202 mean=1.937 p50=1.405 p95=6.568 p99=6.946 max=11.522 ms, over 5 ms: 19
+07:45:35.765   [b33 online-32-churn] tick body (gui update etc) ticks over 5 ms (index:ms) 17:6.8 27:6.5 37:6.9 47:6.6 57:6.8 67:6.7 77:6.5 87:6.8 97:7.0 107:11.5 117:6.6 127:6.5 137:6.4 147:6.4 157:6.5 167:6.5 177:6.6 187:6.3 197:6.6
+07:45:35.765   [b33 online-32-churn] tick end handlers (page, pictures)           n=202 mean=1.295 p50=0.432 p95=9.314 p99=10.047 max=10.972 ms, over 5 ms: 19
+07:45:35.765   [b33 online-32-churn] tick end handlers (page, pictures) ticks over 5 ms (index:ms) 17:10.8 27:10.0 37:11.0 47:10.0 57:9.9 67:9.9 77:9.3 87:9.5 97:9.9 107:9.1 117:9.4 127:9.4 137:9.1 147:9.1 157:9.1 167:9.2 177:9.3 187:8.8 197:8.9
+07:45:35.807 > churn off
+07:45:35.853 > gl e3212527
+07:45:35.853 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@51451162 err=0
+07:45:36.605 > close
+07:45:36.646 > wait 5
+07:45:36.942 > inv
+07:45:36.946 inventory false
+07:45:36.993 > wait 10
+07:45:37.569 > group 64
+07:45:39.886   group of 64 recipes, 218 rows, built in ms 2316 {Alloy Smelter Molding=2, Alloy Smelter Recycling=1, Arc Furnace Recycling=1, Assembler=8, Assemblyline Process=1, Bending Machine=1, Blast Furnace=1, Centrifuge=1, Compressor=3, Cutting Machine=6, Distillation Tower=2, Distillery=1, Extruder=7, Fluid Canner=2, Fluid Extractor=1, Fluid Solidifier=8, Forming Press=1, Lathe=3, Macerator=2, Multiblock Centrifuge=1, Ore Washer=1, Packager=1, Research Station=1, Rock Breaker=1, TiC Part Extruding=5, Tree Growth Simulator=1, Wiremill=1}
+07:45:40.048 > wait 420
+07:46:01.752 > gl d6412527
+07:46:01.752 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@1f2fb4fb err=0
+07:46:02.703 > churn on
+07:46:02.743 > rec b33 online-64-churn
+07:46:02.826 > wait 200
+07:46:03.747   b33 online-64-churn icons waiting pending=0 later=0
+07:46:04.728   b33 online-64-churn icons waiting pending=0 later=0
+07:46:05.717   b33 online-64-churn icons waiting pending=0 later=0
+07:46:06.736   b33 online-64-churn icons waiting pending=0 later=0
+07:46:07.755   b33 online-64-churn icons waiting pending=0 later=0
+07:46:08.744   b33 online-64-churn icons waiting pending=0 later=0
+07:46:09.765   b33 online-64-churn icons waiting pending=0 later=0
+07:46:10.738   b33 online-64-churn icons waiting pending=0 later=0
+07:46:11.749   b33 online-64-churn icons waiting pending=0 later=0
+07:46:12.763   b33 online-64-churn icons waiting pending=0 later=0
+07:46:12.856 > stop
+07:46:12.856   [b33 online-64-churn] frame end handlers (icons, recipe capture)   n=219 mean=0.042 p50=0.041 p95=0.049 p99=0.076 max=0.089 ms, over 5 ms: 0
+07:46:12.856   [b33 online-64-churn] frame interval                               n=218 mean=46.178 p50=43.518 p95=73.548 p99=82.082 max=85.572 ms, over 5 ms: 218
+07:46:12.856   [b33 online-64-churn] tick body (gui update etc)                   n=202 mean=2.788 p50=1.419 p95=15.583 p99=16.492 max=17.267 ms, over 5 ms: 20
+07:46:12.856   [b33 online-64-churn] tick body (gui update etc) ticks over 5 ms (index:ms) 7:8.6 17:15.2 27:16.9 37:15.9 47:15.4 57:15.5 67:15.4 77:17.3 87:16.3 97:15.4 107:15.9 117:15.2 127:15.6 137:16.5 147:15.6 157:15.4 167:15.5 177:15.6 187:15.7 197:15.7
+07:46:12.856   [b33 online-64-churn] tick end handlers (page, pictures)           n=202 mean=1.982 p50=0.413 p95=16.839 p99=18.002 max=18.941 ms, over 5 ms: 19
+07:46:12.856   [b33 online-64-churn] tick end handlers (page, pictures) ticks over 5 ms (index:ms) 17:17.1 27:17.9 37:17.6 47:16.1 57:16.6 67:16.7 77:17.0 87:18.9 97:16.9 107:16.3 117:16.1 127:16.8 137:18.0 147:16.5 157:16.2 167:17.4 177:17.3 187:18.2 197:16.7
+07:46:12.900 > churn off
+07:46:12.981 > gl e6412527
+07:46:12.981 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@1f2fb4fb err=0
+07:46:13.731 > wait 20
+07:46:14.755 > churn on Botania:manaResource
+07:46:14.799 > rec b33 online-64-churn-needed-item
+07:46:14.883 > wait 200
+07:46:15.762   b33 online-64-churn-needed-item icons waiting pending=0 later=0
+07:46:16.730   b33 online-64-churn-needed-item icons waiting pending=0 later=0
+07:46:17.723   b33 online-64-churn-needed-item icons waiting pending=0 later=0
+07:46:18.723   b33 online-64-churn-needed-item icons waiting pending=0 later=0
+07:46:19.747   b33 online-64-churn-needed-item icons waiting pending=0 later=0
+07:46:20.729   b33 online-64-churn-needed-item icons waiting pending=0 later=0
+07:46:21.745   b33 online-64-churn-needed-item icons waiting pending=0 later=0
+07:46:22.753   b33 online-64-churn-needed-item icons waiting pending=0 later=0
+07:46:23.745   b33 online-64-churn-needed-item icons waiting pending=0 later=0
+07:46:24.752   b33 online-64-churn-needed-item icons waiting pending=0 later=0
+07:46:24.917 > stop
+07:46:24.917   [b33 online-64-churn-needed-item] frame end handlers (icons, recipe capture)   n=226 mean=0.041 p50=0.041 p95=0.045 p99=0.063 max=0.084 ms, over 5 ms: 0
+07:46:24.917   [b33 online-64-churn-needed-item] frame interval                               n=225 mean=44.778 p50=42.113 p95=72.586 p99=76.195 max=85.696 ms, over 5 ms: 225
+07:46:24.918   [b33 online-64-churn-needed-item] tick body (gui update etc)                   n=202 mean=2.788 p50=1.415 p95=15.636 p99=15.964 max=18.042 ms, over 5 ms: 20
+07:46:24.918   [b33 online-64-churn-needed-item] tick body (gui update etc) ticks over 5 ms (index:ms) 6:8.6 16:18.0 26:15.7 36:15.6 46:15.5 56:15.9 66:15.7 76:16.0 86:16.4 96:15.8 106:15.7 116:15.6 126:15.6 136:15.7 146:15.7 156:15.5 166:15.5 176:15.3 186:15.6 196:15.6
+07:46:24.918   [b33 online-64-churn-needed-item] tick end handlers (page, pictures)           n=202 mean=1.958 p50=0.407 p95=16.763 p99=17.508 max=20.106 ms, over 5 ms: 19
+07:46:24.918   [b33 online-64-churn-needed-item] tick end handlers (page, pictures) ticks over 5 ms (index:ms) 16:20.1 26:17.2 36:17.1 46:16.8 56:16.8 66:17.2 76:17.5 86:17.2 96:16.7 106:16.2 116:17.1 126:16.5 136:16.5 146:16.8 156:17.1 166:18.3 176:15.3 186:14.9 196:15.4
+07:46:24.958 > churn off
+07:46:25.000 > give 35 minecraft:dirt 1
+07:46:25.000   slot 35 = 1xtile.dirt@0
+07:46:25.080 > wait 20
+07:46:26.114 > gl f12527
+07:46:26.114 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@1f2fb4fb err=0
+07:46:26.703 > select 5
+07:46:26.766 > wait 40
+07:46:28.815 > churn on
+07:46:28.855 > rec b33 online-64-recipe-churn
+07:46:28.897 > wait 200
+07:46:29.749   b33 online-64-recipe-churn icons waiting pending=0 later=0
+07:46:30.755   b33 online-64-recipe-churn icons waiting pending=0 later=0
+07:46:31.751   b33 online-64-recipe-churn icons waiting pending=0 later=0
+07:46:32.750   b33 online-64-recipe-churn icons waiting pending=0 later=0
+07:46:33.749   b33 online-64-recipe-churn icons waiting pending=0 later=0
+07:46:34.723   b33 online-64-recipe-churn icons waiting pending=0 later=0
+07:46:35.720   b33 online-64-recipe-churn icons waiting pending=0 later=0
+07:46:36.728   b33 online-64-recipe-churn icons waiting pending=0 later=0
+07:46:37.729   b33 online-64-recipe-churn icons waiting pending=0 later=0
+07:46:38.733   b33 online-64-recipe-churn icons waiting pending=0 later=0
+07:46:38.976 > stop
+07:46:38.976   [b33 online-64-recipe-churn] frame end handlers (icons, recipe capture)   n=230 mean=0.043 p50=0.043 p95=0.050 p99=0.077 max=0.081 ms, over 5 ms: 0
+07:46:38.976   [b33 online-64-recipe-churn] frame interval                               n=229 mean=44.017 p50=42.124 p95=69.067 p99=73.404 max=76.077 ms, over 5 ms: 229
+07:46:38.976   [b33 online-64-recipe-churn] tick body (gui update etc)                   n=202 mean=2.607 p50=1.395 p95=14.068 p99=14.335 max=14.410 ms, over 5 ms: 20
+07:46:38.976   [b33 online-64-recipe-churn] tick body (gui update etc) ticks over 5 ms (index:ms) 5:6.7 15:13.9 25:13.8 35:14.3 45:14.2 55:14.2 65:14.0 75:14.0 85:14.1 95:14.3 105:14.1 115:14.2 125:14.4 135:14.4 145:14.1 155:14.0 165:14.0 175:14.3 185:14.0 195:14.2
+07:46:38.976   [b33 online-64-recipe-churn] tick end handlers (page, pictures)           n=202 mean=1.887 p50=0.410 p95=15.866 p99=16.521 max=17.658 ms, over 5 ms: 19
+07:46:38.976   [b33 online-64-recipe-churn] tick end handlers (page, pictures) ticks over 5 ms (index:ms) 15:16.5 25:16.3 35:17.7 45:16.1 55:16.0 65:15.7 75:15.8 85:16.3 95:15.9 105:15.9 115:15.8 125:16.8 135:15.9 145:16.0 155:15.6 165:15.6 175:15.7 185:15.9 195:16.2
+07:46:39.015 > churn off
+07:46:39.057 > gl g12527
+07:46:39.057 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@1f2fb4fb err=0
+07:46:39.702 > close
+07:46:39.754 > wait 5
+07:46:40.061 > gl h012527
+07:46:40.061 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=null err=0
+07:46:43.723 > inv
+07:46:43.727 inventory false
+07:46:43.802 > wait 20
+07:46:44.819 > group 64
+07:46:48.258   group of 64 recipes, 218 rows, built in ms 3439 {Alloy Smelter Molding=2, Alloy Smelter Recycling=1, Arc Furnace Recycling=1, Assembler=8, Assemblyline Process=1, Bending Machine=1, Blast Furnace=1, Centrifuge=1, Compressor=3, Cutting Machine=6, Distillation Tower=2, Distillery=1, Extruder=7, Fluid Canner=2, Fluid Extractor=1, Fluid Solidifier=8, Forming Press=1, Lathe=3, Macerator=2, Multiblock Centrifuge=1, Ore Washer=1, Packager=1, Research Station=1, Rock Breaker=1, TiC Part Extruding=5, Tree Growth Simulator=1, Wiremill=1}
+07:46:48.452 > wait 20
+07:46:49.525 > close
+07:46:49.627 > wait 2
+07:46:49.767 > inv
+07:46:49.771 inventory false
+07:46:49.822 > wait 5
+07:46:50.210 > group 16
+07:46:51.023   group of 16 recipes, 51 rows, built in ms 812 {Alloy Smelter Molding=1, Assembler=1, Compressor=1, Cutting Machine=1, Extruder=2, Fluid Canner=1, Fluid Extractor=1, Fluid Solidifier=3, Rock Breaker=1, TiC Part Extruding=3, Tree Growth Simulator=1}
+07:46:51.083 > wait 60
+07:46:53.904 > gl h112527
+07:46:53.904 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@4df53111 err=0
+07:46:55.098 > wait 140
+07:47:02.322 > gl h212527
+07:47:02.322 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@4df53111 err=0
+07:47:03.306 > wait 200
+07:47:13.361 > gl h312527
+07:47:13.361 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=com.benbernard.machineworklist.WorklistScreen@4df53111 err=0
+07:47:14.319 > close
+07:47:14.364 > gl z12527
+07:47:14.364 modelview=1 projection=0 texture=1 attrib=0 tessellating=false screen=null err=0

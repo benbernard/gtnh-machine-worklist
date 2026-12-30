@@ -39,7 +39,7 @@ public final class DisplayCapture {
     private static List<List<?>> priorGroups = new ArrayList<>();
     private static DisplaySnapshot chain, worklist;
     private static DisplaySnapshot.Illustrator illustrator;
-    private static int sampled;
+    private static int idle;
     private static ItemStack hovered, lastStack;
     private static boolean drawn, active;
     private static int linked;
@@ -204,9 +204,12 @@ public final class DisplayCapture {
                             .size() + " items=" + selection.items.size() + " ns=" + (System.nanoTime() - began));
                 }
             }
-            // Every other tick, so a large group's pictures never land in consecutive frames.
-            if (illustrator != null && (++sampled & 1) == 0) {
+            // Every other tick at most, so a large group's pictures never land in consecutive frames, and
+            // fewer after a picture that took long.
+            if (idle > 0) idle--;
+            else if (illustrator != null) {
                 DisplaySnapshot.Illustrator current = illustrator;
+                long before = System.nanoTime();
                 try {
                     DisplaySnapshot drawn = DisplayIcons.extend(current::step);
                     if (drawn != null) worklist = drawn;
@@ -215,6 +218,10 @@ public final class DisplayCapture {
                     StackGuard.failed(null, failure);
                     illustrator = null;
                 }
+                long spent = System.nanoTime() - before;
+                idle = DisplaySnapshot.Illustrator.idle(spent);
+                if (PROFILE && spent > 1_000_000)
+                    System.out.println("[Worklist picture step] ns=" + spent + " idleTicks=" + idle);
             }
             if (world != null) DisplayIcons.requestCell();
             link.update(new Live(mc), worklist);
@@ -238,9 +245,10 @@ public final class DisplayCapture {
             finishRecipe();
             if (!drawn) target = null;
             long iconStart = PROFILE ? System.nanoTime() : 0;
-            if (StackGuard.read(null, () -> DisplayIcons.render(link), false) && PROFILE) {
+            int icons = StackGuard.read(null, () -> DisplayIcons.frame(link), 0);
+            if (icons > 0 && PROFILE) {
                 iconNanos += System.nanoTime() - iconStart;
-                iconCount++;
+                iconCount += icons;
             }
         }
         if (PROFILE) renderNanos += System.nanoTime() - before;

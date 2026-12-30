@@ -129,13 +129,44 @@ keeps its item tooltip instead.
 The selected recipe's picture is drawn with the page. A picture the display
 already holds on this connection is attached at once. The others are drawn on
 the client thread one every second tick after the page is published, into a
-private copy of the page. The finished copy replaces the page in one step, so
-a published page is never changed. After a reconnect the same pass sends the
+private copy of the page. From beta.34 a picture that took long is followed
+by a longer pause: one tick without a picture for every 5 ms it took, one at
+the least and 20 (a second) at the most. A handler's first picture in a game
+session also measures the handler's page, which is one call into NEI and
+cannot be split, so that one tick stays long; the next picture no longer
+lands two ticks behind it. The finished copy replaces the page in one step,
+so a published page is never changed. After a reconnect the same pass sends the
 pictures again. The link holds six waiting pictures; one it dropped because
 the display was not reading is drawn once more before the finished copy is
 sent. Icons for the other recipes' items wait behind the icons of the page
 itself, a hovered stack, the history and the cell, so those are never held
-up by a large group. The replay after a reconnect keeps that order.
+up by a large group. The replay after a reconnect keeps that order. From
+beta.34, when another page is finished, the icons still waiting for the last
+page that the new one does not use go behind every icon of the new page,
+those of its listed recipes too. A hovered stack, the cell and the history
+keep their place. If more than 512 would then wait at the back, the rest of
+the last page's are dropped and asked for again when that page returns.
+
+From beta.34 a `worklist` page is put together over several ticks when it
+needs them. The work is cut into pieces in the order a whole build does it:
+the entry of one listed recipe, eight of the group's shortages, one listed
+recipe's own page. The chosen recipe and its picture are one piece, done in
+the first tick. A tick does one piece at the least and goes on for up to
+3 ms. The page is published whole, once the last piece is done. Nothing
+partial is sent, and a reconnect in between replays the page and icons the
+display had. A stock change or another choice while a page is under way
+starts the page again from the new state.
+
+A recalculation of the view already shown, which is what a stock change
+causes, keeps what NEI answered for the last page of that view: each item's
+tooltip (by item, stack count and handler page), and each recipe's
+identifier, power line, chances and untracked products. Amounts, readiness,
+shortages, notes and the order of everything are worked out again by the
+same code, so the page equals one built from nothing; a test compares the two
+field by field. Choosing another recipe, returning to the list or reopening
+the group asks NEI everything again. The sender does not repeat a `worklist`
+line equal to the last one it sent on the connection, so a stock change that
+alters nothing on the page sends nothing. There is no new or changed field.
 
 The client captures detail on selection or recalculation while open. It
 retains one detached snapshot across screen changes, replays it when the
@@ -300,6 +331,13 @@ Game objects stay on the client thread. The client samples state once per
 tick and publishes references to detached data. The sender takes the newest
 state and action from separate single-slot mailboxes at most ten times a
 second, serializes off-thread and skips unchanged state. New icons use a
-private framebuffer, one at most per frame, a 512-entry pending limit, a
-single outgoing slot and a 1,024-key cache. Icon rendering stops on a render
+private framebuffer, a 512-entry pending limit and a 1,024-key cache. Until
+beta.33 one icon was drawn per frame and one sent per round, ten a second.
+From beta.34 a frame draws icons until 1 ms is used: always one, eight at the
+most. When a frame's icons took longer than that, as every icon does with
+software OpenGL, the next are drawn after eight times the excess, and after
+100 ms at the latest, which was the pause between any two icons before. Up
+to 16 drawn icons wait for the sender, which writes each `icon` line as soon
+as it is free, not one in a round. The receiver acknowledges each line as
+before and needs no change. Icon rendering stops on a render
 exception. Neither the game framebuffer nor a desktop screenshot is transmitted.

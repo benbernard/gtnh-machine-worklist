@@ -1,0 +1,873 @@
+Dec 30 07:49:14 alice python3[2653214]: [07:49:14] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=9179 renderNs/frame=14198 icons=0 iconNs=0 fps=29.654292232813173
+Dec 30 07:49:36 alice python3[2653214]: [07:49:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=61425 renderNs/frame=315581 icons=3 iconNs=46628894 fps=9.239862165335298
+Dec 30 07:49:46 alice python3[2653214]: [07:49:46] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=22964 renderNs/frame=46307 icons=0 iconNs=0 fps=19.64943011468428
+Dec 30 07:49:56 alice python3[2653214]: [07:49:56] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=20450 renderNs/frame=46784 icons=0 iconNs=0 fps=21.06725214473403
+Dec 30 07:50:06 alice python3[2653214]: [07:50:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=15757 renderNs/frame=44825 icons=0 iconNs=0 fps=22.22167543835583
+Dec 30 07:50:16 alice python3[2653214]: [07:50:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=15893 renderNs/frame=35918 icons=0 iconNs=0 fps=21.77485318085738
+Dec 30 07:50:28 alice python3[2653214]: [07:50:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=5 ns=43687160 worstNs=32193320 tooltipsKept=0 tooltipsAsked=175
+Dec 30 07:50:28 alice python3[2653214]: [07:50:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=175 ns=1417114
+Dec 30 07:50:28 alice python3[2653214]: [07:50:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=20714828
+Dec 30 07:50:28 alice python3[2653214]: [07:50:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2322062
+Dec 30 07:50:28 alice python3[2653214]: [07:50:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=25565230 idleTicks=5
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1542604
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2282179
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4268206 idleTicks=1
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1464738
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2500483
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4350949 idleTicks=1
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2563061
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1854620
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5081813 idleTicks=1
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=5127412
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2973482
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=8787903 idleTicks=1
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2968903
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2483032
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5815927 idleTicks=1
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2202998
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=3144880
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5781460 idleTicks=1
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=6066420
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=3554230
+Dec 30 07:50:29 alice python3[2653214]: [07:50:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=10437471 idleTicks=2
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2163180
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1924578
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4777630 idleTicks=1
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1935778
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1921047
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4193404 idleTicks=1
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2538376
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2495992
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5723450 idleTicks=1
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2485739
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2498258
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5734857 idleTicks=1
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=7015671
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=3087378
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=10932585 idleTicks=2
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=7154703
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=3585751
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=11101240 idleTicks=2
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=809722 renderNs/frame=983976 icons=30 iconNs=204138356 fps=14.810076465909992
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1343038
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2327322
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4046042 idleTicks=1
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=3587479
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2177228
+Dec 30 07:50:30 alice python3[2653214]: [07:50:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=6110535 idleTicks=1
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=6170293
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1935930
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=8437730 idleTicks=1
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1792372
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1442711
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3543218 idleTicks=1
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1680125
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1699030
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3763341 idleTicks=1
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=5285506
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2530492
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=8544917 idleTicks=1
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2580106
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1770253
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4991409 idleTicks=1
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2036075
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1768870
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4202549 idleTicks=1
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1899173
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1689081
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4195300 idleTicks=1
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2123271
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1929994
+Dec 30 07:50:31 alice python3[2653214]: [07:50:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4419479 idleTicks=1
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2606624
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2144618
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5111851 idleTicks=1
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=9394545
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2093374
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=12264741 idleTicks=2
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2935097
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2134263
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5949697 idleTicks=1
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2968066
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1486704
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5158920 idleTicks=1
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=3354247
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2017047
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5717004 idleTicks=1
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1272814
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1688573
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3278792 idleTicks=1
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1409643
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=4036934
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5794650 idleTicks=1
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1081947
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1375438
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2759465 idleTicks=1
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1452155
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1692724
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3469290 idleTicks=1
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2252599
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1922886
+Dec 30 07:50:32 alice python3[2653214]: [07:50:32] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4478796 idleTicks=1
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1942188
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1750759
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4024191 idleTicks=1
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2594648
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1828541
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5005381 idleTicks=1
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1830193
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1555005
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3987587 idleTicks=1
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1966756
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1837854
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4353963 idleTicks=1
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2541349
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1780013
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4899081 idleTicks=1
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1720340
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1473305
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3781460 idleTicks=1
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2078446
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1771458
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4444475 idleTicks=1
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1777558
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1661390
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4031025 idleTicks=1
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1732618
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1501247
+Dec 30 07:50:33 alice python3[2653214]: [07:50:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3880208 idleTicks=1
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2191447
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1746734
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4512295 idleTicks=1
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1821654
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1575108
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3969641 idleTicks=1
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1965406
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1826210
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4402280 idleTicks=1
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=3493441
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1737317
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5541779 idleTicks=1
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=3462150
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1984848
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5778009 idleTicks=1
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1524913
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1612446
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3441625 idleTicks=1
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1386503
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1976859
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3767567 idleTicks=1
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2360551
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1669991
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4349433 idleTicks=1
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2110487
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1556792
+Dec 30 07:50:34 alice python3[2653214]: [07:50:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4012328 idleTicks=1
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1153918
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1581839
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3039983 idleTicks=1
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2380705
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1649345
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4606465 idleTicks=1
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=10356724
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=3017586
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=13758026 idleTicks=2
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=6356495
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2252421
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=8973037 idleTicks=1
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1076765
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1404351
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2840998 idleTicks=1
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=4263895
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2421408
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=7037767 idleTicks=1
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1545714
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2626294
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4554377 idleTicks=1
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1175195
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1929365
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3517599 idleTicks=1
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1033983
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1505911
+Dec 30 07:50:35 alice python3[2653214]: [07:50:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2886048 idleTicks=1
+Dec 30 07:50:36 alice python3[2653214]: [07:50:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1427863
+Dec 30 07:50:36 alice python3[2653214]: [07:50:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1651005
+Dec 30 07:50:36 alice python3[2653214]: [07:50:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3407798 idleTicks=1
+Dec 30 07:50:36 alice python3[2653214]: [07:50:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2395835
+Dec 30 07:50:36 alice python3[2653214]: [07:50:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2110291
+Dec 30 07:50:36 alice python3[2653214]: [07:50:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4876920 idleTicks=1
+Dec 30 07:50:36 alice python3[2653214]: [07:50:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=3424332
+Dec 30 07:50:36 alice python3[2653214]: [07:50:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1945954
+Dec 30 07:50:36 alice python3[2653214]: [07:50:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5763502 idleTicks=1
+Dec 30 07:50:41 alice python3[2653214]: [07:50:41] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=1276770 renderNs/frame=4106687 icons=138 iconNs=837504426 fps=19.516681787753228
+Dec 30 07:50:51 alice python3[2653214]: [07:50:51] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=13815 renderNs/frame=1100255 icons=38 iconNs=226339094 fps=20.54876808880935
+Dec 30 07:51:01 alice python3[2653214]: [07:51:01] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=14090 renderNs/frame=1792 icons=0 iconNs=0 fps=20.846645227538502
+Dec 30 07:51:11 alice python3[2653214]: [07:51:11] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=13407 renderNs/frame=1702 icons=0 iconNs=0 fps=21.746992231730246
+Dec 30 07:51:21 alice python3[2653214]: [07:51:21] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=11999 renderNs/frame=6867 icons=0 iconNs=0 fps=22.091817897588907
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1912984
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1472407
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3767079 idleTicks=1
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1920633
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1500920
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3739190 idleTicks=1
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1729512
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1427213
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3505181 idleTicks=1
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2159216
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1675409
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4163688 idleTicks=1
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2227708
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1761901
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4313301 idleTicks=1
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2456834
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1904634
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4700405 idleTicks=1
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1944599
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1811089
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4067060 idleTicks=1
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2585722
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2171054
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5113234 idleTicks=1
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2142885
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1582658
+Dec 30 07:51:22 alice python3[2653214]: [07:51:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4091965 idleTicks=1
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1853716
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1589372
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3777468 idleTicks=1
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2247359
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1737332
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4322371 idleTicks=1
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2258198
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1772664
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4384274 idleTicks=1
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=3147358
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2586796
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=6103587 idleTicks=1
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1795845
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1319174
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3426479 idleTicks=1
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2044206
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1638744
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3985679 idleTicks=1
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1932220
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1533477
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3761638 idleTicks=1
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1811779
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1365151
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3515882 idleTicks=1
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1410699
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1306730
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3006041 idleTicks=1
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1433629
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1506597
+Dec 30 07:51:23 alice python3[2653214]: [07:51:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3268047 idleTicks=1
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1602346
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1591963
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3499125 idleTicks=1
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1662227
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1552211
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3530988 idleTicks=1
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1715609
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1684607
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3761348 idleTicks=1
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1804320
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1759367
+Dec 30 07:51:24 alice python3[2653214]: [07:51:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3907857 idleTicks=1
+Dec 30 07:51:26 alice python3[2653214]: [07:51:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2946188
+Dec 30 07:51:26 alice python3[2653214]: [07:51:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2831601
+Dec 30 07:51:26 alice python3[2653214]: [07:51:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=6217238 idleTicks=1
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1332773
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2103803
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3746166 idleTicks=1
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1178834
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1749019
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3222536 idleTicks=1
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=6 ns=29211347 worstNs=15290619 tooltipsKept=0 tooltipsAsked=186
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=186 ns=1523581
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1533333
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1971205
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4248975 idleTicks=1
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=992923
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1315111
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2961982 idleTicks=1
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=983445
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1479339
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2763914 idleTicks=1
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1624465
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1622323
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3545013 idleTicks=1
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=992390
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1564848
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2880452 idleTicks=1
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=968327
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1394541
+Dec 30 07:51:27 alice python3[2653214]: [07:51:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2667498 idleTicks=1
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=978365
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1446013
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2726768 idleTicks=1
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1369357
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1698694
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3397711 idleTicks=1
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1113582
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1534654
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2998063 idleTicks=1
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=989124
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1403063
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2927105 idleTicks=1
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1009179
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1317850
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2860729 idleTicks=1
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=890298
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1341391
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2775102 idleTicks=1
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1052687
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1544461
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3151305 idleTicks=1
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=988714
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1464693
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3027577 idleTicks=1
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=978301
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1349801
+Dec 30 07:51:28 alice python3[2653214]: [07:51:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2867717 idleTicks=1
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=933499
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1307327
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2798062 idleTicks=1
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1080351
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1737253
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3390519 idleTicks=1
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=969897
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1563994
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3150582 idleTicks=1
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=985436
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1381273
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2976569 idleTicks=1
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1137111
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1526267
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3213487 idleTicks=1
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1003509
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1377375
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2691983 idleTicks=1
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1004830
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1324700
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2630694 idleTicks=1
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=979475
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1621739
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2898092 idleTicks=1
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1010938
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1416136
+Dec 30 07:51:29 alice python3[2653214]: [07:51:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2720926 idleTicks=1
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1367900
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1613260
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3270060 idleTicks=1
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1309054
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1432562
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3035905 idleTicks=1
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1066111
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1637999
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2993565 idleTicks=1
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1202923
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1517005
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3264643 idleTicks=1
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1249888
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=3076406
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=4639710 idleTicks=1
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=2719589
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2246125
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5304946 idleTicks=1
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1065845
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1538350
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2900467 idleTicks=1
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1080978
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=4066614
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5518790 idleTicks=1
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1459030
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1576217
+Dec 30 07:51:30 alice python3[2653214]: [07:51:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3346306 idleTicks=1
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=954897
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1314964
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2578272 idleTicks=1
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1005252
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1416071
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2719929 idleTicks=1
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1043081
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1542539
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2911861 idleTicks=1
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1667346
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1798094
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3823745 idleTicks=1
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:spill:159]: [Worklist picture] measure ns=1051233
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1534046
+Dec 30 07:51:31 alice python3[2653214]: [07:51:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2938161 idleTicks=1
+Dec 30 07:51:34 alice python3[2653214]: [07:51:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=1309029 renderNs/frame=3541200 icons=115 iconNs=816139728 fps=17.623018241161475
+Dec 30 07:51:44 alice python3[2653214]: [07:51:44] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=12216 renderNs/frame=2582951 icons=94 iconNs=580829953 fps=22.165450053121972
+Dec 30 07:51:54 alice python3[2653214]: [07:51:54] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=12335 renderNs/frame=1887 icons=0 iconNs=0 fps=22.313119594425835
+Dec 30 07:52:04 alice python3[2653214]: [07:52:04] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=12401 renderNs/frame=2004 icons=0 iconNs=0 fps=22.24253950646781
+Dec 30 07:52:14 alice python3[2653214]: [07:52:14] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=12510 renderNs/frame=1947 icons=0 iconNs=0 fps=22.62049750273676
+Dec 30 07:52:19 alice python3[2653214]: [07:52:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=2 ns=6169760 worstNs=3411353 tooltipsKept=0 tooltipsAsked=49
+Dec 30 07:52:19 alice python3[2653214]: [07:52:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=2878846
+Dec 30 07:52:24 alice python3[2653214]: [07:52:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=44161 renderNs/frame=4412 icons=0 iconNs=0 fps=20.777774677521357
+Dec 30 07:52:34 alice python3[2653214]: [07:52:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=12798 renderNs/frame=2093 icons=0 iconNs=0 fps=21.294660851439236
+Dec 30 07:52:42 alice python3[2653214]: [07:52:42] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=813281 worstNs=813281 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:42 alice python3[2653214]: [07:52:42] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=972239
+Dec 30 07:52:42 alice python3[2653214]: [07:52:42] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=718552 worstNs=718552 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:42 alice python3[2653214]: [07:52:42] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=828138
+Dec 30 07:52:43 alice python3[2653214]: [07:52:43] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=844380 worstNs=844380 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:43 alice python3[2653214]: [07:52:43] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=951154
+Dec 30 07:52:43 alice python3[2653214]: [07:52:43] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=685000 worstNs=685000 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:43 alice python3[2653214]: [07:52:43] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=792020
+Dec 30 07:52:44 alice python3[2653214]: [07:52:44] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=661086 worstNs=661086 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:44 alice python3[2653214]: [07:52:44] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=774877
+Dec 30 07:52:44 alice python3[2653214]: [07:52:44] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=755777 worstNs=755777 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:44 alice python3[2653214]: [07:52:44] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=863342
+Dec 30 07:52:44 alice python3[2653214]: [07:52:44] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=39995 renderNs/frame=2211 icons=0 iconNs=0 fps=20.333775973693186
+Dec 30 07:52:45 alice python3[2653214]: [07:52:45] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=827223 worstNs=827223 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:45 alice python3[2653214]: [07:52:45] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=931953
+Dec 30 07:52:45 alice python3[2653214]: [07:52:45] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=740436 worstNs=740436 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:45 alice python3[2653214]: [07:52:45] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=864089
+Dec 30 07:52:46 alice python3[2653214]: [07:52:46] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=665781 worstNs=665781 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:46 alice python3[2653214]: [07:52:46] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=768760
+Dec 30 07:52:46 alice python3[2653214]: [07:52:46] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=702658 worstNs=702658 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:46 alice python3[2653214]: [07:52:46] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=816204
+Dec 30 07:52:47 alice python3[2653214]: [07:52:47] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=631283 worstNs=631283 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:47 alice python3[2653214]: [07:52:47] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=742855
+Dec 30 07:52:47 alice python3[2653214]: [07:52:47] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=640589 worstNs=640589 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:47 alice python3[2653214]: [07:52:47] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=747180
+Dec 30 07:52:48 alice python3[2653214]: [07:52:48] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=626720 worstNs=626720 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:48 alice python3[2653214]: [07:52:48] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=758154
+Dec 30 07:52:48 alice python3[2653214]: [07:52:48] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=707750 worstNs=707750 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:48 alice python3[2653214]: [07:52:48] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=818468
+Dec 30 07:52:49 alice python3[2653214]: [07:52:49] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=699622 worstNs=699622 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:49 alice python3[2653214]: [07:52:49] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=847420
+Dec 30 07:52:49 alice python3[2653214]: [07:52:49] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=730540 worstNs=730540 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:49 alice python3[2653214]: [07:52:49] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=835874
+Dec 30 07:52:50 alice python3[2653214]: [07:52:50] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=562612 worstNs=562612 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:50 alice python3[2653214]: [07:52:50] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=668643
+Dec 30 07:52:50 alice python3[2653214]: [07:52:50] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=556474 worstNs=556474 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:50 alice python3[2653214]: [07:52:50] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=668844
+Dec 30 07:52:51 alice python3[2653214]: [07:52:51] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=661254 worstNs=661254 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:51 alice python3[2653214]: [07:52:51] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=776825
+Dec 30 07:52:51 alice python3[2653214]: [07:52:51] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=652818 worstNs=652818 tooltipsKept=49 tooltipsAsked=0
+Dec 30 07:52:51 alice python3[2653214]: [07:52:51] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=764966
+Dec 30 07:52:54 alice python3[2653214]: [07:52:54] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=3 ns=12840080 worstNs=6576674 tooltipsKept=0 tooltipsAsked=110
+Dec 30 07:52:54 alice python3[2653214]: [07:52:54] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=3402437
+Dec 30 07:52:56 alice python3[2653214]: [07:52:56] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=135106 renderNs/frame=32133 icons=1 iconNs=6125115 fps=19.21193224188853
+Dec 30 07:53:06 alice python3[2653214]: [07:53:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=12414 renderNs/frame=1910 icons=0 iconNs=0 fps=21.688623824250715
+Dec 30 07:53:16 alice python3[2653214]: [07:53:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=12393 renderNs/frame=1969 icons=0 iconNs=0 fps=21.335801089379746
+Dec 30 07:53:17 alice python3[2653214]: [07:53:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1185910 worstNs=1185910 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:17 alice python3[2653214]: [07:53:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1307812
+Dec 30 07:53:18 alice python3[2653214]: [07:53:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1108128 worstNs=1108128 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:18 alice python3[2653214]: [07:53:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1218642
+Dec 30 07:53:18 alice python3[2653214]: [07:53:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=974990 worstNs=974990 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:18 alice python3[2653214]: [07:53:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1085484
+Dec 30 07:53:19 alice python3[2653214]: [07:53:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=951104 worstNs=951104 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:19 alice python3[2653214]: [07:53:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1057739
+Dec 30 07:53:19 alice python3[2653214]: [07:53:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=929088 worstNs=929088 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:19 alice python3[2653214]: [07:53:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1080383
+Dec 30 07:53:20 alice python3[2653214]: [07:53:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=953417 worstNs=953417 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:20 alice python3[2653214]: [07:53:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1063116
+Dec 30 07:53:20 alice python3[2653214]: [07:53:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=957071 worstNs=957071 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:20 alice python3[2653214]: [07:53:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1065943
+Dec 30 07:53:21 alice python3[2653214]: [07:53:21] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=925908 worstNs=925908 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:21 alice python3[2653214]: [07:53:21] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1059811
+Dec 30 07:53:21 alice python3[2653214]: [07:53:21] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=971992 worstNs=971992 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:21 alice python3[2653214]: [07:53:21] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1082718
+Dec 30 07:53:22 alice python3[2653214]: [07:53:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=963084 worstNs=963084 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:22 alice python3[2653214]: [07:53:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1069754
+Dec 30 07:53:22 alice python3[2653214]: [07:53:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=983054 worstNs=983054 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:22 alice python3[2653214]: [07:53:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1098391
+Dec 30 07:53:23 alice python3[2653214]: [07:53:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=959502 worstNs=959502 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:23 alice python3[2653214]: [07:53:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1069306
+Dec 30 07:53:23 alice python3[2653214]: [07:53:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=930141 worstNs=930141 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:23 alice python3[2653214]: [07:53:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1038518
+Dec 30 07:53:24 alice python3[2653214]: [07:53:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=977385 worstNs=977385 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:24 alice python3[2653214]: [07:53:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1079635
+Dec 30 07:53:24 alice python3[2653214]: [07:53:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=939054 worstNs=939054 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:24 alice python3[2653214]: [07:53:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1053384
+Dec 30 07:53:25 alice python3[2653214]: [07:53:25] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=920740 worstNs=920740 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:25 alice python3[2653214]: [07:53:25] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1029653
+Dec 30 07:53:25 alice python3[2653214]: [07:53:25] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=931264 worstNs=931264 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:25 alice python3[2653214]: [07:53:25] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1037269
+Dec 30 07:53:26 alice python3[2653214]: [07:53:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=908326 worstNs=908326 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:26 alice python3[2653214]: [07:53:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1020643
+Dec 30 07:53:26 alice python3[2653214]: [07:53:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=936013 worstNs=936013 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:26 alice python3[2653214]: [07:53:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1044348
+Dec 30 07:53:26 alice python3[2653214]: [07:53:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=118620 renderNs/frame=2413 icons=0 iconNs=0 fps=21.780308956320273
+Dec 30 07:53:27 alice python3[2653214]: [07:53:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=947221 worstNs=947221 tooltipsKept=110 tooltipsAsked=0
+Dec 30 07:53:27 alice python3[2653214]: [07:53:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=32 items=110 ns=1068790
+Dec 30 07:53:31 alice python3[2653214]: [07:53:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=5 ns=23837545 worstNs=13212820 tooltipsKept=0 tooltipsAsked=205
+Dec 30 07:53:31 alice python3[2653214]: [07:53:31] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1579143
+Dec 30 07:53:39 alice python3[2653214]: [07:53:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=138598 renderNs/frame=3730 icons=0 iconNs=0 fps=18.119378842638074
+Dec 30 07:53:49 alice python3[2653214]: [07:53:49] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=12247 renderNs/frame=1478 icons=0 iconNs=0 fps=22.40901289471957
+Dec 30 07:53:54 alice python3[2653214]: [07:53:54] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1720398 worstNs=1720398 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:54 alice python3[2653214]: [07:53:54] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1835467
+Dec 30 07:53:55 alice python3[2653214]: [07:53:55] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1714154 worstNs=1714154 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:55 alice python3[2653214]: [07:53:55] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1821715
+Dec 30 07:53:55 alice python3[2653214]: [07:53:55] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1818345 worstNs=1818345 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:55 alice python3[2653214]: [07:53:55] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1937938
+Dec 30 07:53:56 alice python3[2653214]: [07:53:56] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1556097 worstNs=1556097 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:56 alice python3[2653214]: [07:53:56] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1672282
+Dec 30 07:53:56 alice python3[2653214]: [07:53:56] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1456934 worstNs=1456934 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:56 alice python3[2653214]: [07:53:56] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1572158
+Dec 30 07:53:57 alice python3[2653214]: [07:53:57] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1442002 worstNs=1442002 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:57 alice python3[2653214]: [07:53:57] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1559713
+Dec 30 07:53:57 alice python3[2653214]: [07:53:57] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1429164 worstNs=1429164 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:57 alice python3[2653214]: [07:53:57] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1543901
+Dec 30 07:53:58 alice python3[2653214]: [07:53:58] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1367038 worstNs=1367038 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:58 alice python3[2653214]: [07:53:58] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1482024
+Dec 30 07:53:58 alice python3[2653214]: [07:53:58] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1320260 worstNs=1320260 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:58 alice python3[2653214]: [07:53:58] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1428413
+Dec 30 07:53:59 alice python3[2653214]: [07:53:59] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1347743 worstNs=1347743 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:59 alice python3[2653214]: [07:53:59] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1464623
+Dec 30 07:53:59 alice python3[2653214]: [07:53:59] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1375331 worstNs=1375331 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:53:59 alice python3[2653214]: [07:53:59] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1490111
+Dec 30 07:53:59 alice python3[2653214]: [07:53:59] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=104109 renderNs/frame=1411 icons=0 iconNs=0 fps=22.535677351366605
+Dec 30 07:54:00 alice python3[2653214]: [07:54:00] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1357382 worstNs=1357382 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:00 alice python3[2653214]: [07:54:00] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1467807
+Dec 30 07:54:00 alice python3[2653214]: [07:54:00] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1466668 worstNs=1466668 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:00 alice python3[2653214]: [07:54:00] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1586809
+Dec 30 07:54:01 alice python3[2653214]: [07:54:01] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1302006 worstNs=1302006 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:01 alice python3[2653214]: [07:54:01] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1408341
+Dec 30 07:54:01 alice python3[2653214]: [07:54:01] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1462662 worstNs=1462662 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:01 alice python3[2653214]: [07:54:01] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1719681
+Dec 30 07:54:02 alice python3[2653214]: [07:54:02] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1354262 worstNs=1354262 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:02 alice python3[2653214]: [07:54:02] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1465275
+Dec 30 07:54:02 alice python3[2653214]: [07:54:02] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1325075 worstNs=1325075 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:02 alice python3[2653214]: [07:54:02] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1435922
+Dec 30 07:54:03 alice python3[2653214]: [07:54:03] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1361999 worstNs=1361999 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:03 alice python3[2653214]: [07:54:03] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1477002
+Dec 30 07:54:03 alice python3[2653214]: [07:54:03] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1289024 worstNs=1289024 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:03 alice python3[2653214]: [07:54:03] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1397347
+Dec 30 07:54:04 alice python3[2653214]: [07:54:04] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1389465 worstNs=1389465 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:04 alice python3[2653214]: [07:54:04] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1510327
+Dec 30 07:54:06 alice python3[2653214]: [07:54:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1464502 worstNs=1464502 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:06 alice python3[2653214]: [07:54:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1573420
+Dec 30 07:54:07 alice python3[2653214]: [07:54:07] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1320574 worstNs=1320574 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:07 alice python3[2653214]: [07:54:07] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1431995
+Dec 30 07:54:07 alice python3[2653214]: [07:54:07] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1414590 worstNs=1414590 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:07 alice python3[2653214]: [07:54:07] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1528175
+Dec 30 07:54:08 alice python3[2653214]: [07:54:08] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1400510 worstNs=1400510 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:08 alice python3[2653214]: [07:54:08] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1515246
+Dec 30 07:54:08 alice python3[2653214]: [07:54:08] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1299467 worstNs=1299467 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:08 alice python3[2653214]: [07:54:08] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1405549
+Dec 30 07:54:09 alice python3[2653214]: [07:54:09] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1469976 worstNs=1469976 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:09 alice python3[2653214]: [07:54:09] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1582232
+Dec 30 07:54:09 alice python3[2653214]: [07:54:09] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1535492 worstNs=1535492 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:09 alice python3[2653214]: [07:54:09] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1650788
+Dec 30 07:54:09 alice python3[2653214]: [07:54:09] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=137634 renderNs/frame=1623 icons=0 iconNs=0 fps=22.109634045306013
+Dec 30 07:54:10 alice python3[2653214]: [07:54:10] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1571802 worstNs=1571802 tooltipsKept=204 tooltipsAsked=1
+Dec 30 07:54:10 alice python3[2653214]: [07:54:10] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1690313
+Dec 30 07:54:10 alice python3[2653214]: [07:54:10] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1384224 worstNs=1384224 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:10 alice python3[2653214]: [07:54:10] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1494414
+Dec 30 07:54:11 alice python3[2653214]: [07:54:11] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1351742 worstNs=1351742 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:11 alice python3[2653214]: [07:54:11] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1461399
+Dec 30 07:54:11 alice python3[2653214]: [07:54:11] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1466441 worstNs=1466441 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:11 alice python3[2653214]: [07:54:11] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1589869
+Dec 30 07:54:12 alice python3[2653214]: [07:54:12] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1418301 worstNs=1418301 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:12 alice python3[2653214]: [07:54:12] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1536669
+Dec 30 07:54:12 alice python3[2653214]: [07:54:12] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1263810 worstNs=1263810 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:12 alice python3[2653214]: [07:54:12] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1389476
+Dec 30 07:54:13 alice python3[2653214]: [07:54:13] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1299975 worstNs=1299975 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:13 alice python3[2653214]: [07:54:13] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1410854
+Dec 30 07:54:13 alice python3[2653214]: [07:54:13] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1400777 worstNs=1400777 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:13 alice python3[2653214]: [07:54:13] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1553045
+Dec 30 07:54:14 alice python3[2653214]: [07:54:14] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1413595 worstNs=1413595 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:14 alice python3[2653214]: [07:54:14] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1540226
+Dec 30 07:54:14 alice python3[2653214]: [07:54:14] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1302421 worstNs=1302421 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:14 alice python3[2653214]: [07:54:14] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1410851
+Dec 30 07:54:15 alice python3[2653214]: [07:54:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1287069 worstNs=1287069 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:15 alice python3[2653214]: [07:54:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1412760
+Dec 30 07:54:15 alice python3[2653214]: [07:54:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1418616 worstNs=1418616 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:15 alice python3[2653214]: [07:54:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1585178
+Dec 30 07:54:16 alice python3[2653214]: [07:54:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1501847 worstNs=1501847 tooltipsKept=204 tooltipsAsked=1
+Dec 30 07:54:16 alice python3[2653214]: [07:54:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1613499
+Dec 30 07:54:17 alice python3[2653214]: [07:54:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2805220
+Dec 30 07:54:18 alice python3[2653214]: [07:54:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=5 ns=22087673 worstNs=11239601 tooltipsKept=0 tooltipsAsked=205
+Dec 30 07:54:18 alice python3[2653214]: [07:54:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1907271
+Dec 30 07:54:19 alice python3[2653214]: [07:54:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=245500 renderNs/frame=1236 icons=0 iconNs=0 fps=20.482786367345135
+Dec 30 07:54:20 alice python3[2653214]: [07:54:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1476005 worstNs=1476005 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:20 alice python3[2653214]: [07:54:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1884419
+Dec 30 07:54:21 alice python3[2653214]: [07:54:21] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1540142 worstNs=1540142 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:21 alice python3[2653214]: [07:54:21] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1655468
+Dec 30 07:54:21 alice python3[2653214]: [07:54:21] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1508124 worstNs=1508124 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:21 alice python3[2653214]: [07:54:21] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1617174
+Dec 30 07:54:22 alice python3[2653214]: [07:54:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1568125 worstNs=1568125 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:22 alice python3[2653214]: [07:54:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1823622
+Dec 30 07:54:22 alice python3[2653214]: [07:54:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1567679 worstNs=1567679 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:22 alice python3[2653214]: [07:54:22] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1700357
+Dec 30 07:54:23 alice python3[2653214]: [07:54:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1455436 worstNs=1455436 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:23 alice python3[2653214]: [07:54:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1575932
+Dec 30 07:54:23 alice python3[2653214]: [07:54:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1516726 worstNs=1516726 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:23 alice python3[2653214]: [07:54:23] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1633039
+Dec 30 07:54:24 alice python3[2653214]: [07:54:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1448727 worstNs=1448727 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:24 alice python3[2653214]: [07:54:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1556826
+Dec 30 07:54:24 alice python3[2653214]: [07:54:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1344754 worstNs=1344754 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:24 alice python3[2653214]: [07:54:24] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1486186
+Dec 30 07:54:25 alice python3[2653214]: [07:54:25] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1302480 worstNs=1302480 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:25 alice python3[2653214]: [07:54:25] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1410352
+Dec 30 07:54:25 alice python3[2653214]: [07:54:25] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1318228 worstNs=1318228 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:25 alice python3[2653214]: [07:54:25] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1431632
+Dec 30 07:54:26 alice python3[2653214]: [07:54:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1427794 worstNs=1427794 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:26 alice python3[2653214]: [07:54:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1531624
+Dec 30 07:54:26 alice python3[2653214]: [07:54:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1279884 worstNs=1279884 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:26 alice python3[2653214]: [07:54:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1386227
+Dec 30 07:54:27 alice python3[2653214]: [07:54:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1321339 worstNs=1321339 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:27 alice python3[2653214]: [07:54:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1434385
+Dec 30 07:54:27 alice python3[2653214]: [07:54:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1458332 worstNs=1458332 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:27 alice python3[2653214]: [07:54:27] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1570048
+Dec 30 07:54:28 alice python3[2653214]: [07:54:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1276603 worstNs=1276603 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:28 alice python3[2653214]: [07:54:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1380201
+Dec 30 07:54:28 alice python3[2653214]: [07:54:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1315329 worstNs=1315329 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:28 alice python3[2653214]: [07:54:28] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1430114
+Dec 30 07:54:29 alice python3[2653214]: [07:54:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1313157 worstNs=1313157 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:29 alice python3[2653214]: [07:54:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1422289
+Dec 30 07:54:29 alice python3[2653214]: [07:54:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1290179 worstNs=1290179 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:29 alice python3[2653214]: [07:54:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1397810
+Dec 30 07:54:29 alice python3[2653214]: [07:54:29] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=160178 renderNs/frame=1109 icons=0 iconNs=0 fps=21.764197598956628
+Dec 30 07:54:30 alice python3[2653214]: [07:54:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1294720 worstNs=1294720 tooltipsKept=205 tooltipsAsked=0
+Dec 30 07:54:30 alice python3[2653214]: [07:54:30] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1403217
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1867181
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1513703
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1649665 idleTicks=1
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1604183
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1730378 idleTicks=1
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1515981
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1691540 idleTicks=1
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2029681
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2153581 idleTicks=1
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1681727
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1841250 idleTicks=1
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1820563
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1951979 idleTicks=1
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2011722
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2144300 idleTicks=1
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1673521
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1804375 idleTicks=1
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1689800
+Dec 30 07:54:33 alice python3[2653214]: [07:54:33] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1817955 idleTicks=1
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1833546
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1960324 idleTicks=1
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1675813
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1801489 idleTicks=1
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2867086
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2998244 idleTicks=1
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1506903
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1638416 idleTicks=1
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1735456
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1868969 idleTicks=1
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1543538
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1674560 idleTicks=1
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1451708
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1576631 idleTicks=1
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1454611
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1615337 idleTicks=1
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1393842
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1527780 idleTicks=1
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1772494
+Dec 30 07:54:34 alice python3[2653214]: [07:54:34] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1898301 idleTicks=1
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1724131
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1847089 idleTicks=1
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1491166
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1622734 idleTicks=1
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1533704
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1660754 idleTicks=1
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1644954
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1784306 idleTicks=1
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1757338
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1891209 idleTicks=1
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1746779
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1895746 idleTicks=1
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1729552
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1853773 idleTicks=1
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1452846
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1578400 idleTicks=1
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1492797
+Dec 30 07:54:35 alice python3[2653214]: [07:54:35] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1618521 idleTicks=1
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1732792
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1913274 idleTicks=1
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=4 ns=19344863 worstNs=10613187 tooltipsKept=0 tooltipsAsked=193
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=193 ns=2867026
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1471131
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1694039 idleTicks=1
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1394249
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1552004 idleTicks=1
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1403012
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1556403 idleTicks=1
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1592425
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1744586 idleTicks=1
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1483115
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1642192 idleTicks=1
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1565761
+Dec 30 07:54:38 alice python3[2653214]: [07:54:38] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1915119 idleTicks=1
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1447337
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1789557 idleTicks=1
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1406255
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1761453 idleTicks=1
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1522566
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1874863 idleTicks=1
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1459687
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1821359 idleTicks=1
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1521271
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1879759 idleTicks=1
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1389498
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1785344 idleTicks=1
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1448605
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1803429 idleTicks=1
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1535531
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1887403 idleTicks=1
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1489872
+Dec 30 07:54:39 alice python3[2653214]: [07:54:39] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1846967 idleTicks=1
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1438043
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1803065 idleTicks=1
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=2 ns=5221945 worstNs=3085381 tooltipsKept=0 tooltipsAsked=49
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=16 items=49 ns=2251121
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1483906
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1642567 idleTicks=1
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1504297
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1651758 idleTicks=1
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1497451
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1643417 idleTicks=1
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1423313
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1567970 idleTicks=1
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1799702
+Dec 30 07:54:40 alice python3[2653214]: [07:54:40] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1989043 idleTicks=1
+Dec 30 07:54:42 alice python3[2653214]: [07:54:42] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=610644 renderNs/frame=3292595 icons=77 iconNs=708086311 fps=16.628386631015765
+Dec 30 07:54:53 alice python3[2653214]: [07:54:53] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=10469 renderNs/frame=7894819 icons=110 iconNs=1097317641 fps=13.489287259803818
+Dec 30 07:55:03 alice python3[2653214]: [07:55:03] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=11728 renderNs/frame=1764923 icons=22 iconNs=232883678 fps=13.145254405914338
+Dec 30 07:55:05 alice python3[2653214]: [07:55:05] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1613872
+Dec 30 07:55:05 alice python3[2653214]: [07:55:05] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1755638 idleTicks=1
+Dec 30 07:55:05 alice python3[2653214]: [07:55:05] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1706477
+Dec 30 07:55:05 alice python3[2653214]: [07:55:05] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1835034 idleTicks=1
+Dec 30 07:55:05 alice python3[2653214]: [07:55:05] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1581931
+Dec 30 07:55:05 alice python3[2653214]: [07:55:05] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1720419 idleTicks=1
+Dec 30 07:55:05 alice python3[2653214]: [07:55:05] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1625346
+Dec 30 07:55:05 alice python3[2653214]: [07:55:05] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1770064 idleTicks=1
+Dec 30 07:55:05 alice python3[2653214]: [07:55:05] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1602488
+Dec 30 07:55:05 alice python3[2653214]: [07:55:05] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1727853 idleTicks=1
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1666382
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1816813 idleTicks=1
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1584447
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1709103 idleTicks=1
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1496325
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1622964 idleTicks=1
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1699651
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1826461 idleTicks=1
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1558773
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1681485 idleTicks=1
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1951592
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2113977 idleTicks=1
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1543065
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1670188 idleTicks=1
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1416847
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1544885 idleTicks=1
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1610605
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1741348 idleTicks=1
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1496620
+Dec 30 07:55:06 alice python3[2653214]: [07:55:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1620784 idleTicks=1
+Dec 30 07:55:07 alice python3[2653214]: [07:55:07] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2210893
+Dec 30 07:55:07 alice python3[2653214]: [07:55:07] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2359833 idleTicks=1
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=4 ns=20296136 worstNs=11809032 tooltipsKept=0 tooltipsAsked=182
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=182 ns=3147042
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=4996568
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=5398664 idleTicks=1
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2161701
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2399750 idleTicks=1
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=3076029
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3549039 idleTicks=1
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=6517995
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=6950439 idleTicks=1
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=353063 renderNs/frame=3703908 icons=58 iconNs=783889649 fps=16.59159273316564
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=6552362
+Dec 30 07:55:15 alice python3[2653214]: [07:55:15] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=6925795 idleTicks=1
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=5996811
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=6477194 idleTicks=1
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2157415
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2737482 idleTicks=1
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2921669
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3331704 idleTicks=1
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=3189074
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3887600 idleTicks=1
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2087788
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2467971 idleTicks=1
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=3303820
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3822189 idleTicks=1
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2014408
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2334997 idleTicks=1
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1806408
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1964129 idleTicks=1
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1562382
+Dec 30 07:55:16 alice python3[2653214]: [07:55:16] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1705956 idleTicks=1
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1598956
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1751106 idleTicks=1
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1543751
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1703241 idleTicks=1
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1935127
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2286336 idleTicks=1
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1840844
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1998825 idleTicks=1
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1819521
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2232614 idleTicks=1
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1795965
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1970668 idleTicks=1
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1981817
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2163698 idleTicks=1
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1877259
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2335067 idleTicks=1
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1879582
+Dec 30 07:55:17 alice python3[2653214]: [07:55:17] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2397351 idleTicks=1
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1531513
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1974035 idleTicks=1
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1534701
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1696057 idleTicks=1
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1595759
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1743091 idleTicks=1
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1514334
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1671515 idleTicks=1
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1750751
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1912064 idleTicks=1
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1600679
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1751702 idleTicks=1
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1433272
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1771985 idleTicks=1
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1889186
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2262122 idleTicks=1
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1565893
+Dec 30 07:55:18 alice python3[2653214]: [07:55:18] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1978832 idleTicks=1
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1584828
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1936830 idleTicks=1
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1644050
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2056150 idleTicks=1
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1517350
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1938708 idleTicks=1
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=3365537
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=3517010 idleTicks=1
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1392039
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1546582 idleTicks=1
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2110852
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2281368 idleTicks=1
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1764790
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1966836 idleTicks=1
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1569812
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1718010 idleTicks=1
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2414089
+Dec 30 07:55:19 alice python3[2653214]: [07:55:19] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2570071 idleTicks=1
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1785740
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1963581 idleTicks=1
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1804519
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2157001 idleTicks=1
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1767342
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1917687 idleTicks=1
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=2001169
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=2161255 idleTicks=1
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1561744
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1714673 idleTicks=1
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1478787
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1635800 idleTicks=1
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.RecipePicture:send:374]: [Worklist picture] 528x489 ns=1624620
+Dec 30 07:55:20 alice python3[2653214]: [07:55:20] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:224]: [Worklist picture step] ns=1816092 idleTicks=1
+Dec 30 07:55:26 alice python3[2653214]: [07:55:26] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=543193 renderNs/frame=4106251 icons=121 iconNs=874546672 fps=20.165416397579975
+Dec 30 07:55:36 alice python3[2653214]: [07:55:36] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=9472 renderNs/frame=788929 icons=30 iconNs=181347646 fps=22.89844716602801
+Dec 30 07:55:46 alice python3[2653214]: [07:55:46] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=9177 renderNs/frame=472 icons=0 iconNs=0 fps=23.11011802796578
+Dec 30 07:55:53 alice python3[2653214]: [07:55:53] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.WorklistScreen:advance:213]: [Worklist page parts] ticks=1 ns=1623183 worstNs=1623183 tooltipsKept=204 tooltipsAsked=24
+Dec 30 07:55:53 alice python3[2653214]: [07:55:53] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:sample:202]: [Worklist page] operations=64 items=205 ns=1802545
+Dec 30 07:55:56 alice python3[2653214]: [07:55:56] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=18086 renderNs/frame=470 icons=0 iconNs=0 fps=23.08946667304373
+Dec 30 07:56:06 alice python3[2653214]: [07:56:06] [Client thread/INFO] [STDOUT]: [com.benbernard.machineworklist.DisplayCapture:tick:138]: [Worklist display] connected=true ns/tick=6706 renderNs/frame=584 icons=0 iconNs=0 fps=23.105720082100962
