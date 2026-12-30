@@ -1,0 +1,174 @@
+{
+ "live": {
+  "joined": true,
+  "gui": false,
+  "dimension": 0,
+  "block": 0,
+  "sky": 15,
+  "combined": 15,
+  "facing": "SOUTH",
+  "dimensionName": "Overworld",
+  "armor": [
+   {
+    "key": "armor:EnderIO:item.darkSteel_helmet@0#cc835324",
+    "percent": 74,
+    "kind": "durability"
+   },
+   {
+    "key": "armor:EnderIO:item.darkSteel_chestplate@0#4c918e6c",
+    "percent": 100,
+    "kind": "energy"
+   },
+   {
+    "key": "armor:EnderIO:item.darkSteel_leggings@0#c056661",
+    "percent": 99,
+    "kind": "energy"
+   },
+   {
+    "key": "armor:EnderIO:item.darkSteel_boots@0#63cc668c",
+    "percent": 0,
+    "kind": "energy"
+   }
+  ],
+  "cell": {
+   "litres": 32000,
+   "name": "Large Aluminium Fluid Cell"
+  }
+ },
+ "worklist": {},
+ "pin": {},
+ "history_position": 0,
+ "history_len": 32,
+ "history_page": {
+  "kind": "nei",
+  "title": "Autoclave",
+  "tab": "Autoclave",
+  "index": 1,
+  "total": 4,
+  "runs": 0,
+  "ready": 0,
+  "lines": [
+   "LV \u00b7 30 EU/t \u00b7 1 A \u00b7 1.85 s"
+  ],
+  "items": {
+   "gregtech:gt.metaitem.01@2010": {
+    "name": "Carbon Dust",
+    "tooltip": [
+     "\u00a7fCarbon Dust",
+     "\u00a77C\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@484#71e2193f": {
+    "name": "Molten Polyethylene",
+    "tooltip": [
+     "\u00a7fMolten Polyethylene",
+     "\u00a77\u00a7eCH\u2082\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 36 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 400 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Liquid\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "IC2:itemPartCarbonFibre@0": {
+    "name": "Raw Carbon Fibre",
+    "tooltip": [
+     "\u00a7fRaw Carbon Fibre",
+     "\u00a79\u00a7oIndustrialCraft 2"
+    ],
+    "maxStackSize": 64
+   }
+  },
+  "inputs": [
+   {
+    "key": "gregtech:gt.metaitem.01@2010",
+    "amount": 4,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.GregTech_FluidDisplay@484#71e2193f",
+    "amount": 36,
+    "fluid": true,
+    "reusable": false,
+    "chance": 10000
+   }
+  ],
+  "outputs": [
+   {
+    "key": "IC2:itemPartCarbonFibre@0",
+    "amount": 1,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   }
+  ],
+  "missing": [],
+  "operations": [],
+  "picture": {
+   "id": "235768c3374ff-3",
+   "w": 176,
+   "h": 163,
+   "scale": 3,
+   "slots": [
+    {
+     "x": 34,
+     "y": 36,
+     "w": 18,
+     "h": 18,
+     "output": false,
+     "row": {
+      "key": "gregtech:gt.metaitem.01@2010",
+      "amount": 4,
+      "fluid": false,
+      "reusable": false,
+      "chance": 10000
+     }
+    },
+    {
+     "x": 52,
+     "y": 74,
+     "w": 18,
+     "h": 18,
+     "output": false,
+     "row": {
+      "key": "gregtech:gt.GregTech_FluidDisplay@484#71e2193f",
+      "amount": 36,
+      "fluid": true,
+      "reusable": false,
+      "chance": 10000
+     }
+    },
+    {
+     "x": 106,
+     "y": 27,
+     "w": 18,
+     "h": 18,
+     "output": true,
+     "row": {
+      "key": "IC2:itemPartCarbonFibre@0",
+      "amount": 1,
+      "fluid": false,
+      "reusable": false,
+      "chance": 10000
+     }
+    }
+   ]
+  },
+  "power": "LV \u00b7 30 EU/t \u00b7 1 A \u00b7 1.85 s",
+  "crafting": false,
+  "available": false,
+  "groups": []
+ },
+ "view": {
+  "page": "'worklist'",
+  "machine": "True",
+  "listing": "False",
+  "chosen": "None",
+  "popup": "None",
+  "offset": "0"
+ }
+}

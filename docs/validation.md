@@ -2,6 +2,61 @@
 
 ## Second display
 
+### Beta.33 hardening pass, December 30, 2026
+
+Four reviewers went through beta.32 and the Sync display code live with it:
+the game side of the link, the display renderer, cases beta.30 to beta.32
+had not tried, and fourteen recipes compared field by field with their
+definitions in GregTech 5.09.51.482. Every finding has a reproduction. The
+captures are in [`evidence/hardening`](evidence/hardening): `case*` and
+`correct-*` and `display-*` show beta.32, `fixed-*` the same pages with
+this release. The game ran in the disposable GTNH 2.8.4 client used for
+beta.30 to beta.32 (311 mods, Xvfb, software OpenGL), with the display
+renderer on a simulated 2560×720 screen. No physical Edge was used, and
+nothing ran on a player's computer.
+
+What the comparison found right: all 55 rows of amounts, cell splits,
+chances, circuit numbers, tier, EU/t, time, ready and missing counts that
+were checked against the recipe definitions.
+
+Faults fixed in the mod, each seen again in the client with this build:
+
+| Fault in beta.32 | Before | After |
+| --- | --- | --- |
+| A hammer in a seven-run crafting total read `7 · Not consumed`, and `1` on the history page | [display](evidence/hardening/correct-hammer-7-not-consumed-edge.png) | [`Not consumed`, and `1 · Not consumed` in history](evidence/hardening/fixed-g81-hammer-edge.png) |
+| Flint in six Sifter slots read `64.66% per run`, the mean of the slots | [display](evidence/hardening/correct-flint-average-chance-edge.png), [game](evidence/hardening/correct-flint-average-chance-game.png) | [`about 27 · 3.88 per run`](evidence/hardening/fixed-g81-sifter-edge.png), [game](evidence/hardening/fixed-g81-sifter-game.png) |
+| The display's group list showed a chanced Ruby as a plain `48` | [display](evidence/hardening/correct-group-list-chanced-edge.png) | [`about 22 · 45% per run`](evidence/hardening/fixed-g80-list-edge.png) |
+| A missing fluid's icon carried the whole need, and a by-product's icon one run | [missing](evidence/hardening/case5-8k-lists-missing-edge.png), [by-product](evidence/hardening/correct-dt-title-and-icons-edge.png) | [`208kL` beside 208,000 L](evidence/hardening/fixed-g80-list-edge.png), [`14kL` beside 14,400 L](evidence/hardening/fixed-g80-dt-scrolled-edge.png), [game](evidence/hardening/fixed-g80-dt-game.png) |
+| Oxygen's icon was nearly invisible on the display | [display](evidence/hardening/case4-oxygen-icon-display-left-game-right.png) | [as in the game](evidence/hardening/fixed-g80-ebf-edge.png) |
+| The Distillation Tower's history page was titled `Small Pile of Wood Pulp` | [display](evidence/hardening/correct-dt-title-and-icons-edge.png) | [`Ethanol`](evidence/hardening/fixed-g80-dt-scrolled-edge.png) |
+| The Bricked Blast Furnace read `ULV · 0 EU/t · 1 A · 360.0 s` | [display](evidence/hardening/correct-no-power-text-edge.png) | [`360.0 s`](evidence/hardening/fixed-g83-bbf-edge.png) |
+| Three game texts gave a fluid amount without a unit | [picker](evidence/hardening/correct-picker-fluid-count-game.png), [recipe](evidence/hardening/correct-cleanroom-machine-game.png) | [`28800 mB Ethanol`](evidence/hardening/fixed-picker-game.png), [`short 2100 mB`](evidence/hardening/fixed-g83-cut-game.png), [`Need 300 mB more Water`](evidence/hardening/fixed-g83-cut-text-game.png) |
+
+The link faults were reproduced outside the game, with the released
+`DisplayLink` class against a test receiver, and are covered by
+`DisplayLinkTest.everyConnectionIsCountedAndAnErrorOrAnOversizePageDoesNotEndTheLink`:
+
+- A display that restarted while the client thread stalled was not noticed
+  in 4 of 12 drops at a 300 ms stall and in 9 of 12 at one second, so
+  icons and pictures were not sent again. The link now counts connections.
+- An `Error` on the link thread ended the display until the game was
+  restarted. The thread now reports it once, stays away for 30 seconds,
+  doubling to five minutes while the Error returns, and reconnects
+  (`DisplayLinkTest.anErrorFromAPageKeepsTheLinkAwayLongerEachTimeItReturns`).
+- A group page over 4 MiB was refused by the display and sent again: 65
+  connections in 30 seconds. It is now replaced by an empty page.
+
+These three were not staged inside a running game. The rounding fix
+(`about 0.4` in the game beside `about 0.5` on the display) is covered by
+`NeiChainIntegrationTest` alone; 1,277 pairs of count and chance differed
+before.
+
+Known and left as they are: the text view of a Worklist recipe has no Heat
+Capacity or Needs Cleanroom line until the recipe has been seen in NEI (the
+machine view has both, in the picture); the history page can name another
+ore-dictionary item than the one planned; the game's text view lists no
+by-products; a chance note is written once per slot.
+
 ### Beta.32 fluid cells and the group list, December 30, 2026
 
 The disposable GTNH 2.8.4 client of beta.30 and beta.31 (311 mods, Xvfb,

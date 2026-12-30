@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.0-beta.33
+
+Fixes from a review of the display link and of fourteen recipes compared with GregTech's own definitions. Nothing new to learn or set.
+
+- Count a crafting tool once in a Worklist total. Seven runs with a hammer read **7 · Not consumed** on the Edge; they now read **Not consumed**, as in the game. The recipe's history page marks the tool as well.
+- Say what one run gives for an item that fills several output slots. A Sifter's Flint read **about 27 · 64.66% per run**, the mean of six slots, though a run gives 3.88. It now reads **about 27 · 3.88 per run** in the game and on the Edge.
+- Show a chanced product in the display's group list as on its own page, **about 22 · 45% per run**, not as the full count.
+- Give a missing fluid, a by-product fluid and one run of a recipe without a handler an icon that holds the amount on its row. The icon carried the whole need or a single run beside another number.
+- Send a translucent fluid's icon in its true colour. Oxygen and similar fluids were nearly invisible on the Edge.
+- Round an expected count the same way in the game and on the Edge. Fifteen runs at 3% read 0.4 in one and 0.5 in the other.
+- Leave the power out for a machine that uses none. The Bricked Blast Furnace read **ULV · 0 EU/t · 1 A**.
+- Title a recipe's history page by the product it was planned for, not by the handler's first output slot.
+- Name the unit of a fluid in the group picker, in **short** amounts and in the text view's **Need … more** line.
+- Send icons and pictures again when Minecraft Sync restarts while the game is stalled. The display could stay without icons until the world was left.
+- Keep the display link alive after an out-of-memory or stack error in one page. It stays away for 30 seconds, and longer each time the error returns, so a page that cannot be sent does not cost the game again and again.
+- Never send a page longer than Sync accepts. Such a page made the link reconnect twice a second.
+- Show a chanced product's expected count in a group list pinned with End, as in the followed list.
+
 ## 0.1.0-beta.32
 
 - Count every fluid amount in the fluid cell you carry, wherever it is shown. On the Edge a total under one cell reads its litres and then its share of a cell, such as **2,304 L · 7.2% of 32 kL**. One run's amount says how many runs a cell feeds, such as **36 L · 888 runs per 32 kL**. A total of one cell or more keeps **2 × 32 kL + 12,000 L (76,000 L)**, and the narrow Missing column no longer breaks that total across lines. The in-game Worklist adds the same breakdown beside every mB amount: the queue, a recipe's totals, its rows and the missing lists. A fluid output that only sometimes appears is counted by the amount to expect over the remaining runs. One run's amount of such an output keeps its litres and chance alone.

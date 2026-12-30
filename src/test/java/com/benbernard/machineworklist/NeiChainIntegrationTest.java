@@ -11,7 +11,6 @@ import static org.junit.Assert.assertTrue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -1644,6 +1643,13 @@ public class NeiChainIntegrationTest {
             @Override
             public List<codechicken.nei.PositionedStack> getOtherStacks(int recipe) {
                 return Arrays.asList(
+                    // Never bookmarked, so the group has no entry for it. A run still makes it. It is the
+                    // handler's first slot, as a by-product is in a Distillation Tower or a Sifter.
+                    new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                        new ItemStack(Items.redstone, 3),
+                        136,
+                        10,
+                        5000),
                     new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
                         new ItemStack(Items.flint),
                         100,
@@ -1654,20 +1660,45 @@ public class NeiChainIntegrationTest {
                         118,
                         10,
                         2500),
-                    // Never bookmarked, so the group has no entry for it. A run still makes it.
+                    // One item in two slots, as a Sifter's Flint: always one, and a second half the time.
                     new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
-                        new ItemStack(Items.redstone, 3),
-                        136,
-                        10,
+                        new ItemStack(Items.coal),
+                        100,
+                        28,
+                        10000),
+                    new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                        new ItemStack(Items.coal),
+                        118,
+                        28,
                         5000));
             }
         };
         cacheHandler(id, handler);
         codechicken.nei.recipe.RecipeHandlerRef ref = codechicken.nei.recipe.RecipeHandlerRef.of(id);
-        Map<String, Integer> odds = new HashMap<>();
-        odds.put(DisplaySnapshot.key(new ItemStack(Items.gold_nugget)), 2500);
-        odds.put(DisplaySnapshot.key(new ItemStack(Items.redstone)), 5000);
-        assertEquals(odds, DisplaySnapshot.chances(ref));
+        Map<String, DisplaySnapshot.Yield> odds = DisplaySnapshot.yields(ref);
+        String coalKey = DisplaySnapshot.key(new ItemStack(Items.coal));
+        assertEquals(3, odds.size());
+        assertEquals(
+            2500,
+            odds.get(DisplaySnapshot.key(new ItemStack(Items.gold_nugget)))
+                .chance());
+        assertEquals(
+            0,
+            odds.get(DisplaySnapshot.key(new ItemStack(Items.gold_nugget)))
+                .each());
+        assertEquals(
+            5000,
+            odds.get(DisplaySnapshot.key(new ItemStack(Items.redstone)))
+                .chance());
+        // The mean of the two slots gives the right total. One run gives 1.5, which is what is said.
+        assertEquals(
+            7500,
+            odds.get(coalKey)
+                .chance());
+        assertEquals(
+            15000,
+            odds.get(coalKey)
+                .each());
         WorklistPlan plan = new WorklistPlan(3, entries);
         WorklistPlan.Step step = plan.calculate(stock())
             .get(0);
@@ -1680,13 +1711,49 @@ public class NeiChainIntegrationTest {
         assertEquals(24, nuggets.amount);
         assertEquals(2500, nuggets.chance);
         assertEquals("6", WorklistScreen.expected(nuggets.amount, nuggets.chance));
-        assertEquals(3, detail.outputs.size());
+        assertEquals(4, detail.outputs.size());
         DisplaySnapshot.Row dust = detail.outputs.get(2);
         assertEquals(DisplaySnapshot.key(new ItemStack(Items.redstone)), dust.key);
         assertEquals(36, dust.amount);
         assertEquals(5000, dust.chance);
+        assertNull(dust.each);
+        DisplaySnapshot.Row coal = detail.outputs.get(3);
+        assertEquals(coalKey, coal.key);
+        assertEquals(24, coal.amount);
+        assertEquals(7500, coal.chance);
+        assertEquals(Long.valueOf(15000), coal.each);
+        assertEquals(
+            "Out: about 18 x Coal (1.5 per run)",
+            WorklistScreen.chanced(coal.amount, coal.chance, coal.each, " x Coal", false));
+        assertEquals(
+            "Out: about 27 x Flint (3.88 per run)",
+            WorklistScreen.chanced(42, 6466, 38800, " x Flint", false));
+        // The group list carries the chance of the recipe's own page.
+        DisplaySnapshot list = DisplaySnapshot
+            .worklist("Machines", Collections.singletonList(step), null, plan.missingMaterials, false, null);
+        assertEquals(10000, list.operations.get(0).outputs.get(1).chance);
+        // A list pinned with End has no recipe pages to copy from, and reads the handler itself.
+        list.chances(Collections.singletonList(step));
+        assertEquals(10000, list.operations.get(0).outputs.get(0).chance);
+        assertEquals(2500, list.operations.get(0).outputs.get(1).chance);
+        list = DisplaySnapshot
+            .worklist("Machines", Collections.singletonList(step), null, plan.missingMaterials, false, null);
+        list.detail(Collections.singletonList(step), null, unused -> "", null);
+        assertEquals(10000, list.operations.get(0).outputs.get(0).chance);
+        assertEquals(2500, list.operations.get(0).outputs.get(1).chance);
+        // The history page is titled by its first output: the planned product, not the handler's first slot.
+        DisplaySnapshot visited = DisplaySnapshot.history(step, null);
+        assertEquals(DisplaySnapshot.key(new ItemStack(Items.flint)), visited.outputs.get(0).key);
+        assertEquals(DisplaySnapshot.key(new ItemStack(Items.redstone)), visited.outputs.get(1).key);
+        assertEquals(5, visited.outputs.size());
         assertEquals("0.5", WorklistScreen.expected(2, 2500));
         assertEquals("13", WorklistScreen.expected(100, 1250));
+        // Exact halves round up, as on the display. As doubles these two land just under and read 0.4.
+        assertEquals("0.5", WorklistScreen.expected(3, 1500));
+        assertEquals("0.5", WorklistScreen.expected(1500, 3));
+        assertEquals("10", WorklistScreen.expected(995, 100));
+        assertEquals("0", WorklistScreen.expected(1, 499));
+        assertEquals("100", WorklistScreen.expected(398, 2500));
         assertEquals("25%", WorklistScreen.percent(2500));
         // A chanced fluid is counted in cells by the amount to expect. An item has no cells.
         FluidCells.choose("32000");
@@ -2166,6 +2233,31 @@ public class NeiChainIntegrationTest {
         assertEquals(128, step.runs);
         assertEquals(64, step.readyRuns);
         assertEquals(1, step.reusableInputs.size());
+        // One tool serves all 128 runs. The display's total said 128 of them, "128 · Not consumed".
+        DisplaySnapshot shown = DisplaySnapshot
+            .worklist("Crafting", Collections.emptyList(), step, plan.missingMaterials, false, null);
+        assertEquals(2, shown.inputs.size());
+        for (DisplaySnapshot.Row row : shown.inputs) assertEquals(row.reusable ? 1 : 128, row.amount);
+        assertEquals(
+            1,
+            shown.inputs.stream()
+                .filter(row -> row.reusable)
+                .count());
+        // A crafting handler's tool slot is an ordinary stack of one. The plan knows the tool is kept.
+        cacheHandler(step.id, new ShapedRecipeHandler(new ItemStack(Items.diamond)) {
+
+            @Override
+            public List<codechicken.nei.PositionedStack> getIngredientStacks(int recipe) {
+                return Arrays.asList(
+                    new codechicken.nei.PositionedStack(new ItemStack(Items.iron_ingot), 0, 0),
+                    new codechicken.nei.PositionedStack(new ItemStack(tool), 18, 0));
+            }
+        });
+        DisplaySnapshot visited = DisplaySnapshot.history(step, null);
+        assertEquals(2, visited.inputs.size());
+        assertFalse(visited.inputs.get(0).reusable);
+        assertTrue(visited.inputs.get(1).reusable);
+        registerCrafting(recipes);
         assertTrue(plan.missingMaterials.isEmpty());
         assertEquals(
             64,

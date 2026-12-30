@@ -1,0 +1,13 @@
+Butadiene                luidDisplay@559#5f14ede0   mean RGBA [183, 83, 0, 248] alpha 242..255
+Carbon Disulfide         uidDisplay@1205#5de555b2   mean RGBA [139, 139, 139, 249] alpha 242..255
+Molten Polyethylene      luidDisplay@484#71e218e7   mean RGBA [181, 181, 181, 255] alpha 255..255
+Molten Polyethylene      luidDisplay@484#71e2193f   mean RGBA [182, 182, 182, 255] alpha 255..255
+Molten Redstone          luidDisplay@222#ddf899bb   mean RGBA [163, 12, 12, 255] alpha 255..255
+Oxygen                   FluidDisplay@59#3979c07f   mean RGBA [0, 30, 40, 64] alpha 61..78
+Styrene                  FluidDisplay@527#3291ae2   mean RGBA [165, 157, 150, 248] alpha 242..255
+
+Measured on the captures of NEI group 71 (case4-32k-g71-list-*.png in ~/gtnh-hunt-cases/shots on alice):
+  game, Overall missing inputs: oxygen icon (18,51,70) on pane (23,36,50)
+  display, GROUP MISSING:       oxygen icon (21,28,30) on pane (29,28,28)
+Stored oxygen icon (0,30,40) at alpha 64 drawn as straight alpha on (29,28,28) gives (22,28,31): what the display shows.
+The game colour at alpha 0.25 is about (3,96,130); times 0.25 that is (1,24,33): what the icon holds. The colour was multiplied by alpha before it was sent.

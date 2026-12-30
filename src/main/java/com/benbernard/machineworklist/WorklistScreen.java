@@ -119,13 +119,15 @@ public class WorklistScreen extends WorklistGui {
     }
 
     DisplaySnapshot displaySnapshot(boolean missingOnly) {
-        return DisplaySnapshot.worklist(
+        DisplaySnapshot page = DisplaySnapshot.worklist(
             (tab == 0 ? "Machines" : tab == 1 ? "Crafting" : "All") + (readyOnly ? " · Ready only" : ""),
             steps,
             selected,
             plan.missingMaterials,
             showMissing || missingOnly,
             rootContainer());
+        page.chances(steps);
+        return page;
     }
 
     // refresh replaces the step when stock changes. Leaving detail by any key or button sends the queue.
@@ -360,8 +362,8 @@ public class WorklistScreen extends WorklistGui {
         quantities.clear();
         if (selected == null) return;
         RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(selected.id), null);
-        java.util.Map<String, Integer> odds = ref == null ? java.util.Collections.emptyMap()
-            : StackGuard.read(null, () -> DisplaySnapshot.chances(ref), java.util.Collections.emptyMap());
+        java.util.Map<String, DisplaySnapshot.Yield> odds = ref == null ? java.util.Collections.emptyMap()
+            : StackGuard.read(null, () -> DisplaySnapshot.yields(ref), java.util.Collections.emptyMap());
         quantities.add(
             new Quantity(
                 null,
@@ -390,18 +392,24 @@ public class WorklistScreen extends WorklistGui {
                 else quantities.add(
                     new Quantity(
                         input,
-                        "In: " + quantity(input, input.amount) + (shortfall > 0 ? " / short " + shortfall : ""),
+                        "In: " + quantity(input, input.amount)
+                            + (shortfall > 0 ? " / short " + shortfall + (liquid(input) ? " mB" : "") : ""),
                         color));
             }
         }
         for (BookmarkItem output : selected.outputs) {
-            Integer chance = odds
+            DisplaySnapshot.Yield chance = odds
                 .get(StackGuard.read(output.itemStack, () -> DisplaySnapshot.key(output.itemStack), ""));
             quantities.add(
                 new Quantity(
                     output,
                     chance == null ? "Out: " + quantity(output, output.amount)
-                        : chanced(output.amount, chance, unit(output), !cells(output, output.amount).isEmpty()),
+                        : chanced(
+                            output.amount,
+                            chance.chance(),
+                            chance.each(),
+                            unit(output),
+                            !cells(output, output.amount).isEmpty()),
                     0x67dbc4));
         }
         // The group tracks the outputs it was saved for. A run still makes the handler's other outputs.
@@ -409,16 +417,18 @@ public class WorklistScreen extends WorklistGui {
             null,
             () -> DisplaySnapshot.coproducts(ref, selected.outputs),
             new ArrayList<DisplaySnapshot.Coproduct>())) {
-                BookmarkItem item = StackGuard.read(extra.stack, () -> BookmarkItem.of(0, extra.stack), null);
-                if (item == null) continue;
                 long total = extra.amount * selected.runs;
+                // The handler's fluid stack holds one run. The icon beside a total carries the total.
+                ItemStack whole = extra.liquid ? FluidCells.sized(extra.stack, total) : extra.stack;
+                BookmarkItem item = StackGuard.read(whole, () -> BookmarkItem.of(0, whole), null);
+                if (item == null) continue;
                 String name = (extra.liquid ? " mB " : " x ") + itemName(extra.stack);
                 String cells = extra.liquid ? FluidCells.text(total) : "";
                 quantities.add(
                     new Quantity(
                         item,
                         extra.chance() >= 10000 ? "Out: " + total + name + (cells.isEmpty() ? "" : " (" + cells + ")")
-                            : chanced(total, extra.chance(), name, extra.liquid),
+                            : chanced(total, extra.chance(), extra.each(), name, extra.liquid),
                         0x67dbc4));
             }
         if (!selected.unresolvedInputs.isEmpty()) quantities.add(
@@ -432,28 +442,46 @@ public class WorklistScreen extends WorklistGui {
 
     /** An output that only sometimes appears: the amount to expect, in cells too for a fluid, and its chance. */
     static String chanced(long total, int chance, String name, boolean liquid) {
+        return chanced(total, chance, 0, name, liquid);
+    }
+
+    /**
+     * {@code each} is ten-thousandths of an item per run for an item in several slots, where the chance is only
+     * the mean of the slots: six Flint slots give "3.88 per run", not "64.66% per run".
+     */
+    static String chanced(long total, int chance, long each, String name, boolean liquid) {
         // In two parts, so a very large total cannot overflow.
         String cells = liquid ? FluidCells.text(total / 10000 * chance + total % 10000 * chance / 10000) : "";
         return "Out: about " + expected(total, chance)
             + name
             + " ("
             + (cells.isEmpty() ? "" : cells + ", ")
-            + percent(chance)
+            + (each > 0 ? decimal(each / 10000.0) : percent(chance))
             + " per run)";
     }
 
+    /**
+     * One decimal below ten, whole numbers above, halves away from zero. Whole-number arithmetic, as the display
+     * uses: a double lands just under some exact halves, and the two screens then showed 0.4 and 0.5.
+     */
     static String expected(long amount, int chance) {
-        double value = amount * (chance / 10000.0);
-        if (value >= 10) return Long.toString(Math.round(value));
-        String text = String.format(java.util.Locale.ROOT, "%.1f", value);
-        return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+        if (amount < 0 || amount > Long.MAX_VALUE / 10000 - 1)
+            return Long.toString(Math.round(amount * (chance / 10000.0)));
+        long parts = amount * chance;
+        if (parts >= 100_000) return Long.toString((parts + 5000) / 10000);
+        long tenths = (parts + 500) / 1000;
+        return tenths % 10 == 0 ? Long.toString(tenths / 10) : tenths / 10 + "." + tenths % 10;
     }
 
     static String percent(int chance) {
-        String text = String.format(java.util.Locale.ROOT, "%.2f", chance / 100.0);
-        text = text.replaceAll("0+$", "")
+        return decimal(chance / 100.0) + "%";
+    }
+
+    /** Two decimals at most, without trailing zeros. */
+    static String decimal(double value) {
+        return String.format(java.util.Locale.ROOT, "%.2f", value)
+            .replaceAll("0+$", "")
             .replaceAll("\\.$", "");
-        return text + "%";
     }
 
     /** NEI's own drawing of the selected recipe, or null to show the text rows. */
@@ -566,7 +594,7 @@ public class WorklistScreen extends WorklistGui {
                     if (missing > 0) {
                         explanations.add(
                             "Need " + missing
-                                + " more "
+                                + (liquid(input) ? " mB more " : " more ")
                                 + itemName(input.itemStack)
                                 + (input.factor == 0 ? " (reusable tool)." : " for one machine run."));
                         named = true;
@@ -744,8 +772,11 @@ public class WorklistScreen extends WorklistGui {
     }
 
     private String unit(BookmarkItem item) {
-        return (StackGuard.read(item.itemStack, () -> StackInfo.getFluid(item.itemStack), null) == null ? " x "
-            : " mB ") + itemName(item.itemStack);
+        return (liquid(item) ? " mB " : " x ") + itemName(item.itemStack);
+    }
+
+    static boolean liquid(BookmarkItem item) {
+        return StackGuard.read(item.itemStack, () -> StackInfo.getFluid(item.itemStack), null) != null;
     }
 
     private void icon(ItemStack source, int x, int y) {

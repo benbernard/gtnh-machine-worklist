@@ -1,0 +1,510 @@
+#96 05:22:07 worklist
+   kind=queue title='NEI group 80' tab='NEI group 80' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#146 05:22:30 worklist
+   kind=recipe title='Blast Furnace' tab='Machines' runs=48 ready=10 index=0/0 power='MV · 120 EU/t · 1 A · 6.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Ashes (11.11%). Counts assume successful outputs; repeats may be needed.', 'MV · 120 EU/t · 1 A · 6.0 s']
+   inputs   48x Pyrite Dust; 144000L Oxygen
+   outputs  48x Roasted Iron Dust; 48x Ashes [1111]; 96000L Sulfur Dioxide
+   missing  112000L Oxygen
+   overall  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#147 05:22:30 history
+   kind=nei title='Blast Furnace' tab='Blast Furnace' runs=0 ready=0 index=1/1 power='MV · 120 EU/t · 1 A · 6.0 s' crafting=False batches=None available=False pic=yes
+   lines=['MV · 120 EU/t · 1 A · 6.0 s']
+   inputs   1x Pyrite Dust; 3000L Oxygen
+   outputs  1x Roasted Iron Dust; 1x Ashes [1111]; 2000L Sulfur Dioxide
+#179 05:23:32 worklist
+   kind=queue title='NEI group 80' tab='NEI group 80' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#182 05:23:36 worklist
+   kind=recipe title='Fluid Solidifier' tab='Machines' runs=48 ready=6 index=0/0 power='ULV · 8 EU/t · 1 A · 1.6 s' crafting=False batches=None available=True pic=yes
+   lines=['ULV · 8 EU/t · 1 A · 1.6 s']
+   inputs   0x Mold (Ingot) [reusable]; 6912L Molten Obsidian
+   outputs  48x Obsidian Ingot
+   missing  5912L Molten Obsidian
+   overall  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#183 05:23:36 history
+   kind=nei title='Fluid Solidifier' tab='Fluid Solidifier' runs=0 ready=0 index=2/2 power='ULV · 8 EU/t · 1 A · 1.6 s' crafting=False batches=None available=False pic=yes
+   lines=['ULV · 8 EU/t · 1 A · 1.6 s']
+   inputs   0x Mold (Ingot) [reusable]; 144L Molten Obsidian
+   outputs  1x Obsidian Ingot
+#189 05:23:47 worklist
+   kind=queue title='NEI group 80' tab='NEI group 80' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#192 05:23:51 worklist
+   kind=recipe title='Sifter' tab='Machines' runs=48 ready=20 index=0/0 power='LV · 16 EU/t · 1 A · 40.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Exquisite Ruby (3.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Flawless Ruby (12.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Ruby (45.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Flawed Ruby (14.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Chipped Ruby (28.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Ruby Dust (35.0%). Counts assume successful outputs; repeats may be needed.', 'LV · 16 EU/t · 1 A · 40.0 s']
+   inputs   48x Purified Ruby Ore
+   outputs  48x Ruby [4500]; 48x Exquisite Ruby [300]; 48x Flawless Ruby [1200]; 48x Flawed Ruby [1400]; 48x Chipped Ruby [2800]; 48x Ruby Dust [3500]
+   missing  28x Purified Ruby Ore
+   overall  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#193 05:23:51 history
+   kind=nei title='Sifter' tab='Sifter' runs=0 ready=0 index=1/2 power='LV · 16 EU/t · 1 A · 40.0 s' crafting=False batches=None available=False pic=yes
+   lines=['LV · 16 EU/t · 1 A · 40.0 s']
+   inputs   1x Purified Ruby Ore
+   outputs  1x Exquisite Ruby [300]; 1x Flawless Ruby [1200]; 1x Ruby [4500]; 1x Flawed Ruby [1400]; 1x Chipped Ruby [2800]; 1x Ruby Dust [3500]
+#199 05:24:01 worklist
+   kind=queue title='NEI group 80' tab='NEI group 80' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#202 05:24:05 worklist
+   kind=recipe title='Distillation Tower' tab='Machines' runs=48 ready=0 index=0/0 power='HV · 400 EU/t · 1 A · 1.6 s' crafting=False batches=None available=True pic=yes
+   lines=['HV · 400 EU/t · 1 A · 1.6 s']
+   inputs   48000L Biomass
+   outputs  28800L Ethanol; 96x Small Pile of Wood Pulp; 14400L Water
+   missing  48000L Biomass
+   overall  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#203 05:24:05 history
+   kind=nei title='Distillation Tower' tab='Distillation Tower' runs=0 ready=0 index=17/17 power='HV · 400 EU/t · 1 A · 1.6 s' crafting=False batches=None available=False pic=yes
+   lines=['HV · 400 EU/t · 1 A · 1.6 s']
+   inputs   1000L Biomass
+   outputs  2x Small Pile of Wood Pulp; 600L Ethanol; 300L Water
+#210 05:24:16 worklist
+   kind=queue title='NEI group 80' tab='NEI group 80' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#213 05:24:20 history
+   kind=nei title='Large Chemical Reactor' tab='Large Chemical Reactor' runs=0 ready=0 index=2/4 power='MV · 120 EU/t · 1 A · 8.0 s' crafting=False batches=None available=False pic=yes
+   lines=['MV · 120 EU/t · 1 A · 8.0 s']
+   inputs   0x Programmed Circuit [reusable] [circuit 3]; 36L Styrene; 108L Butadiene; 2000L Oxygen
+   outputs  3x Raw Styrene-Butadiene Rubber Dust
+#214 05:24:20 worklist
+   kind=recipe title='Large Chemical Reactor' tab='Machines' runs=48 ready=0 index=0/0 power='MV · 120 EU/t · 1 A · 8.0 s' crafting=False batches=None available=True pic=yes
+   lines=['MV · 120 EU/t · 1 A · 8.0 s']
+   inputs   0x Programmed Circuit [reusable] [circuit 3]; 1728L Styrene; 5184L Butadiene; 96000L Oxygen
+   outputs  144x Raw Styrene-Butadiene Rubber Dust
+   missing  1728L Styrene; 5184L Butadiene; 96000L Oxygen
+   overall  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#235 05:25:00 worklist
+   kind=queue title='NEI group 80' tab='NEI group 80' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#240 05:25:09 worklist
+   kind=queue title='NEI group 81' tab='NEI group 81' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#282 05:25:37 worklist
+   kind=recipe title='Bending Machine' tab='All' runs=7 ready=5 index=0/0 power='LV · 24 EU/t · 1 A · 3.8 s' crafting=False batches=None available=True pic=yes
+   lines=['LV · 24 EU/t · 1 A · 3.8 s']
+   inputs   7x Bronze Ingot; 0x Programmed Circuit [reusable] [circuit 1]
+   outputs  7x Bronze Plate
+   missing  2x Bronze Ingot
+   overall  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#283 05:25:37 history
+   kind=nei title='Bending Machine' tab='Bending Machine' runs=0 ready=0 index=1/2 power='LV · 24 EU/t · 1 A · 3.8 s' crafting=False batches=None available=False pic=yes
+   lines=['LV · 24 EU/t · 1 A · 3.8 s']
+   inputs   1x Bronze Ingot; 0x Programmed Circuit [reusable] [circuit 1]
+   outputs  1x Bronze Plate
+#289 05:25:48 worklist
+   kind=queue title='NEI group 81' tab='NEI group 81' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#292 05:25:52 worklist
+   kind=recipe title='Macerator' tab='All' runs=7 ready=3 index=0/0 power='ULV · 2 EU/t · 1 A · 20.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Nickel Dust (10.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Black Granite Dust (50.0%). Counts assume successful outputs; repeats may be needed.', 'ULV · 2 EU/t · 1 A · 20.0 s']
+   inputs   7x Iron Ore
+   outputs  14x Crushed Iron Ore; 7x Nickel Dust [1000]; 7x Black Granite Dust [5000]
+   missing  4x Iron Ore
+   overall  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#293 05:25:52 history
+   kind=nei title='Macerator' tab='Macerator' runs=0 ready=0 index=2/18 power='ULV · 2 EU/t · 1 A · 20.0 s' crafting=False batches=None available=False pic=yes
+   lines=['ULV · 2 EU/t · 1 A · 20.0 s']
+   inputs   1x Iron Ore
+   outputs  2x Crushed Iron Ore; 1x Nickel Dust [1000]; 1x Black Granite Dust [5000]
+#299 05:26:03 worklist
+   kind=queue title='NEI group 81' tab='NEI group 81' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#303 05:26:07 worklist
+   kind=recipe title='Shaped Crafting' tab='All' runs=7 ready=7 index=0/0 power=None crafting=True batches=0 available=True pic=yes
+   inputs   7x Hammer [reusable]; 14x Iron Ingot
+   outputs  7x Iron Plate
+   overall  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   blockers=['This container has no crafting grid. Open a crafting table, then press the worklist key.']
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#304 05:26:07 history
+   kind=nei title='Shaped Crafting' tab='Shaped Crafting' runs=0 ready=0 index=1/2 power=None crafting=False batches=None available=False pic=yes
+   inputs   1x Single Use Hard Hammer; 1x Iron Ingot; 1x Iron Ingot
+   outputs  1x Iron Plate
+#310 05:26:17 worklist
+   kind=queue title='NEI group 81' tab='NEI group 81' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#313 05:26:22 worklist
+   kind=recipe title='Sifter' tab='All' runs=7 ready=7 index=0/0 power='LV · 16 EU/t · 1 A · 30.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Flint (90.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Flint (80.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Flint (60.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Flint (33.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Flint (25.0%). Counts assume successful outputs; repeats may be needed.', 'LV · 16 EU/t · 1 A · 30.0 s']
+   inputs   7x Gravel
+   outputs  42x Flint [6466]
+   overall  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#314 05:26:22 history
+   kind=nei title='Sifter' tab='Sifter' runs=0 ready=0 index=1/1 power='LV · 16 EU/t · 1 A · 30.0 s' crafting=False batches=None available=False pic=yes
+   lines=['LV · 16 EU/t · 1 A · 30.0 s']
+   inputs   1x Gravel
+   outputs  1x Flint; 1x Flint [9000]; 1x Flint [8000]; 1x Flint [6000]; 1x Flint [3300]; 1x Flint [2500]
+#320 05:26:32 worklist
+   kind=queue title='NEI group 81' tab='NEI group 81' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#323 05:26:37 worklist
+   kind=recipe title='Assembler' tab='All' runs=7 ready=0 index=0/0 power='ULV · 8 EU/t · 1 A · 8.0 s' crafting=False batches=None available=True pic=yes
+   lines=['ULV · 8 EU/t · 1 A · 8.0 s']
+   inputs   14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 0x Programmed Circuit [reusable] [circuit 5]; 1008L Molten Redstone
+   outputs  14x Vacuum Tube
+   missing  14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   overall  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#324 05:26:37 history
+   kind=nei title='Assembler' tab='Assembler' runs=0 ready=0 index=1/5 power='ULV · 8 EU/t · 1 A · 8.0 s' crafting=False batches=None available=False pic=yes
+   lines=['ULV · 8 EU/t · 1 A · 8.0 s']
+   inputs   2x Glass Tube; 4x 1x Copper Wire; 4x Steel Rod; 0x Programmed Circuit [reusable] [circuit 5]; 144L Molten Redstone
+   outputs  2x Vacuum Tube
+#331 05:26:47 worklist
+   kind=queue title='NEI group 81' tab='NEI group 81' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#356 05:27:36 worklist
+   kind=queue title='NEI group 82' tab='NEI group 82' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  3x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=3 ready=0 status=None id=fff092f6 outputs: 3x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#370 05:27:44 worklist
+   kind=recipe title='Sifter' tab='Machines' runs=15 ready=15 index=0/0 power='LV · 16 EU/t · 1 A · 40.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Exquisite Ruby (3.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Flawless Ruby (12.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Ruby (45.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Flawed Ruby (14.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Chipped Ruby (28.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Ruby Dust (35.0%). Counts assume successful outputs; repeats may be needed.', 'LV · 16 EU/t · 1 A · 40.0 s']
+   inputs   15x Purified Ruby Ore
+   outputs  15x Ruby [4500]; 15x Exquisite Ruby [300]; 15x Flawless Ruby [1200]; 15x Flawed Ruby [1400]; 15x Chipped Ruby [2800]; 15x Ruby Dust [3500]
+   overall  3x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=3 ready=0 status=None id=fff092f6 outputs: 3x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#371 05:27:44 history
+   kind=nei title='Sifter' tab='Sifter' runs=0 ready=0 index=1/2 power='LV · 16 EU/t · 1 A · 40.0 s' crafting=False batches=None available=False pic=yes
+   lines=['LV · 16 EU/t · 1 A · 40.0 s']
+   inputs   1x Purified Ruby Ore
+   outputs  1x Exquisite Ruby [300]; 1x Flawless Ruby [1200]; 1x Ruby [4500]; 1x Flawed Ruby [1400]; 1x Chipped Ruby [2800]; 1x Ruby Dust [3500]
+#377 05:27:55 worklist
+   kind=queue title='NEI group 82' tab='NEI group 82' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  3x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=3 ready=0 status=None id=fff092f6 outputs: 3x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#380 05:27:59 worklist
+   kind=recipe title='Sifter' tab='Machines' runs=3 ready=0 index=0/0 power='LV · 16 EU/t · 1 A · 40.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Lapis Lazuli (1.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (4.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (15.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (20.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (40.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Dust (50.0%). Counts assume successful outputs; repeats may be needed.', 'LV · 16 EU/t · 1 A · 40.0 s']
+   inputs   3x Purified Lapis Ore
+   outputs  3x Lapis Dust [5000]; 15x Lapis Lazuli [1600]
+   missing  3x Purified Lapis Ore
+   overall  3x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=3 ready=0 status=None id=fff092f6 outputs: 3x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#381 05:27:59 history
+   kind=nei title='Sifter' tab='Sifter' runs=0 ready=0 index=1/2 power='LV · 16 EU/t · 1 A · 40.0 s' crafting=False batches=None available=False pic=yes
+   lines=['LV · 16 EU/t · 1 A · 40.0 s']
+   inputs   1x Purified Lapis Ore
+   outputs  1x Lapis Lazuli [100]; 1x Lapis Lazuli [400]; 1x Lapis Lazuli [1500]; 1x Lapis Lazuli [2000]; 1x Lapis Lazuli [4000]; 1x Lapis Dust [5000]
+#388 05:28:10 worklist
+   kind=queue title='NEI group 82' tab='NEI group 82' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  3x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=3 ready=0 status=None id=fff092f6 outputs: 3x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#391 05:28:14 history
+   kind=nei title='Thermal Centrifuge' tab='Thermal Centrifuge' runs=0 ready=0 index=3/5 power='LV · 48 EU/t · 2 A · 25.0 s' crafting=False batches=None available=False pic=yes
+   lines=['LV · 48 EU/t · 2 A · 25.0 s']
+   inputs   1x Purified Iron Ore
+   outputs  1x Centrifuged Iron Ore; 1x Tin Dust [1111]
+#392 05:28:14 worklist
+   kind=recipe title='Thermal Centrifuge' tab='Machines' runs=3 ready=0 index=0/0 power='LV · 48 EU/t · 2 A · 25.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Tin Dust (11.11%). Counts assume successful outputs; repeats may be needed.', 'LV · 48 EU/t · 2 A · 25.0 s']
+   inputs   3x Purified Iron Ore
+   outputs  3x Centrifuged Iron Ore; 3x Tin Dust [1111]
+   missing  3x Purified Iron Ore
+   overall  3x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=3 ready=0 status=None id=fff092f6 outputs: 3x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#399 05:28:25 worklist
+   kind=queue title='NEI group 82' tab='NEI group 82' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  3x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=3 ready=0 status=None id=fff092f6 outputs: 3x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#421 05:29:07 worklist
+   kind=queue title='NEI group 80' tab='NEI group 80' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#425 05:29:13 worklist
+   kind=recipe title='Blast Furnace' tab='Machines' runs=48 ready=10 index=0/0 power='MV · 120 EU/t · 1 A · 6.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Ashes (11.11%). Counts assume successful outputs; repeats may be needed.', 'MV · 120 EU/t · 1 A · 6.0 s']
+   inputs   48x Pyrite Dust; 144000L Oxygen
+   outputs  48x Roasted Iron Dust; 48x Ashes [1111]; 96000L Sulfur Dioxide
+   missing  112000L Oxygen
+   overall  208000L Oxygen; 48000L Biomass; 1728L Styrene; 5184L Butadiene; 5912L Molten Obsidian; 28x Purified Ruby Ore
+   op machine='Blast Furnace' runs=48 ready=10 status=None id=ffe1a0f1 outputs: 48x Roasted Iron Dust
+   op machine='Fluid Solidifier' runs=48 ready=6 status=None id=e25bf7fd outputs: 48x Obsidian Ingot
+   op machine='Sifter' runs=48 ready=20 status=None id=f02abfc7 outputs: 48x Ruby
+   op machine='Distillation Tower' runs=48 ready=0 status=None id=6054caa8 outputs: 28800L Ethanol
+   op machine='Large Chemical Reactor' runs=48 ready=0 status=None id=027b0dde outputs: 144x Raw Styrene-Butadiene Rubber Dust
+#426 05:29:13 history
+   kind=nei title='Blast Furnace' tab='Blast Furnace' runs=0 ready=0 index=1/1 power='MV · 120 EU/t · 1 A · 6.0 s' crafting=False batches=None available=False pic=yes
+   lines=['MV · 120 EU/t · 1 A · 6.0 s']
+   inputs   1x Pyrite Dust; 3000L Oxygen
+   outputs  1x Roasted Iron Dust; 1x Ashes [1111]; 2000L Sulfur Dioxide
+#432 05:29:20 history
+   kind=nei title='Blast Furnace' tab='Blast Furnace' runs=0 ready=0 index=1/1 power='MV · 120 EU/t · 1 A · 6.0 s' crafting=False batches=None available=False pic=yes
+   lines=['Total: 14,400 EU', 'Usage: 120 EU/t (MV)', 'Time: 6 seconds', 'Heat Capacity: 1,200 K (Cupronickel)']
+   inputs   1x Pyrite Dust; 3000L Oxygen
+   outputs  1x Roasted Iron Dust; 1x Ashes [1111]; 2000L Sulfur Dioxide
+#442 05:29:37 pin
+   kind=nei title='Blast Furnace' tab='Blast Furnace' runs=0 ready=0 index=1/1 power='MV · 120 EU/t · 1 A · 6.0 s' crafting=False batches=None available=False pic=yes
+   lines=['Total: 14,400 EU', 'Usage: 120 EU/t (MV)', 'Time: 6 seconds', 'Heat Capacity: 1,200 K (Cupronickel)']
+   inputs   1x Pyrite Dust; 3000L Oxygen
+   outputs  1x Roasted Iron Dust; 1x Ashes [1111]; 2000L Sulfur Dioxide
+#473 05:30:31 worklist
+   kind=queue title='NEI group 81' tab='NEI group 81' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#480 05:30:42 worklist
+   kind=recipe title='Shaped Crafting' tab='All' runs=7 ready=7 index=0/0 power=None crafting=True batches=0 available=True pic=yes
+   inputs   7x Hammer [reusable]; 14x Iron Ingot
+   outputs  7x Iron Plate
+   overall  4x Iron Ore; 2x Bronze Ingot; 14x Glass Tube; 28x 1x Copper Wire; 28x Steel Rod; 1008L Molten Redstone
+   blockers=['This container has no crafting grid. Open a crafting table, then press the worklist key.']
+   op machine='Bending Machine' runs=7 ready=5 status=None id=ab119190 outputs: 7x Bronze Plate
+   op machine='Macerator' runs=7 ready=3 status=None id=6ce16207 outputs: 14x Crushed Iron Ore
+   op machine='Shaped Crafting' runs=7 ready=7 status=None id=623ce56b outputs: 7x Iron Plate
+   op machine='Sifter' runs=7 ready=7 status=None id=9dc9c707 outputs: 42x Flint
+   op machine='Assembler' runs=7 ready=0 status=None id=9130aafb outputs: 14x Vacuum Tube
+#481 05:30:42 history
+   kind=nei title='Shaped Crafting' tab='Shaped Crafting' runs=0 ready=0 index=1/2 power=None crafting=False batches=None available=False pic=yes
+   inputs   1x Single Use Hard Hammer; 1x Iron Ingot; 1x Iron Ingot
+   outputs  1x Iron Plate
+#496 05:31:06 pin
+   kind=nei title='Shaped Crafting' tab='Shaped Crafting' runs=0 ready=0 index=1/2 power=None crafting=False batches=None available=False pic=yes
+   inputs   1x Hammer; 1x Iron Ingot; 1x Iron Ingot
+   outputs  1x Iron Plate
+#497 05:31:06 history
+   kind=nei title='Shaped Crafting' tab='Shaped Crafting' runs=0 ready=0 index=1/2 power=None crafting=False batches=None available=False pic=yes
+   inputs   1x Hammer; 1x Iron Ingot; 1x Iron Ingot
+   outputs  1x Iron Plate
+#516 05:31:41 history
+   kind=nei title='Sifter' tab='Sifter' runs=0 ready=0 index=1/2 power='LV · 16 EU/t · 1 A · 40.0 s' crafting=False batches=None available=False pic=yes
+   lines=['Total: 12,800 EU', 'Usage: 16 EU/t (LV)', 'Time: 40 seconds']
+   inputs   1x Purified Lapis Ore
+   outputs  1x Lapis Lazuli [100]; 1x Lapis Lazuli [400]; 1x Lapis Lazuli [1500]; 1x Lapis Lazuli [2000]; 1x Lapis Lazuli [4000]; 1x Lapis Dust [5000]
+#526 05:31:59 worklist
+   kind=queue title='NEI group 82' tab='NEI group 82' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  1x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=1 ready=0 status=None id=fff092f6 outputs: 1x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#531 05:32:07 worklist
+   kind=recipe title='Thermal Centrifuge' tab='Machines' runs=3 ready=0 index=0/0 power='LV · 48 EU/t · 2 A · 25.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Tin Dust (11.11%). Counts assume successful outputs; repeats may be needed.', 'LV · 48 EU/t · 2 A · 25.0 s']
+   inputs   3x Purified Iron Ore
+   outputs  3x Centrifuged Iron Ore; 3x Tin Dust [1111]
+   missing  3x Purified Iron Ore
+   overall  1x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=1 ready=0 status=None id=fff092f6 outputs: 1x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#532 05:32:07 history
+   kind=nei title='Thermal Centrifuge' tab='Thermal Centrifuge' runs=0 ready=0 index=3/5 power='LV · 48 EU/t · 2 A · 25.0 s' crafting=False batches=None available=False pic=yes
+   lines=['LV · 48 EU/t · 2 A · 25.0 s']
+   inputs   1x Purified Crushed Iron Ore
+   outputs  1x Centrifuged Iron Ore; 1x Tin Dust [1111]
+#537 05:32:15 pin
+   kind=recipe title='Thermal Centrifuge' tab='Machines' runs=3 ready=0 index=0/0 power='LV · 48 EU/t · 2 A · 25.0 s' crafting=False batches=None available=False pic=yes
+   lines=['Chance output: Tin Dust (11.11%). Counts assume successful outputs; repeats may be needed.', 'LV · 48 EU/t · 2 A · 25.0 s']
+   inputs   3x Purified Iron Ore
+   outputs  3x Centrifuged Iron Ore; 3x Tin Dust [1111]
+   missing  3x Purified Iron Ore
+#550 05:32:39 worklist
+   kind=queue title='NEI group 82' tab='NEI group 82' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  1x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=1 ready=0 status=None id=fff092f6 outputs: 1x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#553 05:32:43 worklist
+   kind=recipe title='Sifter' tab='Machines' runs=1 ready=0 index=0/0 power='LV · 16 EU/t · 1 A · 40.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Lapis Lazuli (1.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (4.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (15.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (20.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (40.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Dust (50.0%). Counts assume successful outputs; repeats may be needed.', 'LV · 16 EU/t · 1 A · 40.0 s']
+   inputs   1x Purified Lapis Ore
+   outputs  1x Lapis Dust [5000]; 5x Lapis Lazuli [1600]
+   missing  1x Purified Lapis Ore
+   overall  1x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=1 ready=0 status=None id=fff092f6 outputs: 1x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#554 05:32:43 history
+   kind=nei title='Sifter' tab='Sifter' runs=0 ready=0 index=1/2 power='LV · 16 EU/t · 1 A · 40.0 s' crafting=False batches=None available=False pic=yes
+   lines=['LV · 16 EU/t · 1 A · 40.0 s']
+   inputs   1x Purified Lapis Ore
+   outputs  1x Lapis Lazuli [100]; 1x Lapis Lazuli [400]; 1x Lapis Lazuli [1500]; 1x Lapis Lazuli [2000]; 1x Lapis Lazuli [4000]; 1x Lapis Dust [5000]
+#558 05:32:49 pin
+   kind=recipe title='Sifter' tab='Machines' runs=1 ready=0 index=0/0 power='LV · 16 EU/t · 1 A · 40.0 s' crafting=False batches=None available=False pic=yes
+   lines=['Chance output: Lapis Lazuli (1.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (4.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (15.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (20.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Lazuli (40.0%). Counts assume successful outputs; repeats may be needed.', 'Chance output: Lapis Dust (50.0%). Counts assume successful outputs; repeats may be needed.', 'LV · 16 EU/t · 1 A · 40.0 s']
+   inputs   1x Purified Lapis Ore
+   outputs  1x Lapis Dust [5000]; 5x Lapis Lazuli [1600]
+   missing  1x Purified Lapis Ore
+#586 05:33:44 worklist
+   kind=queue title='NEI group 82' tab='NEI group 82' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  1x Purified Lapis Ore; 3x Purified Iron Ore
+   op machine='Sifter' runs=15 ready=15 status=None id=f02abfc7 outputs: 15x Ruby
+   op machine='Sifter' runs=1 ready=0 status=None id=fff092f6 outputs: 1x Lapis Dust
+   op machine='Thermal Centrifuge' runs=3 ready=0 status=None id=322141ae outputs: 3x Centrifuged Iron Ore
+#701 05:43:25 worklist
+   kind=queue title='NEI group 83' tab='NEI group 83' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  7x Phosphorus doped Monocrystalline Silicon Boule; 2100L Water; 7x Iron Ingot; 28x Coal
+   op machine='Bricked Blast Furnace' runs=7 ready=0 status=None id=1adf2916 outputs: 7x Steel Ingot
+   op machine='Cutting Machine' runs=7 ready=0 status=None id=da695565 outputs: 224x Phosphorus doped Wafer
+#724 05:43:46 worklist
+   kind=recipe title='Bricked Blast Furnace' tab='Machines' runs=7 ready=0 index=0/0 power='ULV · 0 EU/t · 1 A · 360.0 s' crafting=False batches=None available=True pic=yes
+   lines=['Chance output: Dark Ashes (44.44%). Counts assume successful outputs; repeats may be needed.', 'ULV · 0 EU/t · 1 A · 360.0 s']
+   inputs   7x Iron Ingot; 28x Coal
+   outputs  7x Steel Ingot; 7x Dark Ashes [4444]
+   missing  7x Iron Ingot; 28x Coal
+   overall  7x Phosphorus doped Monocrystalline Silicon Boule; 2100L Water; 7x Iron Ingot; 28x Coal
+   op machine='Bricked Blast Furnace' runs=7 ready=0 status=None id=1adf2916 outputs: 7x Steel Ingot
+   op machine='Cutting Machine' runs=7 ready=0 status=None id=da695565 outputs: 224x Phosphorus doped Wafer
+#725 05:43:46 history
+   kind=nei title='Bricked Blast Furnace' tab='Bricked Blast Furnace' runs=0 ready=0 index=10/43 power='ULV · 0 EU/t · 1 A · 360.0 s' crafting=False batches=None available=False pic=yes
+   lines=['ULV · 0 EU/t · 1 A · 360.0 s']
+   inputs   1x Iron Ingot; 4x Coal
+   outputs  1x Steel Ingot; 1x Dark Ashes [4444]
+#742 05:44:17 worklist
+   kind=queue title='NEI group 83' tab='NEI group 83' runs=0 ready=0 index=0/0 power=None crafting=False batches=None available=False pic=no
+   missing  7x Phosphorus doped Monocrystalline Silicon Boule; 2100L Water; 7x Iron Ingot; 28x Coal
+   op machine='Bricked Blast Furnace' runs=7 ready=0 status=None id=1adf2916 outputs: 7x Steel Ingot
+   op machine='Cutting Machine' runs=7 ready=0 status=None id=da695565 outputs: 224x Phosphorus doped Wafer
+#745 05:44:21 worklist
+   kind=recipe title='Cutting Machine' tab='Machines' runs=7 ready=0 index=0/0 power='MV · 120 EU/t · 1 A · 80.0 s' crafting=False batches=None available=True pic=yes
+   lines=['MV · 120 EU/t · 1 A · 80.0 s']
+   inputs   7x Phosphorus doped Monocrystalline Silicon Boule; 2100L Water
+   outputs  224x Phosphorus doped Wafer; 56x Silicon Solar Grade (Poly SI) Dust
+   missing  7x Phosphorus doped Monocrystalline Silicon Boule; 2100L Water
+   overall  7x Phosphorus doped Monocrystalline Silicon Boule; 2100L Water; 7x Iron Ingot; 28x Coal
+   op machine='Bricked Blast Furnace' runs=7 ready=0 status=None id=1adf2916 outputs: 7x Steel Ingot
+   op machine='Cutting Machine' runs=7 ready=0 status=None id=da695565 outputs: 224x Phosphorus doped Wafer
+#746 05:44:21 history
+   kind=nei title='Cutting Machine' tab='Cutting Machine' runs=0 ready=0 index=2/3 power='MV · 120 EU/t · 1 A · 80.0 s' crafting=False batches=None available=False pic=yes
+   lines=['MV · 120 EU/t · 1 A · 80.0 s']
+   inputs   1x Phosphorus doped Monocrystalline Silicon Boule; 300L Water
+   outputs  32x Phosphorus doped Wafer; 8x Silicon Solar Grade (Poly SI) Dust
+#771 05:45:08 history
+   kind=nei title='Cutting Machine' tab='Cutting Machine' runs=0 ready=0 index=2/3 power='MV · 120 EU/t · 1 A · 80.0 s' crafting=False batches=None available=False pic=yes
+   lines=['Total: 192,000 EU', 'Usage: 120 EU/t (MV)', 'Time: 80 seconds', 'Needs Cleanroom']
+   inputs   1x Phosphorus doped Monocrystalline Silicon Boule; 300L Water
+   outputs  32x Phosphorus doped Wafer; 8x Silicon Solar Grade (Poly SI) Dust
+#775 05:45:14 pin
+   kind=nei title='Cutting Machine' tab='Cutting Machine' runs=0 ready=0 index=2/3 power='MV · 120 EU/t · 1 A · 80.0 s' crafting=False batches=None available=False pic=yes
+   lines=['Total: 192,000 EU', 'Usage: 120 EU/t (MV)', 'Time: 80 seconds', 'Needs Cleanroom']
+   inputs   1x Phosphorus doped Monocrystalline Silicon Boule; 300L Water
+   outputs  32x Phosphorus doped Wafer; 8x Silicon Solar Grade (Poly SI) Dust

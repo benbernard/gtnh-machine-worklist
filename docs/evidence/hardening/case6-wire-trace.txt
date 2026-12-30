@@ -1,0 +1,41 @@
+  04:34:01.234 worklist kind=queue title='NEI group 75' visit=7 selection=0 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=1
+  04:34:01.340 picture ["239002a5f5b94-3","iVBORw0KGgoAAAANSUhE
+  04:34:01.445 picture ["239002a5f5b94-4","iVBORw0KGgoAAAANSUhE
+  04:34:01.551 picture ["239002a5f5b94-5","iVBORw0KGgoAAAANSUhE
+  04:34:01.654 picture ["239002a5f5b94-6","iVBORw0KGgoAAAANSUhE
+  04:34:01.656 worklist kind=queue title='NEI group 75' visit=7 selection=0 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:34:39.159 worklist kind=recipe title='Assembler' visit=7 selection=1 recipeId=9130aafb outputs=1 picture=yes available=True ops=6 ops_with_picture=5
+  04:34:39.159 history ('Assembler', 'picture')
+  04:34:49.204 worklist kind=queue title='NEI group 75' visit=7 selection=1 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:34:57.740 worklist kind=recipe title='Blast Furnace' visit=7 selection=2 recipeId=07e86019 outputs=2 picture=yes available=True ops=6 ops_with_picture=5
+  04:34:57.740 history ('Blast Furnace', 'picture')
+  04:35:06.884 worklist kind=queue title='NEI group 75' visit=7 selection=2 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:35:21.632 worklist kind=recipe title='Macerator' visit=7 selection=3 recipeId=6ce16207 outputs=3 picture=yes available=True ops=6 ops_with_picture=5
+  04:35:21.632 history ('Macerator', 'picture')
+  04:35:31.677 worklist kind=queue title='NEI group 75' visit=7 selection=3 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:35:45.028 worklist kind=queue title='NEI group 75' visit=8 selection=0 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:35:56.273 worklist kind=recipe title='Unavailable recipe' visit=8 selection=1 recipeId=303835fb outputs=1 picture=no available=False ops=6 ops_with_picture=5
+  04:35:56.273 history ('Unavailable recipe', 'text')
+  04:36:20.273 worklist kind=queue title='NEI group 75' visit=8 selection=1 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:36:26.393 worklist kind=recipe title='Assembler' visit=8 selection=2 recipeId=9130aafb outputs=1 picture=yes available=True ops=6 ops_with_picture=5
+  04:36:26.396 history ('Assembler', 'picture')
+  04:36:54.812 worklist kind=queue title='NEI group 75' visit=8 selection=2 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:37:58.348 worklist kind=recipe title='Assembler' visit=8 selection=3 recipeId=9130aafb outputs=1 picture=yes available=True ops=6 ops_with_picture=5
+  04:38:11.394 worklist kind=queue title='NEI group 75' visit=8 selection=3 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:38:15.508 worklist kind=recipe title='Assembler' visit=8 selection=4 recipeId=9130aafb outputs=1 picture=yes available=True ops=6 ops_with_picture=5
+  04:38:25.551 worklist kind=queue title='NEI group 75' visit=8 selection=4 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:38:34.080 worklist kind=recipe title='Blast Furnace' visit=8 selection=5 recipeId=07e86019 outputs=2 picture=yes available=True ops=6 ops_with_picture=5
+  04:38:34.083 history ('Blast Furnace', 'picture')
+  04:38:43.422 worklist kind=queue title='NEI group 75' visit=8 selection=5 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:38:58.076 worklist kind=recipe title='Macerator' visit=8 selection=6 recipeId=6ce16207 outputs=3 picture=yes available=True ops=6 ops_with_picture=5
+  04:38:58.077 history ('Macerator', 'picture')
+  04:39:08.021 worklist kind=queue title='NEI group 75' visit=8 selection=6 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:39:21.468 worklist kind=queue title='NEI group 75' visit=9 selection=0 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:39:32.720 worklist kind=recipe title='Unavailable recipe' visit=9 selection=1 recipeId=303835fb outputs=1 picture=no available=False ops=6 ops_with_picture=5
+  04:39:32.721 history ('Unavailable recipe', 'text')
+  04:39:56.724 worklist kind=queue title='NEI group 75' visit=9 selection=1 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:40:02.845 worklist kind=recipe title='Assembler' visit=9 selection=2 recipeId=9130aafb outputs=1 picture=yes available=True ops=6 ops_with_picture=5
+  04:40:02.846 history ('Assembler', 'picture')
+  04:40:31.362 worklist kind=queue title='NEI group 75' visit=9 selection=2 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5
+  04:40:39.997 worklist kind=recipe title='Assembler' visit=9 selection=3 recipeId=9130aafb outputs=1 picture=yes available=True ops=6 ops_with_picture=5
+  04:40:53.055 worklist kind=queue title='NEI group 75' visit=9 selection=3 recipeId=None outputs=0 picture=no available=False ops=6 ops_with_picture=5

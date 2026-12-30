@@ -146,6 +146,21 @@ final class DisplayIcons {
         return taken;
     }
 
+    /**
+     * The item was blended onto a transparent buffer with the game's usual functions (source alpha for colour, one for
+     * alpha), so a translucent pixel comes back with its colour already multiplied by its alpha. The display expects
+     * straight colour and multiplies again: oxygen, at a quarter, was drawn almost black.
+     */
+    static byte[] straight(byte[] rgba) {
+        for (int i = 0; i + 3 < rgba.length; i += 4) {
+            int alpha = rgba[i + 3] & 0xff;
+            if (alpha == 0 || alpha == 255) continue;
+            for (int c = i; c < i + 3; c++)
+                rgba[c] = (byte) Math.min(255, ((rgba[c] & 0xff) * 255 + alpha / 2) / alpha);
+        }
+        return rgba;
+    }
+
     static boolean render(DisplayLink link) {
         Map<String, ItemStack> line = pending.isEmpty() ? later : pending;
         if (line.isEmpty() || failed || !link.iconReady() || !OpenGlHelper.isFramebufferEnabled()) return false;
@@ -185,7 +200,7 @@ final class DisplayIcons {
             GL11.glReadPixels(0, 0, SIZE, SIZE, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, buffer);
             byte[] rgba = new byte[buffer.capacity()];
             buffer.get(rgba);
-            link.icon(key, rgba);
+            link.icon(key, straight(rgba));
         } catch (Throwable unavailable) {
             failed = true;
             reset();

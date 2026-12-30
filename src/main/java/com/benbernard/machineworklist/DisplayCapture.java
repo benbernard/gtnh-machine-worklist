@@ -42,6 +42,7 @@ public final class DisplayCapture {
     private static int sampled;
     private static ItemStack hovered, lastStack;
     private static boolean drawn, active;
+    private static int linked;
     private static RecipeHandlerRef recipe;
     private static final RecipeVisit visit = new RecipeVisit();
     private static int firstVisible;
@@ -154,6 +155,11 @@ public final class DisplayCapture {
 
     private static void sample() {
         boolean online = link.connected();
+        int session = link.session();
+        // The display went and came back between two ticks, as when this thread stalls while Sync restarts.
+        // It holds nothing of what was sent before, although the link never looked down from here.
+        boolean again = online && active && session != linked;
+        linked = session;
         if (!online && !active && (world == null || world == Minecraft.getMinecraft().theWorld)) return;
         Minecraft mc = Minecraft.getMinecraft();
         boolean changed = world != mc.theWorld;
@@ -165,7 +171,7 @@ public final class DisplayCapture {
             lastStack = null;
             world = online ? mc.theWorld : null;
         }
-        if (!online || !active || changed) {
+        if (!online || !active || changed || again) {
             target = null;
             hovered = null;
             recipe = null;

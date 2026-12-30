@@ -62,7 +62,14 @@ final class DisplaySnapshot {
         final boolean fluid;
         boolean reusable;
         int chance = 10000;
+        /**
+         * Ten-thousandths of one item that a run gives on average, when several slots hold the item with a chance.
+         * The mean of their chances is then no chance of anything, so the display writes this instead.
+         */
+        Long each;
         Integer circuit;
+        /** What the row was made from. Not sent. */
+        transient ItemStack source;
 
         Row(String key, long amount, boolean fluid, boolean reusable) {
             this.key = key;
@@ -220,6 +227,7 @@ final class DisplaySnapshot {
             DisplayIcons.request(key, stack);
         }
         Row row = new Row(key, amount, fluid, reusable);
+        row.source = stack;
         if (reusable && VirtualInputs.isProgrammedCircuit(stack)) row.circuit = StackGuard.damage(stack);
         return row;
     }
@@ -232,14 +240,11 @@ final class DisplaySnapshot {
         boolean perRun) {
         for (BookmarkItem item : materials) {
             boolean reusable = item.factor == 0 || (step != null && step.reusableInputs.contains(item));
-            rows.add(
-                row(
-                    item.itemStack,
-                    perRun ? item.factor : item.amount,
-                    liquid(item.itemStack) != null,
-                    reusable,
-                    gui,
-                    null));
+            // One tool serves every run, so its total is what one run holds, as the readiness count has it.
+            long amount = perRun || reusable && item.factor > 0 ? item.factor : item.amount;
+            // The bookmark's fluid stack holds the whole need. One run of it is described by its own stack.
+            ItemStack stack = FluidCells.sized(item.itemStack, amount);
+            rows.add(row(stack, amount, liquid(stack) != null, reusable, gui, null));
         }
     }
 
@@ -277,13 +282,46 @@ final class DisplaySnapshot {
         if (ref == null) return null;
         machine(ref);
         for (Coproduct extra : StackGuard.read(null, () -> coproducts(ref, step.outputs), new ArrayList<Coproduct>())) {
-            Row row = row(extra.stack, extra.amount * step.runs, extra.liquid, false, gui, ref);
+            long total = extra.amount * step.runs;
+            // The handler's fluid stack holds one run. The icon beside a total carries the total.
+            Row row = row(
+                extra.liquid ? FluidCells.sized(extra.stack, total) : extra.stack,
+                total,
+                extra.liquid,
+                false,
+                gui,
+                ref);
             row.chance = extra.chance();
+            if (extra.each() > 0) row.each = extra.each();
             outputs.add(row);
         }
-        Map<String, Integer> odds = StackGuard.read(null, () -> chances(ref), java.util.Collections.emptyMap());
-        for (Row total : outputs) total.chance = odds.getOrDefault(total.key, total.chance);
+        chance(outputs, StackGuard.read(null, () -> yields(ref), java.util.Collections.emptyMap()));
         return ref;
+    }
+
+    private static void chance(List<Row> rows, Map<String, Yield> yields) {
+        for (Row total : rows) {
+            Yield found = yields.get(total.key);
+            if (found == null) continue;
+            total.chance = found.chance();
+            if (found.each() > 0) total.each = found.each();
+        }
+    }
+
+    /**
+     * Chances for a list that is pinned as it stands. The followed list gets them from its recipes' own pages in
+     * {@link #detail}; a pin has none to copy from.
+     */
+    void chances(List<WorklistPlan.Step> steps) {
+        for (int i = 0; i < operations.size() && i < steps.size() && i < DETAILED; i++) {
+            WorklistPlan.Step step = steps.get(i);
+            List<Row> listed = operations.get(i).outputs;
+            if (step.recipeAvailable) StackGuard.read(null, () -> {
+                RecipeHandlerRef ref = RecipeHandlerRef.of(step.id);
+                if (ref != null) chance(listed, yields(ref));
+                return null;
+            }, null);
+        }
     }
 
     Long groupVisit;
@@ -320,6 +358,12 @@ final class DisplaySnapshot {
             } finally {
                 DisplayIcons.background = false;
             }
+            // The list row is the same product as on the recipe's own page, so it carries the same chance.
+            if (operation.recipe != null) for (Row listed : operation.outputs)
+                for (Row total : operation.recipe.outputs) if (total.key.equals(listed.key)) {
+                    listed.chance = total.chance;
+                    listed.each = total.each;
+                }
         }
         if (selected != null) recipeId = StackGuard.read(null, () -> id(selected), null);
     }
@@ -495,7 +539,8 @@ final class DisplaySnapshot {
                     .invoke(map));
             int tier = 0;
             while (tier < tiers.length - 1 && Math.abs((long) eu) > amps * (8L << (tier * 2))) tier++;
-            power = tiers[tier] + " · " + eu + " EU/t · " + amps + " A · " + (ticks / 20.0) + " s";
+            // A machine without power, such as the Bricked Blast Furnace, has only a time.
+            power = (eu == 0 ? "" : tiers[tier] + " · " + eu + " EU/t · " + amps + " A · ") + (ticks / 20.0) + " s";
             lines.add(power);
         } catch (Throwable unsupported) {
             // Non-GregTech handlers have no shared power fields.
@@ -530,13 +575,37 @@ final class DisplaySnapshot {
         RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(step.id), null);
         if (ref != null) {
             DisplaySnapshot page = nei(ref, java.util.Collections.emptyList(), gui);
-            if (!page.outputs.isEmpty()) return page;
+            if (!page.outputs.isEmpty()) {
+                StackGuard.read(null, () -> page.planned(step), null);
+                return page;
+            }
         }
         DisplaySnapshot page = new DisplaySnapshot("recipe", step.machine);
         page.lines.addAll(step.notes);
         page.materials(page.inputs, step.inputs, step, gui, true);
         page.materials(page.outputs, step.outputs, null, gui, true);
         return page;
+    }
+
+    /**
+     * The handler lists its slots in its own order and knows nothing of the plan. The page is titled by its first
+     * output, so the planned product goes first, and a tool the plan keeps is marked as on the Worklist page.
+     */
+    private Object planned(WorklistPlan.Step step) {
+        for (Row row : inputs) if (!row.reusable && !row.fluid && row.source != null) {
+            BookmarkItem held = BookmarkItem.of(0, row.source);
+            for (BookmarkItem tool : step.reusableInputs)
+                if (WorklistPlan.matchesInput(tool, held)) row.reusable = true;
+        }
+        if (step.outputs.isEmpty()) return null;
+        BookmarkItem product = step.outputs.get(0);
+        for (int i = 0; i < outputs.size(); i++) {
+            Row row = outputs.get(i);
+            if (row.source == null || !WorklistPlan.matchesInput(BookmarkItem.of(0, row.source), product)) continue;
+            if (i > 0) outputs.add(0, outputs.remove(i));
+            break;
+        }
+        return null;
     }
 
     static DisplaySnapshot nei(RecipeHandlerRef ref, List<String> text, GuiContainer gui) {
@@ -635,6 +704,7 @@ final class DisplaySnapshot {
         final boolean liquid;
         long amount;
         private long weighted;
+        private int slots;
 
         Coproduct(ItemStack stack, boolean liquid) {
             this.stack = stack;
@@ -644,6 +714,28 @@ final class DisplaySnapshot {
         /** Ten-thousandths, averaged over the slots that hold this item. */
         int chance() {
             return (int) Math.max(1, weighted / amount);
+        }
+
+        /** Ten-thousandths of an item per run when several slots hold it with a chance, else 0. */
+        long each() {
+            return slots > 1 && weighted < amount * 10000 ? weighted : 0;
+        }
+    }
+
+    /** What one run gives of one item, over every slot of the handler that holds it. */
+    static final class Yield {
+
+        private long amount, weighted;
+        private int slots;
+
+        /** Ten-thousandths, averaged over the slots. It gives the right total, and is one slot's own chance. */
+        int chance() {
+            return (int) Math.max(1, weighted / amount);
+        }
+
+        /** Ten-thousandths of an item per run when several slots hold it, else 0. */
+        long each() {
+            return slots > 1 ? weighted : 0;
         }
     }
 
@@ -660,25 +752,24 @@ final class DisplaySnapshot {
             Coproduct extra = found.computeIfAbsent(key(p.item), unseen -> new Coproduct(p.item, slot.liquid));
             extra.amount += slot.amount;
             extra.weighted += slot.amount * slot.chance;
+            extra.slots++;
         }
         return new ArrayList<>(found.values());
     }
 
-    /** Average chance in ten-thousandths by item key, for outputs the handler does not guarantee. */
-    static Map<String, Integer> chances(RecipeHandlerRef ref) {
-        Map<String, long[]> sums = new LinkedHashMap<>();
+    /** By item key, the outputs the handler does not guarantee. */
+    static Map<String, Yield> yields(RecipeHandlerRef ref) {
+        Map<String, Yield> sums = new LinkedHashMap<>();
         for (PositionedStack p : produced(ref)) if (p != null && p.item != null) {
             Reading slot = new Reading(p);
-            long[] sum = sums.computeIfAbsent(key(p.item), unseen -> new long[2]);
-            sum[0] += slot.amount;
-            sum[1] += slot.amount * slot.chance;
+            Yield sum = sums.computeIfAbsent(key(p.item), unseen -> new Yield());
+            sum.amount += slot.amount;
+            sum.weighted += slot.amount * slot.chance;
+            sum.slots++;
         }
-        Map<String, Integer> odds = new LinkedHashMap<>();
-        sums.forEach(
-            (item, sum) -> {
-                if (sum[0] > 0 && sum[1] < sum[0] * 10000) odds.put(item, (int) Math.max(1, sum[1] / sum[0]));
-            });
-        return odds;
+        sums.values()
+            .removeIf(sum -> sum.amount <= 0 || sum.weighted >= sum.amount * 10000);
+        return sums;
     }
 
     private void position(List<Row> rows, PositionedStack p, GuiContainer gui, RecipeHandlerRef ref, boolean output) {

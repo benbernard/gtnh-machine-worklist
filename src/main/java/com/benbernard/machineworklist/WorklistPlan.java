@@ -609,12 +609,18 @@ public final class WorklistPlan {
             if (existing == null) shortages.put(key, input.copyWithAmount(missing));
             else existing.amount = Math.addExact(existing.amount, missing);
         }
+        // A fluid's icon and details show the amount its stack holds: what is missing, not the whole need.
+        for (BookmarkItem shortage : shortages.values())
+            shortage.itemStack = FluidCells.sized(shortage.itemStack, shortage.amount);
         return new ArrayList<>(shortages.values());
     }
 
     private static void recordUnresolvedInput(BookmarkItem input, long missing, Map<RecipeId, Step> steps) {
         Step step = steps.get(input.recipeId);
-        if (step != null) step.unresolvedInputs.add(input.copyWithAmount(missing));
+        if (step == null) return;
+        BookmarkItem unresolved = input.copyWithAmount(missing);
+        unresolved.itemStack = FluidCells.sized(unresolved.itemStack, missing);
+        step.unresolvedInputs.add(unresolved);
     }
 
     static boolean matchesInput(BookmarkItem requirement, BookmarkItem supply) {
@@ -667,7 +673,7 @@ public final class WorklistPlan {
                 if (chance > 0 && chance < 10000) notes.add(
                     "Chance output: " + StackGuard.name(stack.item)
                         + " ("
-                        + (chance / 100.0)
+                        + (chance % 100 == 0 ? Integer.toString(chance / 100) : Double.toString(chance / 100.0))
                         + "%). Counts assume successful outputs; repeats may be needed.");
             } catch (Throwable unavailable) {
                 notes.add("Output probability unavailable; check this recipe in NEI.");

@@ -92,6 +92,15 @@ final class DisplayLink implements Runnable {
 
     private volatile boolean connected;
     private volatile boolean closed;
+    // Counts the connections made. A drop and a reconnect can both fall between two client ticks.
+    private volatile int session;
+    /** The display closes a connection on a longer line, so sending one would only repeat the reconnect. */
+    static final int LINE_LIMIT = 4 * 1024 * 1024;
+    /**
+     * Milliseconds to stay away after an Error, doubling to five minutes while it repeats. The page that caused
+     * it is still the one to show, and running out of memory three times a second would stall the game.
+     */
+    static volatile int errorRest = 30_000;
 
     DisplayLink(Path endpoint, BooleanSupplier enabled) {
         this.endpoint = endpoint;
@@ -106,6 +115,11 @@ final class DisplayLink implements Runnable {
 
     boolean connected() {
         return connected;
+    }
+
+    /** Changes with every new connection. The receiver behind a new one holds no icons or pictures. */
+    int session() {
+        return session;
     }
 
     void close() {
@@ -123,7 +137,9 @@ final class DisplayLink implements Runnable {
     @Override
     public void run() {
         int delay = 250;
+        int rest = 0;
         while (!closed) {
+            boolean failed = false;
             try {
                 if (enabled.getAsBoolean() && Files.isRegularFile(endpoint)) {
                     String[] parts = new String(Files.readAllBytes(endpoint), StandardCharsets.UTF_8).trim()
@@ -140,6 +156,7 @@ final class DisplayLink implements Runnable {
                             OutputStream out = socket.getOutputStream();
                             exchange(out, response, "1 " + parts[2]);
                             delay = 250;
+                            session++;
                             connected = true;
                             pump(out, response);
                         }
@@ -149,6 +166,12 @@ final class DisplayLink implements Runnable {
                 // Includes a stale discovery file after a crash, and older peers declining the hello.
             } catch (InterruptedException stop) {
                 return;
+            } catch (Throwable broken) {
+                // An Error, such as no memory for one very large page. Without this the thread ended and the
+                // display stayed dark until the game was restarted.
+                StackGuard.failedOnce("display link", broken);
+                failed = true;
+                rest = Math.min(300_000, rest == 0 ? errorRest : rest * 2);
             } finally {
                 connected = false;
                 live.set(null);
@@ -157,8 +180,10 @@ final class DisplayLink implements Runnable {
                 pictures.clear();
                 pendingIcon.set(null);
             }
+            // A pass that ended any other way shows the Error is over.
+            if (!failed) rest = 0;
             try {
-                Thread.sleep(delay);
+                Thread.sleep(Math.max(delay, rest));
             } catch (InterruptedException stop) {
                 return;
             }
@@ -180,26 +205,33 @@ final class DisplayLink implements Runnable {
             for (Picture shot; (shot = pictures.pollFirst()) != null;) {
                 String encoded = java.util.Base64.getEncoder()
                     .encodeToString(Png.encode(shot.width, shot.height, shot.rgba));
-                if (encoded.length() < 4 * 1024 * 1024 - 256)
+                if (encoded.length() < LINE_LIMIT - 256)
                     exchange(out, response, "picture " + gson.toJson(java.util.Arrays.asList(shot.id, encoded)));
             }
             String json = next == null ? null : gson.toJson(next.live);
             if (json != null && !json.equals(previous)) {
-                exchange(out, response, "live " + json);
+                // Only a hovered chain of thousands of items could be this long. The display keeps the last frame.
+                if (fits("live " + json)) exchange(out, response, "live " + json);
                 previous = json;
                 heartbeat = System.nanoTime();
             }
             // The detached plan is shared by successive ticks. Serialize only on a new selection or reconnect.
             if (next != null && next.worklist != shown) {
                 shown = next.worklist;
-                exchange(out, response, "worklist " + (shown == null ? "{}" : gson.toJson(shown)));
+                String page = "worklist " + (shown == null ? "{}" : gson.toJson(shown));
+                // A page the display would refuse is replaced by an empty one, so the last group does not stay.
+                exchange(out, response, fits(page) ? page : "worklist {}");
             }
-            if (pin != null) exchange(out, response, "pin " + gson.toJson(pin));
+            if (pin != null) {
+                String line = "pin " + gson.toJson(pin);
+                if (fits(line)) exchange(out, response, line);
+            }
             for (Object entry : events) {
                 boolean control = entry instanceof String value && !"older".equals(value)
                     && !"newer".equals(value)
                     && !"newest".equals(value);
-                exchange(out, response, (control ? "control " : "history ") + gson.toJson(entry));
+                String line = (control ? "control " : "history ") + gson.toJson(entry);
+                if (fits(line)) exchange(out, response, line);
             }
             if (System.nanoTime() - heartbeat > 2_000_000_000L) {
                 exchange(out, response, "ping");
@@ -216,6 +248,17 @@ final class DisplayLink implements Runnable {
                             .encodeToString(icon.rgba))));
             Thread.sleep(100);
         }
+    }
+
+    /** Whether the line, with its line feed, is one the display accepts. Reported once when it is not. */
+    static boolean fits(String message) {
+        // Three bytes at most for each char in UTF-8, so a short line needs no count.
+        if (message.length() < LINE_LIMIT / 3) return true;
+        if (message.getBytes(StandardCharsets.UTF_8).length < LINE_LIMIT) return true;
+        StackGuard.failedOnce(
+            "display line over 4 MiB: " + message.substring(0, message.indexOf(' ')),
+            new IOException("too long"));
+        return false;
     }
 
     private static void exchange(OutputStream out, BufferedReader response, String message) throws IOException {

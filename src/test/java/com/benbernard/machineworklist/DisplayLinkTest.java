@@ -232,6 +232,156 @@ public class DisplayLinkTest {
         }
     }
 
+    @Test(timeout = 20000)
+    public void everyConnectionIsCountedAndAnErrorOrAnOversizePageDoesNotEndTheLink() throws Exception {
+        Path endpoint = directory.getRoot()
+            .toPath()
+            .resolve("display");
+        // The first look at the option fails as a provider out of stack or memory would.
+        java.util.concurrent.atomic.AtomicInteger asked = new java.util.concurrent.atomic.AtomicInteger();
+        DisplayLink link = new DisplayLink(endpoint, () -> {
+            if (asked.getAndIncrement() == 0) throw new StackOverflowError();
+            return true;
+        });
+        assertEquals(0, link.session());
+        // The wait after an Error has its own test.
+        int usual = DisplayLink.errorRest;
+        DisplayLink.errorRest = 100;
+        try (ServerSocket listener = listen()) {
+            announce(endpoint, listener, "first");
+            link.start();
+            try (Socket client = listener.accept()) {
+                client.setSoTimeout(4000);
+                BufferedReader in = reader(client);
+                PrintWriter out = new PrintWriter(client.getOutputStream(), true);
+                assertEquals("1 first", in.readLine());
+                out.println("ok");
+                while (!link.connected()) Thread.sleep(5);
+                assertEquals(1, link.session());
+                // One page longer than the display accepts. Sending it would close the connection every time.
+                char[] filler = new char[DisplayLink.LINE_LIMIT];
+                Arrays.fill(filler, 'x');
+                link.update(Collections.singletonMap("x", 1), new String(filler));
+                link.freeze(new String(filler));
+                link.history(new String(filler));
+                link.history("older");
+                assertEquals("live {\"x\":1}", in.readLine());
+                out.println("ok");
+                assertEquals("worklist {}", in.readLine());
+                out.println("ok");
+                assertEquals("history \"older\"", in.readLine());
+                out.println("ok");
+            }
+            // The display restarts. A client tick that stalled through it still sees another connection.
+            try (Socket client = listener.accept()) {
+                client.setSoTimeout(4000);
+                BufferedReader in = reader(client);
+                assertEquals("1 first", in.readLine());
+                new PrintWriter(client.getOutputStream(), true).println("ok");
+                while (link.session() < 2) Thread.sleep(5);
+                assertEquals(2, link.session());
+            }
+        } finally {
+            DisplayLink.errorRest = usual;
+            link.close();
+        }
+        assertTrue(DisplayLink.fits("worklist {}"));
+        // Multi-byte text counts in bytes, as the display counts it.
+        char[] wide = new char[DisplayLink.LINE_LIMIT / 3];
+        Arrays.fill(wide, '\u00a7');
+        assertTrue(DisplayLink.fits(new String(wide)));
+        Arrays.fill(wide, '\u2665');
+        assertFalse(DisplayLink.fits("pin " + new String(wide)));
+    }
+
+    /** A page that cannot be written: the Error comes from inside the serializer, as running out of memory does. */
+    static final class Unwritable extends java.util.AbstractList<Object> {
+
+        @Override
+        public java.util.Iterator<Object> iterator() {
+            throw new OutOfMemoryError("test");
+        }
+
+        @Override
+        public Object get(int index) {
+            throw new OutOfMemoryError("test");
+        }
+
+        @Override
+        public int size() {
+            return 1;
+        }
+    }
+
+    /** Accepts the link, answers its greeting and its live frame, and returns when the link has gone again. */
+    private static long untilTheErrorEndsIt(ServerSocket listener, DisplayLink link, int round) throws Exception {
+        try (Socket client = listener.accept()) {
+            client.setSoTimeout(8000);
+            BufferedReader in = reader(client);
+            PrintWriter out = new PrintWriter(client.getOutputStream(), true);
+            assertEquals("1 first", in.readLine());
+            out.println("ok");
+            while (!link.connected()) Thread.sleep(5);
+            // The game hands the same page over again on every tick after a reconnect.
+            link.update(Collections.singletonMap("x", round), new Unwritable());
+            assertEquals("live {\"x\":" + round + "}", in.readLine());
+            out.println("ok");
+            assertNull(in.readLine());
+            return System.nanoTime();
+        }
+    }
+
+    @Test(timeout = 30000)
+    public void anErrorFromAPageKeepsTheLinkAwayLongerEachTimeItReturns() throws Exception {
+        Path endpoint = directory.getRoot()
+            .toPath()
+            .resolve("display");
+        int usual = DisplayLink.errorRest;
+        DisplayLink.errorRest = 1000;
+        DisplayLink link = new DisplayLink(endpoint, () -> true);
+        try (ServerSocket listener = listen()) {
+            announce(endpoint, listener, "first");
+            link.start();
+            long gone = untilTheErrorEndsIt(listener, link, 0);
+            long second = untilTheErrorEndsIt(listener, link, 1);
+            // The second connection was accepted inside that call, one rest after the first Error.
+            long third;
+            try (Socket client = listener.accept()) {
+                third = System.nanoTime();
+                // This one ends as an ordinary drop, which ends the long wait.
+                client.setSoTimeout(8000);
+                assertEquals("1 first", reader(client).readLine());
+            }
+            long dropped = System.nanoTime();
+            try (Socket client = listener.accept()) {
+                long fourth = System.nanoTime();
+                assertTrue("two Errors in " + (second - gone) / 1_000_000, second - gone >= 900_000_000L);
+                assertTrue("second rest " + (third - second) / 1_000_000, third - second >= 1_900_000_000L);
+                assertTrue("after a drop " + (fourth - dropped) / 1_000_000, fourth - dropped < 1_800_000_000L);
+            }
+        } finally {
+            DisplayLink.errorRest = usual;
+            link.close();
+        }
+    }
+
+    @Test
+    public void translucentIconPixelsAreSentWithStraightColour() {
+        // Oxygen: teal at a quarter, blended onto a transparent buffer. Beside it an opaque and an empty pixel.
+        byte[] read = { 1, 24, 33, 64, (byte) 200, 100, 50, (byte) 255, 9, 9, 9, 0, (byte) 250, (byte) 250, 0,
+            (byte) 128 };
+        byte[] sent = DisplayIcons.straight(read.clone());
+        assertArrayEquals(new int[] { 4, 96, 131, 64 }, unsigned(sent, 0));
+        assertArrayEquals(new int[] { 200, 100, 50, 255 }, unsigned(sent, 4));
+        assertArrayEquals(new int[] { 9, 9, 9, 0 }, unsigned(sent, 8));
+        // A colour brighter than its alpha allows, from an additive pass, stops at white.
+        assertArrayEquals(new int[] { 255, 255, 0, 128 }, unsigned(sent, 12));
+    }
+
+    private static int[] unsigned(byte[] pixels, int at) {
+        return new int[] { pixels[at] & 0xff, pixels[at + 1] & 0xff, pixels[at + 2] & 0xff, pixels[at + 3] & 0xff };
+    }
+
     private static ServerSocket listen() throws Exception {
         ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
         socket.setSoTimeout(6000);
