@@ -37,7 +37,7 @@ The mod's code did not change for these ideas.
 | `after-idea8-8`, `-9`, `-10` | Compressed Steel Plate chosen in the game while the display shows it, then Back to queue: the same position |
 | `after-idea8-11`, `-12`, `-13` | Entropy Crystal Cluster opened by a tap, the first four entries removed, List: it is where it was. The removal was made in the display host on the game's page, standing in for a stock change |
 
-`after-idea8-1` to `-7` were taken before a last change to one rule: an entry
+`after-idea1-1` to `-5`, idea 7 and `after-idea8-1` to `-7` were taken before a last change to one rule: an entry
 chosen in the game now keeps its position when at least half of it was in
-view. Before, it had to be wholly in view. Those seven show a tap or an entry
+view. Before, it had to be wholly in view. They show a tap or an entry
 out of view, which the rule does not touch. `-8` to `-13` have the final code.
