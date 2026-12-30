@@ -2585,23 +2585,15 @@ public class NeiChainIntegrationTest {
             assertNull(DisplayCapture.page(screen, link));
             assertNull(DisplayCapture.page(screen, link));
             assertTrue(screen.buildingSelection());
-            // In the same moment the display restarts: it holds no icon any more, and the lines are emptied.
+            for (int piece = 3; piece <= 6; piece++) assertNull(DisplayCapture.page(null, link));
+            // Before the last piece the display restarts: it holds no icon any more, and the lines are emptied.
             DisplayIcons.reset();
             DisplayIcons.restore(false);
             DisplaySnapshot page = null;
-            int calls = 2;
+            int calls = 6;
             while (page == null && calls++ < 30) page = DisplayCapture.page(null, link);
-            // The same seven pieces as with the screen open, and the same page.
             assertEquals(7, calls);
-            assertSamePage("closed", gson.toJsonTree(screen.selectionSnapshot()), gson.toJsonTree(page));
-            assertFalse(screen.buildingSelection());
-            // A closed screen with nothing under way is not asked again.
-            java.lang.reflect.Field unfinished = DisplayCapture.class.getDeclaredField("unfinished");
-            unfinished.setAccessible(true);
-            assertNull(unfinished.get(null));
-            assertNull(DisplayCapture.page(null, link));
-
-            // Every icon of the page waits to be sent, those the first two pieces asked for before the restart too.
+            // Every icon of the page waits to be sent, those the earlier pieces asked for before the restart too.
             java.util.Set<String> waiting = new java.util.HashSet<>();
             for (String name : new String[] { "pending", "later" }) {
                 java.lang.reflect.Field line = DisplayIcons.class.getDeclaredField(name);
@@ -2613,6 +2605,16 @@ public class NeiChainIntegrationTest {
             java.util.Set<String> wanted = ((Map<String, ItemStack>) kept.get(null)).keySet();
             assertTrue(wanted.size() >= 3);
             for (String key : wanted) assertTrue(key, waiting.contains(key));
+
+            // The same seven pieces as with the screen open, and the same page. Building the page for the
+            // comparison asks for every icon itself, so it comes after the icons were looked at.
+            assertSamePage("closed", gson.toJsonTree(screen.selectionSnapshot()), gson.toJsonTree(page));
+            assertFalse(screen.buildingSelection());
+            // A closed screen with nothing under way is not asked again.
+            java.lang.reflect.Field unfinished = DisplayCapture.class.getDeclaredField("unfinished");
+            unfinished.setAccessible(true);
+            assertNull(unfinished.get(null));
+            assertNull(DisplayCapture.page(null, link));
         } finally {
             WorklistScreen.slice = usual;
         }
