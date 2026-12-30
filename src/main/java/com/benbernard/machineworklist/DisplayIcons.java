@@ -28,6 +28,9 @@ final class DisplayIcons {
     // These copies stay on the client thread so a restarted tray can rebuild the last detail.
     private static Map<String, ItemStack> selection = new LinkedHashMap<>();
     private static Map<String, ItemStack> capturing;
+    // Which of those copies only a listed recipe asked for. A replay sends them after the others again.
+    private static Set<String> listed = new java.util.HashSet<>();
+    private static Set<String> listing;
     private static Framebuffer target;
     private static RenderItem renderer;
     private static boolean failed;
@@ -42,11 +45,13 @@ final class DisplayIcons {
 
     static DisplaySnapshot capture(WorklistScreen screen) {
         capturing = new LinkedHashMap<>();
+        listing = new java.util.HashSet<>();
         boolean kept = false;
         RecipePicture.begin();
         try {
             DisplaySnapshot page = screen.selectionSnapshot();
             selection = capturing;
+            listed = listing;
             kept = true;
             return page;
         } catch (Throwable unsupportedProvider) {
@@ -55,6 +60,7 @@ final class DisplayIcons {
             return null;
         } finally {
             capturing = null;
+            listing = null;
             RecipePicture.end(kept);
         }
     }
@@ -62,16 +68,27 @@ final class DisplayIcons {
     /** Later additions to the page captured last, such as the slot items of its other recipes. */
     static <T> T extend(java.util.function.Supplier<T> work) {
         capturing = selection;
+        listing = listed;
         try {
             return work.get();
         } finally {
             capturing = null;
+            listing = null;
         }
     }
 
     static void restore(boolean changedWorld) {
-        if (changedWorld) selection.clear();
-        else selection.forEach(DisplayIcons::request);
+        if (changedWorld) {
+            selection.clear();
+            listed.clear();
+        } else selection.forEach((key, stack) -> {
+            background = listed.contains(key);
+            try {
+                request(key, stack);
+            } finally {
+                background = false;
+            }
+        });
     }
 
     static final String CELL = "worklist:cell";
@@ -114,7 +131,11 @@ final class DisplayIcons {
         if (!remember && !queue) return taken;
         ItemStack copy = StackGuard.copy(stack);
         if (copy == null) return false;
-        if (remember) capturing.put(key, copy);
+        if (remember) {
+            if (!background) listing.remove(key);
+            else if (!capturing.containsKey(key)) listing.add(key);
+            capturing.put(key, copy);
+        }
         if (queue) {
             ItemStack icon = remember ? StackGuard.copy(stack) : copy;
             if (icon == null) return false;

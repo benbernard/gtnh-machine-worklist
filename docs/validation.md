@@ -109,8 +109,8 @@ and a tap on the display still opened
 corrections from review were checked by unit tests only: a fluid output
 with a chance counted in cells by its expected amount, a picture drawn
 again when the link dropped it, the icons of a group's other recipes sent
-after those of the page in view, a full icon queue reported so the cell
-icon is asked for again, a list entry with an incomplete recipe not
+after those of the page in view, also when they are replayed after a
+reconnect, a full icon queue reported so the cell icon is asked for again, a list entry with an incomplete recipe not
 offered for opening, a detail left open when the same page arrives again,
 and a page from before any group not headed as a list.
 
@@ -143,7 +143,8 @@ recipes, the slowest being the first of the session.
 
 Not tested here: a physical Edge, the Windows and macOS builds of Sync
 (the renderer ran on Linux, which needed two DejaVu oblique fonts added
-for the detail pop-up), and a game older than beta.31 with the new Sync.
+for the detail pop-up), a game older than beta.31 with the new Sync, and
+the cost of a page for a group of more than 17 recipes.
 
 ### Beta.31 worn armor, December 30, 2026
 

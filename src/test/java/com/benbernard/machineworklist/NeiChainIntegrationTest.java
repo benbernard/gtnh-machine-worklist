@@ -1741,8 +1741,26 @@ public class NeiChainIntegrationTest {
             assertTrue(pending.containsKey("test:cell"));
             DisplayIcons.forget("test:a");
             assertTrue(later.isEmpty());
+            // A replay after a reconnect keeps the order: what only a listed recipe asked for waits again.
+            DisplayIcons.extend(() -> {
+                DisplayIcons.background = true;
+                DisplayIcons.request("test:listed", diamond);
+                DisplayIcons.request("test:both", diamond);
+                DisplayIcons.background = false;
+                DisplayIcons.request("test:both", diamond);
+                DisplayIcons.request("test:own", diamond);
+                return null;
+            });
+            DisplayIcons.reset();
+            DisplayIcons.restore(false);
+            assertTrue(pending.containsKey("test:own") && pending.containsKey("test:both"));
+            assertTrue(later.containsKey("test:listed") && !pending.containsKey("test:listed"));
         } finally {
             DisplayIcons.background = false;
+            java.lang.reflect.Field kept = DisplayIcons.class.getDeclaredField("selection");
+            kept.setAccessible(true);
+            ((java.util.Map<String, ItemStack>) kept.get(null)).keySet()
+                .removeIf(key -> key.startsWith("test:"));
             DisplayIcons.reset();
         }
     }

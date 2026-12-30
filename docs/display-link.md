@@ -116,7 +116,7 @@ pictures again. The link holds six waiting pictures; one it dropped because
 the display was not reading is drawn once more before the finished copy is
 sent. Icons for the other recipes' items wait behind the icons of the page
 itself, a hovered stack, the history and the cell, so those are never held
-up by a large group.
+up by a large group. The replay after a reconnect keeps that order.
 
 The client captures detail on selection or recalculation while open. It
 retains one detached snapshot across screen changes, replays it when the
