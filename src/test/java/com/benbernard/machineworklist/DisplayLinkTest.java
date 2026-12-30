@@ -137,6 +137,32 @@ public class DisplayLinkTest {
     }
 
     @Test
+    public void aPictureIsSentAgainOnceTheDisplayMayHaveDroppedIt() {
+        RecipePicture.Delivered sent = new RecipePicture.Delivered();
+        sent.add("first", null);
+        for (int n = 1; n < RecipePicture.Delivered.LATEST; n++) sent.add("p" + n, null);
+        assertTrue(sent.recent("first"));
+        // One more and a display from before beta.32 may have dropped it: a page sends its own picture again.
+        sent.add("more", null);
+        assertFalse(sent.recent("first"));
+        assertTrue(sent.has("first"));
+        // Sent again, it is the newest. A picture the link dropped was never delivered.
+        sent.add("first", "more");
+        assertTrue(sent.recent("first"));
+        assertFalse(sent.has("more"));
+        assertFalse(sent.recent("more"));
+        // A current display keeps more than the newest 256, so a listed recipe may name any of those.
+        for (int n = 1; n < RecipePicture.Delivered.KNOWN; n++) sent.add("q" + n, null);
+        assertTrue(sent.has("first"));
+        sent.add("last", null);
+        assertFalse(sent.has("first"));
+        assertTrue(sent.has("q1"));
+        sent.clear();
+        assertFalse(sent.has("last"));
+        assertFalse(sent.recent("last"));
+    }
+
+    @Test
     public void frameGrowsToHoldTextDrawnPastTheHandlersPage() {
         int room = 20, width = 10, height = 3;
         byte[] rgba = new byte[room * height * 4];

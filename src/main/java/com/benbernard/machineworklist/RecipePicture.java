@@ -1,6 +1,7 @@
 package com.benbernard.machineworklist;
 
 import java.nio.ByteBuffer;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -76,16 +77,17 @@ final class RecipePicture {
         }
     }
 
+    // Room for every recipe of a large group besides the pages being browsed: a group's pictures are all in use.
     private static final Map<Key, RecipePicture> cache = new LinkedHashMap<Key, RecipePicture>(32, 0.75f, true) {
 
         @Override
         protected boolean removeEldestEntry(Map.Entry<Key, RecipePicture> eldest) {
-            return size() > 32;
+            return size() > 128;
         }
     };
     // One odd recipe page must not disable every other machine sharing GregTech's handler class.
     private static final Set<String> broken = new HashSet<>();
-    private static final Set<String> sent = new LinkedHashSet<>();
+    private static final Delivered sent = new Delivered();
     private static final String session = Long.toHexString(System.nanoTime());
     private static List<RecipePicture> selection = Collections.emptyList(), capturing;
     private static DrawableResource frame;
@@ -356,7 +358,7 @@ final class RecipePicture {
     private boolean send() {
         Output out = output;
         if (out == null) return false;
-        if (sent.contains(id)) return true;
+        if (sent.recent(id)) return true;
         long before = PROFILE ? System.nanoTime() : 0;
         byte[] rgba;
         try {
@@ -367,15 +369,66 @@ final class RecipePicture {
         }
         if (rgba == null || rgba.length != width * scale * height * scale * 4) return false;
         String dropped = out.picture(id, width * scale, height * scale, rgba);
-        sent.add(id);
-        // The display never saw that one. Its next snapshot sends it again.
-        if (dropped != null) sent.remove(dropped);
-        if (sent.size() > 256) sent.remove(
-            sent.iterator()
-                .next());
+        // The display never saw the dropped one. Its next snapshot sends it again.
+        sent.add(id, dropped);
         if (PROFILE) System.out.println(
             "[Worklist picture] " + width * scale + "x" + height * scale + " ns=" + (System.nanoTime() - before));
         return true;
+    }
+
+    /** This recipe's picture when the display already holds it, without drawing anything. Otherwise null. */
+    static DisplaySnapshot.Picture ready(RecipeHandlerRef ref) {
+        if (output == null || ref == null || ref.handler == null) return null;
+        RecipePicture picture = cache.get(new Key(ref.handler, ref.recipeIndex));
+        return picture != null && picture.usable() && sent.has(picture.id) ? new DisplaySnapshot.Picture(picture)
+            : null;
+    }
+
+    /** Whether the display has this picture on the current connection. */
+    static boolean delivered(String id) {
+        return sent.has(id);
+    }
+
+    /**
+     * The pictures the display holds on this connection, in the order it received them. A display keeps every
+     * picture one of its pages names and the newest 320 of the others. One from before beta.32 keeps the newest
+     * 30 of the others and no picture of a listed recipe. Forgetting one here only sends it again.
+     */
+    static final class Delivered {
+
+        static final int KNOWN = 256, LATEST = 24;
+        private final Set<String> known = new LinkedHashSet<>();
+        private final ArrayDeque<String> latest = new ArrayDeque<>();
+
+        /** A current display has it: a listed recipe can name it. */
+        boolean has(String id) {
+            return known.contains(id);
+        }
+
+        /** Every display has it: a page can name it as its own without sending it again. */
+        boolean recent(String id) {
+            return latest.contains(id);
+        }
+
+        void add(String id, String dropped) {
+            known.remove(id);
+            known.add(id);
+            latest.remove(id);
+            latest.addLast(id);
+            if (latest.size() > LATEST) latest.pollFirst();
+            if (dropped != null) {
+                known.remove(dropped);
+                latest.remove(dropped);
+            }
+            if (known.size() > KNOWN) known.remove(
+                known.iterator()
+                    .next());
+        }
+
+        void clear() {
+            known.clear();
+            latest.clear();
+        }
     }
 
     static void begin() {

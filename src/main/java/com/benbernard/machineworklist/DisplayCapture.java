@@ -38,6 +38,8 @@ public final class DisplayCapture {
     private static final List<String> labels = new ArrayList<>();
     private static List<List<?>> priorGroups = new ArrayList<>();
     private static DisplaySnapshot chain, worklist;
+    private static DisplaySnapshot.Illustrator illustrator;
+    private static int sampled;
     private static ItemStack hovered, lastStack;
     private static boolean drawn, active;
     private static RecipeHandlerRef recipe;
@@ -84,6 +86,7 @@ public final class DisplayCapture {
         int dimension, block, sky, combined;
         String facing, dimensionName;
         ArmorReadout.Piece[] armor;
+        FluidCells.Cell cell;
 
         Live(Minecraft mc) {
             EntityClientPlayerMP player = mc.thePlayer;
@@ -92,6 +95,7 @@ public final class DisplayCapture {
             waila = joined && !gui ? target : null;
             tooltip = joined ? chain != null ? chain : last : null;
             if (!joined) return;
+            cell = FluidCells.cell();
             int x = MathHelper.floor_double(player.posX);
             int z = MathHelper.floor_double(player.posZ);
             dimension = player.dimension;
@@ -155,6 +159,7 @@ public final class DisplayCapture {
         boolean changed = world != mc.theWorld;
         if (changed) {
             worklist = null;
+            illustrator = null;
             chain = null;
             last = null;
             lastStack = null;
@@ -173,6 +178,8 @@ public final class DisplayCapture {
             if (online || changed) DisplayIcons.restore(changed);
             if (online && world != null) DisplayIcons.requestCell();
             if (online && lastStack != null) DisplayIcons.request(last.key, lastStack);
+            // A new receiver has none of the group's pictures. They are drawn again a few ticks apart.
+            illustrator = online && worklist != null ? new DisplaySnapshot.Illustrator(worklist) : null;
             priorGroups.clear();
             groups.clear();
             hover = null;
@@ -181,9 +188,29 @@ public final class DisplayCapture {
         active = online;
         if (active) {
             if (world != null && mc.currentScreen instanceof WorklistScreen screen) {
+                long began = PROFILE ? System.nanoTime() : 0;
                 DisplaySnapshot selection = StackGuard.read(null, () -> screen.newSelection(link), null);
-                if (selection != null) worklist = selection;
+                if (selection != null) {
+                    worklist = selection;
+                    illustrator = new DisplaySnapshot.Illustrator(selection);
+                    if (PROFILE) System.out.println(
+                        "[Worklist page] operations=" + selection.operations
+                            .size() + " items=" + selection.items.size() + " ns=" + (System.nanoTime() - began));
+                }
             }
+            // Every other tick, so a large group's pictures never land in consecutive frames.
+            if (illustrator != null && (++sampled & 1) == 0) {
+                DisplaySnapshot.Illustrator current = illustrator;
+                try {
+                    DisplaySnapshot drawn = DisplayIcons.extend(current::step);
+                    if (drawn != null) worklist = drawn;
+                    if (current.done()) illustrator = null;
+                } catch (Throwable failure) {
+                    StackGuard.failed(null, failure);
+                    illustrator = null;
+                }
+            }
+            if (world != null) DisplayIcons.requestCell();
             link.update(new Live(mc), worklist);
         }
     }

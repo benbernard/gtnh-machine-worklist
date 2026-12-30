@@ -53,7 +53,7 @@ compact JSON after an operation and one space. The app never sends game actions.
 | `history` | A one-run recipe snapshot or the JSON string `"older"`, `"newer"` or `"newest"`. Ignored by older receivers. |
 | `worklist` | Last Worklist detail opened in this world, independent of the pin. An empty object clears it. Older receivers acknowledge and ignore it. |
 | `pin` | One subject, structured snapshot or JSON string `"clear"`. A new pin replaces the previous one. Clear is also local to the app. Disconnect and world exit return the app to idle. |
-| `picture` | JSON array of an identifier and a base64 PNG: the NEI drawing of one recipe. Sent once per connection, always before the first snapshot whose `picture.id` names it. Older receivers acknowledge and ignore it. |
+| `picture` | JSON array of an identifier and a base64 PNG: the NEI drawing of one recipe. Sent before the first snapshot whose `picture.id` names it, and again only once the receiver may have dropped it. Older receivers acknowledge and ignore it. |
 | `icon` | JSON array of key and base64 pixels. Exactly 48 × 48 straight RGBA bytes, bottom row first. An icon may arrive after its text or be absent. |
 | `ping` | No space or body. Sent after two seconds without a live change. The app times out after six seconds without input. |
 
@@ -88,6 +88,36 @@ recipes. Optional `stock` identifies attached or saved storage. `power`
 repeats the nominal tier, EU/t, amperage and seconds line when supported.
 For `crafting`, `batches` and `blockers` describe the current crafting grid.
 
+From beta.32 a `worklist` message also carries `selection`, the number of
+recipes the player has chosen in this visit by click, Enter or an upstream
+row. A recipe restored when the group opens does not count. The display shows
+the group list for a new `groupVisit` and switches to the recipe when
+`selection` changes within a visit. Leaving the recipe for the queue, by the
+Back button or Esc, sends the queue page at once with the same `selection`,
+and the display returns to the list. A message without `selection` keeps the
+list in view, as before.
+
+Each of the first 64 `operations` has an `id`, a name-based UUID of the NEI
+recipe id that is the same in every snapshot, and `recipe`: that operation's
+own `recipe` page with `runs`, `ready`, `available`, `crafting`, `inputs`,
+`outputs`, `missing`, `lines`, `power`, `upstream` and, once drawn, `picture`.
+Its items are described in the message's one `items` dictionary. `recipeId`
+names the operation the message itself describes. The display opens an
+operation's page when its list entry is tapped and keeps it across stock
+refreshes by `id`. Nothing is sent to the game. An operation without `recipe`
+keeps its item tooltip instead.
+
+The selected recipe's picture is drawn with the page. A picture the display
+already holds on this connection is attached at once. The others are drawn on
+the client thread one every second tick after the page is published, into a
+private copy of the page. The finished copy replaces the page in one step, so
+a published page is never changed. After a reconnect the same pass sends the
+pictures again. The link holds six waiting pictures; one it dropped because
+the display was not reading is drawn once more before the finished copy is
+sent. Icons for the other recipes' items wait behind the icons of the page
+itself, a hovered stack, the history and the cell, so those are never held
+up by a large group. The replay after a reconnect keeps that order.
+
 The client captures detail on selection or recalculation while open. It
 retains one detached snapshot across screen changes, replays it when the
 receiver reconnects and discards it on world change. Up to 512 selection
@@ -117,8 +147,15 @@ pane's height. Rebuilding the layout in Sync was rejected because it would
 need every mod's backgrounds, slot positions and text rules again.
 
 Drawing happens on the client thread when a snapshot is captured, only for a
-recipe not yet sent on this connection. Later snapshots of the same recipe
-reuse the identifier. The sender keeps at most six pictures waiting and writes
+recipe the receiver may not hold. Later snapshots of the same recipe reuse
+the identifier. From beta.32 the two sides agree on what is held. Sync keeps
+every picture one of its pages names (history, the Worklist page with its
+listed recipes, the pin) and the newest 320 of the others. The game
+remembers the newest 256 it sent and lets a listed recipe name any of them.
+Sync before beta.32 kept at least the newest 30 of the others, so a page's
+own picture is sent again unless it is among the newest 24. Before beta.32
+the game remembered 256 against a store of 64, and a recipe reopened after
+many others could arrive as text. The sender keeps at most six pictures waiting and writes
 them ahead of the state they belong to. Identifiers start with a per-launch
 value, so a saved history page never matches a later game's picture. A handler
 that throws while drawing is recorded by handler class and recipe name, logged
@@ -143,9 +180,29 @@ number of display pixels per GUI pixel is used when the pane allows it.
 In GTNH 2.8.4 the Forge fluid amount in mB is also the GregTech litre count.
 The installed gregtech-5.09.51.482 `MetaGeneratedItem01.setAllFluidContainerStats`
 assigns 32,000 to `Large_Fluid_Cell_Aluminium` (Large Aluminium Fluid Cell).
-The game can supply its rendered icon as `worklist:aluminium_cell` on joining.
-The display divides litres by 32,000 with integer remainder, with no conversion
-to SI millilitres. For example, 100,000 L is three cells plus 4,000 L.
+The display divides litres by the cell with integer remainder, with no
+conversion to SI millilitres. For example, 100,000 L is three cells plus 4,000 L.
+
+From beta.32 the cell is the `fluidCellLitres` option, one of the nine sizes
+that method assigns: 8,000 (Steel), 32,000 (Aluminium), 64,000 (Stainless
+Steel), 128,000 (Titanium), 512,000 (Tungstensteel), 2,048,000 (Chrome),
+8,192,000 (Iridium), 32,768,000 (Osmium) and 131,072,000 (Neutronium). Any
+other value is replaced by 32,000 in the file. `live` carries it as `cell`
+with `litres` and the cell's `name`, and the game supplies the chosen cell's
+rendered icon as `worklist:cell`, again when the size changes. Earlier games
+sent no `cell` and the icon `worklist:aluminium_cell`; the display then uses
+32,000 L and that icon. The game still sends `worklist:aluminium_cell`,
+always the Large Aluminium Fluid Cell, for a display from before beta.32,
+which counts in 32,000 L whatever the option says. The display accepts a whole number of kilolitres from
+1,000 L to 2,000,000,000 L and otherwise uses 32,000 L.
+
+A row under one cell shows its litres and then a quieter note. A total says
+its share of one cell, cut off and never rounded up: two decimals under 1%,
+one under 10%, none above, and "under 0.01%" below that. One run's amount, in
+a history page or a pinned NEI recipe, says how many whole runs one cell
+feeds. From one cell up the row shows whole cells, the remainder and the exact
+total; where both do not fit on one line the total moves to the next line
+whole. Free text keeps plain litres under one cell.
 The calculator uses a 64-item stack explicitly, as in the upper bound in
 `CraftingAvailability`. Some items stack lower. For a guaranteed positive yield
 the target divided by yield rounds up, as in `WorklistPlan`'s remaining-batch
