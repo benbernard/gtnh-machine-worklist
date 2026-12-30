@@ -34,6 +34,50 @@ final class DisplayLink implements Runnable {
 
     private final AtomicReference<Update> live = new AtomicReference<>();
     private final AtomicReference<Object> action = new AtomicReference<>();
+
+    static final class ScreenshotRequest {
+
+        final String id;
+        final int session;
+        final long expires = System.nanoTime() + 8_000_000_000L;
+
+        ScreenshotRequest(String id, int session) {
+            this.id = id;
+            this.session = session;
+        }
+    }
+
+    private final AtomicReference<ScreenshotRequest> screenshotRequest = new AtomicReference<>();
+    private final AtomicReference<String[]> screenshotResult = new AtomicReference<>();
+
+    ScreenshotRequest takeScreenshotRequest() {
+        ScreenshotRequest request = screenshotRequest.getAndSet(null);
+        return request != null && connected && request.session == session && System.nanoTime() < request.expires
+            ? request
+            : null;
+    }
+
+    void screenshotResult(ScreenshotRequest request, String status) {
+        String[] result = { request.id, status };
+        String[] replaced = screenshotResult.getAndSet(result);
+        clearScreenshot(replaced);
+        if ((!connected || request.session != session) && screenshotResult.compareAndSet(result, null))
+            clearScreenshot(result);
+    }
+
+    Path screenshotFile(String id) {
+        return endpoint.resolveSibling("screenshot-" + id + ".png");
+    }
+
+    private void clearScreenshot(String[] result) {
+        if (result == null) return;
+        try {
+            Files.deleteIfExists(screenshotFile(result[0]));
+        } catch (IOException failure) {
+            StackGuard.failedOnce("temporary Edge screenshot", failure);
+        }
+    }
+
     // Drawn icons on their way out. The worker sends each as soon as it is free, not one in a round.
     private final java.util.concurrent.LinkedBlockingDeque<Icon> icons = new java.util.concurrent.LinkedBlockingDeque<>();
     /** How many drawn icons may wait for the worker, about 9 KB each. More are not drawn until it has sent some. */
@@ -179,6 +223,8 @@ final class DisplayLink implements Runnable {
                 connected = false;
                 live.set(null);
                 action.set(null);
+                screenshotRequest.set(null);
+                clearScreenshot(screenshotResult.getAndSet(null));
                 history.clear();
                 pictures.clear();
                 icons.clear();
@@ -216,7 +262,6 @@ final class DisplayLink implements Runnable {
                 // Only a hovered chain of thousands of items could be this long. The display keeps the last frame.
                 if (fits("live " + json)) exchange(out, response, "live " + json);
                 previous = json;
-                heartbeat = System.nanoTime();
             }
             // The detached plan is shared by successive ticks. Serialize only on a new selection or reconnect.
             if (next != null && next.worklist != shown) {
@@ -240,6 +285,14 @@ final class DisplayLink implements Runnable {
                     && !"newest".equals(value);
                 String line = (control ? "control " : "history ") + gson.toJson(entry);
                 if (fits(line)) exchange(out, response, line);
+            }
+            String[] result = screenshotResult.getAndSet(null);
+            if (result != null) {
+                try {
+                    exchange(out, response, "screenshot " + gson.toJson(result));
+                } finally {
+                    clearScreenshot(result);
+                }
             }
             if (System.nanoTime() - heartbeat > 2_000_000_000L) {
                 exchange(out, response, "ping");
@@ -273,9 +326,15 @@ final class DisplayLink implements Runnable {
         return false;
     }
 
-    private static void exchange(OutputStream out, BufferedReader response, String message) throws IOException {
+    private void exchange(OutputStream out, BufferedReader response, String message) throws IOException {
         out.write((message + "\n").getBytes(StandardCharsets.UTF_8));
         out.flush();
-        if (!"ok".equals(response.readLine())) throw new IOException("Display unavailable");
+        String reply = response.readLine();
+        if ("ok".equals(reply)) return;
+        if ("ping".equals(message) && reply != null && reply.matches("ok screenshot [a-f0-9]{32}")) {
+            screenshotRequest.set(new ScreenshotRequest(reply.substring("ok screenshot ".length()), session));
+            return;
+        }
+        throw new IOException("Display unavailable");
     }
 }

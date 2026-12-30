@@ -1,6 +1,11 @@
 package com.benbernard.machineworklist;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -11,13 +16,16 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.Direction;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.ScreenShotHelper;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.GL11;
 
 import codechicken.nei.recipe.GuiRecipe;
 import codechicken.nei.recipe.NEIRecipeWidget;
@@ -82,6 +90,7 @@ public final class DisplayCapture {
     static final class Live {
 
         final boolean joined, gui;
+        final boolean screenshot = true;
         final Subject waila;
         final Object tooltip;
         int dimension, block, sky, combined;
@@ -261,6 +270,44 @@ public final class DisplayCapture {
         }
     }
 
+    private static final DateTimeFormatter SCREENSHOT_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss");
+
+    private static void screenshot(Minecraft mc, DisplayLink.ScreenshotRequest request) {
+        String id = request.id;
+        if (mc.theWorld == null || mc.thePlayer == null) {
+            link.screenshotResult(request, "failed");
+            return;
+        }
+        String name = SCREENSHOT_DATE.format(LocalDateTime.now()) + "_edge_" + id + ".png";
+        Path saved = mc.mcDataDir.toPath()
+            .resolve("screenshots")
+            .resolve(name);
+        int texture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        int pack = GL11.glGetInteger(GL11.GL_PACK_ALIGNMENT);
+        int unpack = GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT);
+        try {
+            if (!(ScreenShotHelper.saveScreenshot(
+                mc.mcDataDir,
+                name,
+                mc.displayWidth,
+                mc.displayHeight,
+                mc.getFramebuffer()) instanceof ChatComponentTranslation result)
+                || !"screenshot.success".equals(result.getKey())) {
+                link.screenshotResult(request, "failed");
+                return;
+            }
+            Files.copy(saved, link.screenshotFile(id));
+            link.screenshotResult(request, "saved");
+        } catch (IOException | RuntimeException failure) {
+            StackGuard.failedOnce("Edge screenshot", failure);
+            link.screenshotResult(request, Files.isRegularFile(saved) ? "file-only" : "failed");
+        } finally {
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
+            GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, pack);
+            GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, unpack);
+        }
+    }
+
     @SubscribeEvent
     public void frame(TickEvent.RenderTickEvent event) {
         if (PROFILE && event.phase == TickEvent.Phase.END) frames++;
@@ -274,6 +321,8 @@ public final class DisplayCapture {
             labels.clear();
             hover = null;
         } else {
+            DisplayLink.ScreenshotRequest screenshot = link.takeScreenshotRequest();
+            if (screenshot != null) screenshot(Minecraft.getMinecraft(), screenshot);
             finishTooltip();
             finishRecipe();
             if (!drawn) target = null;

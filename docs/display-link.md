@@ -420,3 +420,17 @@ to 16 drawn icons wait for the sender, which writes each `icon` line as soon
 as it is free, not one in a round. The receiver acknowledges each line as
 before and needs no change. Icon rendering stops on a render
 exception. Neither the game framebuffer nor a desktop screenshot is transmitted.
+
+
+### Game screenshots
+
+When the game advertises `live.screenshot: true`, a tray with a pending button
+press may answer a heartbeat with `ok screenshot <32 lowercase hex digits>`.
+The game takes the shot on the render thread with Minecraft’s screenshot helper
+and saves it in the instance’s screenshots directory. It places one temporary
+copy next to the endpoint, named `screenshot-<id>.png`, and sends
+`screenshot ["<id>","saved"]`. If the clipboard copy could not be staged but
+the original was saved, it reports `file-only`. If capture failed it reports
+`failed`. The tray reads the temporary copy before replying and handles the clipboard.
+The game removes the temporary copy after the reply or a link failure.
+An expired request is discarded. Ordinary replies remain `ok`.
