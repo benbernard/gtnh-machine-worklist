@@ -33,6 +33,15 @@ final class StackGuard {
                 .getName() + " at "
                 + failure.getStackTrace()[0] : identity(stack);
             if (stack != null && "?".equals(id)) id = "unknown item #" + System.identityHashCode(stack.getItem());
+            failedOnce(id, failure);
+        } catch (Throwable ignored) {
+            // Reporting a broken provider is best effort, including during bootstrap.
+        }
+    }
+
+    /** One warning for each name, for a caller whose stack changes damage as it is used. */
+    static void failedOnce(String id, Throwable failure) {
+        try {
             synchronized (reported) {
                 if (!reported.add(id)) return;
                 if (reported.size() > 1024) reported.remove(
@@ -45,9 +54,7 @@ final class StackGuard {
                     id,
                     failure.getClass()
                         .getName());
-        } catch (Throwable ignored) {
-            // Reporting a broken provider is best effort, including during bootstrap.
-        }
+        } catch (Throwable ignored) {}
     }
 
     // Independent of read(): even damage and registry lookup can fail during error reporting.

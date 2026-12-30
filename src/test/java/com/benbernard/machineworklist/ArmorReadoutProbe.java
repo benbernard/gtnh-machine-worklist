@@ -158,10 +158,29 @@ public final class ArmorReadoutProbe {
         ItemStack odd = charged(new Powered(1000), 10);
         odd.getTagCompound()
             .setBoolean("broken", true);
+        java.util.Set<?> warnings = (java.util.Set<?>) hidden(StackGuard.class, "reported");
+        int logs = warnings.size();
         check(odd, null, null);
+        assertEquals(logs + 1, warnings.size());
+        // Wear changes the damage of a piece many times. It is still one warning.
+        for (int damage = 1; damage <= 20; damage++) {
+            odd.setItemDamage(damage);
+            check(odd, null, null);
+        }
+        assertEquals(logs + 1, warnings.size());
         // The gateway is absent until IndustrialCraft finishes loading.
         ElectricItem.manager = null;
         check(charged(new Powered(1000), 10), 100, "durability");
+    }
+
+    private static Object hidden(Class<?> owner, String name) {
+        try {
+            java.lang.reflect.Field field = owner.getDeclaredField(name);
+            field.setAccessible(true);
+            return field.get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 
     public static void iconNameIgnoresChargeAndWearButFollowsTheLook() {
@@ -221,6 +240,25 @@ public final class ArmorReadoutProbe {
         assertEquals(Integer.valueOf(100), third[2].percent);
         worn[2] = null;
         assertNull(ArmorReadout.sample(worn)[1]);
+
+        // The display keeps fewer icons than the game remembers sending. A piece that was off may have lost
+        // its icon there, so putting it on sends the icon again. A slot update for a piece left on does not.
+        @SuppressWarnings("unchecked")
+        java.util.Set<String> sent = (java.util.Set<String>) hidden(DisplayIcons.class, "sent");
+        java.util.Map<?, ?> queue = (java.util.Map<?, ?>) hidden(DisplayIcons.class, "pending");
+        String name = ArmorReadout.key(chest);
+        queue.clear();
+        sent.add(name);
+        worn[2] = chest;
+        assertEquals(name, ArmorReadout.sample(worn)[1].key);
+        assertTrue(queue.containsKey(name));
+        queue.clear();
+        sent.add(name);
+        worn[2] = chest.copy();
+        assertEquals(name, ArmorReadout.sample(worn)[1].key);
+        assertFalse(queue.containsKey(name));
+        queue.clear();
+        sent.clear();
 
         // A reconnecting display is sent the worn set again.
         ArmorReadout.Piece[] before = ArmorReadout.sample(worn);

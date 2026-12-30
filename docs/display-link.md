@@ -201,7 +201,9 @@ is how every server update arrives, and otherwise every ten ticks for charge
 spent in place. Between readings each tick reuses the same array. The sender
 already skips an unchanged `live` line, so armor is sent when a percentage or
 a worn piece changes. A piece whose reading throws is sent with its icon alone
-and reported once in the log. Baubles and Adventure Backpack's back slot are
+and reported once in the log for that item. The icon of a piece is sent again
+when it is put on, because the display keeps fewer icons than the game
+remembers sending. Baubles and Adventure Backpack's back slot are
 not armor slots and are not read.
 
 ## Capture boundaries

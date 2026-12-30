@@ -2,6 +2,7 @@ package com.benbernard.machineworklist;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.function.Supplier;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -52,7 +53,12 @@ final class ArmorReadout {
             // Minecraft stores boots first.
             ItemStack stack = seen.length - 1 - i < worn.length ? worn[seen.length - 1 - i] : null;
             seen[seen.length - 1 - i] = stack;
-            next[i] = stack == null ? null : read(stack);
+            if (stack == null) continue;
+            next[i] = read(stack);
+            // A piece put on again may have been off long enough for the display to drop its icon.
+            if (shown == null || shown[i] == null || !next[i].key.equals(shown[i].key))
+                DisplayIcons.forget(next[i].key);
+            DisplayIcons.request(next[i].key, stack);
         }
         shown = next;
         return shown;
@@ -60,9 +66,20 @@ final class ArmorReadout {
 
     static Piece read(ItemStack stack) {
         String key = key(stack);
-        DisplayIcons.request(key, stack);
-        Object[] level = StackGuard.read(stack, () -> level(stack), null);
+        Object[] level = guarded(stack, () -> level(stack), null);
         return level == null ? new Piece(key, null, null) : new Piece(key, (Integer) level[0], (String) level[1]);
+    }
+
+    /** StackGuard names a stack with its damage, which wear changes. Armor is named by its item alone. */
+    private static <T> T guarded(ItemStack stack, Supplier<T> reading, T fallback) {
+        try {
+            return reading.get();
+        } catch (Throwable failure) {
+            Item item = stack.getItem();
+            String name = StackGuard.read(null, () -> Item.itemRegistry.getNameForObject(item), null);
+            StackGuard.failedOnce("armor " + (name == null ? "#" + System.identityHashCode(item) : name), failure);
+            return fallback;
+        }
     }
 
     /**
@@ -71,13 +88,14 @@ final class ArmorReadout {
      */
     static String key(ItemStack stack) {
         Item item = stack.getItem();
-        String name = StackGuard.read(stack, () -> Item.itemRegistry.getNameForObject(item), "?");
-        int variant = StackGuard.read(stack, () -> item.getHasSubtypes() ? stack.getItemDamage() : 0, 0);
-        int look = StackGuard.read(stack, () -> {
+        String name = guarded(stack, () -> Item.itemRegistry.getNameForObject(item), "?");
+        int variant = guarded(stack, () -> item.getHasSubtypes() ? stack.getItemDamage() : 0, 0);
+        int look = guarded(stack, () -> {
             int hash = 0;
-            int passes = item.requiresMultipleRenderPasses() ? item.getRenderPasses(stack.getItemDamage()) : 1;
+            boolean layered = item.requiresMultipleRenderPasses();
+            int passes = layered ? item.getRenderPasses(stack.getItemDamage()) : 1;
             for (int pass = 0; pass < Math.min(passes, 8); pass++) {
-                IIcon icon = item.getIcon(stack, pass);
+                IIcon icon = layered ? item.getIcon(stack, pass) : stack.getIconIndex();
                 hash = 31 * hash + (icon == null ? 0
                     : icon.getIconName()
                         .hashCode());
@@ -106,7 +124,7 @@ final class ArmorReadout {
             int most = stack.getMaxDamage();
             return new Object[] { percent(most - stack.getItemDamage(), most), "durability" };
         }
-        // Armor that draws its own bar for a store with no shared interface, such as Draconic Evolution's.
+        // Armor that draws its own bar for a store with no shared interface.
         if (item.showDurabilityBar(stack))
             return new Object[] { percent(1 - item.getDurabilityForDisplay(stack), 1), "durability" };
         return null;

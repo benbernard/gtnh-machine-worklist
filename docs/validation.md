@@ -15,7 +15,7 @@ a known answer. No physical Edge was used.
 | Iron helmet, chestplate, leggings, boots with 41, 180, 0 and 180 damage | Chestplate `Durability: 60/240` | [75%, 25% amber, 100%, 8% red](evidence/armor-readout/edge-vanilla.png) |
 | NanoSuit set at 1,000,000, 600,000, 250,000 and 100,000 EU of 1,000,000 | Bodyarmor `600 k/1 M EU`, wear bar `16/27` | [100%, 60%, 25% amber, 10% red](evidence/armor-readout/edge-nano.png): the charge, not the wear bar |
 | QuantumSuit helmet at 4 M of 10 M EU, diamond chestplate, no leggings, dyed leather boots | Helmet `4 M/10 M EU` | [40%, 75%, a dim outline, 80%](evidence/armor-readout/edge-mixed.png) with the boots in their dye |
-| Unbreakable golden helmet, IndustrialCraft jetpack with 12,000 mB of 30,000, QuantumSuit leggings at 2 M of 10 M EU, Draconic Evolution wyvern boots loaded with 250,000 of 1,000,000 RF | Helmet `Unbreakable`, jetpack `ic2biogas, 12000 mB` with wear bar `26/27` | [The helmet alone, 40%, 20% amber, 23% amber](evidence/armor-readout/edge-other.png). The wyvern tooltip does not show its store, so the boots have no in-game figure to compare; they read two points under what was loaded |
+| Unbreakable golden helmet, IndustrialCraft jetpack with 12,000 mB of 30,000, QuantumSuit leggings at 2 M of 10 M EU, Draconic Evolution wyvern boots loaded with 250,000 of 1,000,000 RF | Helmet `Unbreakable`, jetpack `ic2biogas, 12000 mB` with wear bar `26/27` | [The helmet alone, 40%, 20% amber, 23% amber](evidence/armor-readout/edge-other.png). Draconic Evolution spent about 21,000 RF charging its shield when the boots went on: [its own HUD reads `RF: 228.992K`](evidence/armor-readout/game-other-hud.png), which is 23% |
 
 `game-vanilla.png`, `game-nano.png`, `game-mixed.png`, `game-other.png` and
 `game-other-helmet.png` show the inventory with the tooltip for each row.
@@ -32,6 +32,10 @@ the [text view](evidence/armor-readout/edge-fit-text.png) and the
 in portrait ([recipe](evidence/armor-readout/edge-fit-machine-portrait.png),
 [calculator](evidence/armor-readout/edge-fit-calculator-portrait.png)). The
 panes below the bar have the sizes they had in beta.30.
+
+Taking the jetpack off in the inventory left the dim outline in its place,
+and putting it back on returned the icon and 40%. This was repeated on the
+build with the review fixes, which showed the same four readings.
 
 Standing still with the inventory open, the display host wrote no new frame
 for 25 seconds: nothing is sent while no percentage changes. Restarting the
