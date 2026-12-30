@@ -52,6 +52,10 @@ public class NeiChainIntegrationTest {
             "displayPreservesNeiSlotsAndDeduplicatesTheirDetails",
             "displayPicturesSlotsOnceAndFallsBackToText",
             "displayTotalsRespectOutputChances",
+            "armorReadsChargeFuelAndWearAsPercentages",
+            "armorBrokenPieceIsItsIconAlone",
+            "armorIconNameIgnoresChargeAndWearButFollowsTheLook",
+            "armorSampleReadsOnChangeAndTwiceASecond",
             "recipeCompletionCreditsInventoryAndResets",
             "typedBookmarkCraftsScaleOnlyTheSelectedRecipe",
             "inactiveBookmarkEditorLeavesKeysToNei",
@@ -193,6 +197,22 @@ public class NeiChainIntegrationTest {
         NeiChainIntegrationTest fixture = new NeiChainIntegrationTest(fixtureName);
         NeiChainIntegrationTest.class.getMethod(fixtureName)
             .invoke(fixture);
+    }
+
+    public void armorReadsChargeFuelAndWearAsPercentages() {
+        ArmorReadoutProbe.readsChargeFuelAndWearAsPercentages();
+    }
+
+    public void armorBrokenPieceIsItsIconAlone() {
+        ArmorReadoutProbe.brokenPieceIsItsIconAlone();
+    }
+
+    public void armorIconNameIgnoresChargeAndWearButFollowsTheLook() {
+        ArmorReadoutProbe.iconNameIgnoresChargeAndWearButFollowsTheLook();
+    }
+
+    public void armorSampleReadsOnChangeAndTwiceASecond() {
+        ArmorReadoutProbe.sampleReadsOnChangeAndTwiceASecond();
     }
 
     public void auditAcknowledgmentBeforeDelayedSlots() throws Exception {

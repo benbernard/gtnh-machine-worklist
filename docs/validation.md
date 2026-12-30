@@ -2,6 +2,44 @@
 
 ## Second display
 
+### Beta.31 worn armor, December 30, 2026
+
+The same disposable GTNH 2.8.4 client as beta.30 (311 mods, Xvfb, software
+OpenGL, a creative single-player world) ran with the display renderer on a
+simulated 2560×720 screen and at 720×2560. The worn armor was written into
+the closed world's player data before each join, so every reading below has
+a known answer. No physical Edge was used.
+
+| Worn | The game's tooltip | The display |
+| --- | --- | --- |
+| Iron helmet, chestplate, leggings, boots with 41, 180, 0 and 180 damage | Chestplate `Durability: 60/240` | [75%, 25% amber, 100%, 8% red](evidence/armor-readout/edge-vanilla.png) |
+| NanoSuit set at 1,000,000, 600,000, 250,000 and 100,000 EU of 1,000,000 | Bodyarmor `600 k/1 M EU`, wear bar `16/27` | [100%, 60%, 25% amber, 10% red](evidence/armor-readout/edge-nano.png): the charge, not the wear bar |
+| QuantumSuit helmet at 4 M of 10 M EU, diamond chestplate, no leggings, dyed leather boots | Helmet `4 M/10 M EU` | [40%, 75%, a dim outline, 80%](evidence/armor-readout/edge-mixed.png) with the boots in their dye |
+| Unbreakable golden helmet, IndustrialCraft jetpack with 12,000 mB of 30,000, QuantumSuit leggings at 2 M of 10 M EU, Draconic Evolution wyvern boots loaded with 250,000 of 1,000,000 RF | Helmet `Unbreakable`, jetpack `ic2biogas, 12000 mB` with wear bar `26/27` | [The helmet alone, 40%, 20% amber, 23% amber](evidence/armor-readout/edge-other.png). The wyvern tooltip does not show its store, so the boots have no in-game figure to compare; they read two points under what was loaded |
+
+`game-vanilla.png`, `game-nano.png`, `game-mixed.png`, `game-other.png` and
+`game-other-helmet.png` show the inventory with the tooltip for each row.
+`edge-vanilla-portrait.png`, `edge-nano-portrait.png` and
+`edge-mixed-portrait.png` are the same states at 720×2560, where the four
+pieces sit two by two beside the dimension. Ender IO dark steel, GraviSuite
+and the other electric armor listed in the protocol were not worn here. They
+use the same two energy interfaces as the pieces above.
+
+With the iron set on and an Assembler recipe open, the bar sits above the
+[machine picture and Missing column](evidence/armor-readout/edge-fit-machine.png),
+the [text view](evidence/armor-readout/edge-fit-text.png) and the
+[calculator](evidence/armor-readout/edge-fit-calculator.png), and the same
+in portrait ([recipe](evidence/armor-readout/edge-fit-machine-portrait.png),
+[calculator](evidence/armor-readout/edge-fit-calculator-portrait.png)). The
+panes below the bar have the sizes they had in beta.30.
+
+Standing still with the inventory open, the display host wrote no new frame
+for 25 seconds: nothing is sent while no percentage changes. Restarting the
+host brought the four icons back on reconnect. Over the 75 ten-second
+intervals of the session (`tick-timing.txt`) the display hook took a median
+9.4 µs per client tick, against about 10 µs in beta.30, at a median 27 FPS
+under software rendering. The log had no failed-provider warning.
+
 ### Beta.30 machine pictures, December 29, 2026
 
 A disposable GTNH 2.8.4 client (311 mods, NEI 2.8.44-GTNH, GregTech
