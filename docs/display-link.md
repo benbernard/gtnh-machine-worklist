@@ -425,7 +425,7 @@ exception. Neither the game framebuffer nor a desktop screenshot is transmitted.
 ### Game screenshots
 
 When the game advertises `live.screenshot: true`, a tray with a pending button
-press may answer a heartbeat with `ok screenshot <32 lowercase hex digits>`.
+press may answer a live frame or heartbeat with `ok screenshot <32 lowercase hex digits>`.
 The game takes the shot on the render thread with Minecraft’s screenshot helper
 and saves it in the instance’s screenshots directory. It places one temporary
 copy next to the endpoint, named `screenshot-<id>.png`, and sends

@@ -262,6 +262,7 @@ final class DisplayLink implements Runnable {
                 // Only a hovered chain of thousands of items could be this long. The display keeps the last frame.
                 if (fits("live " + json)) exchange(out, response, "live " + json);
                 previous = json;
+                heartbeat = System.nanoTime();
             }
             // The detached plan is shared by successive ticks. Serialize only on a new selection or reconnect.
             if (next != null && next.worklist != shown) {
@@ -331,7 +332,8 @@ final class DisplayLink implements Runnable {
         out.flush();
         String reply = response.readLine();
         if ("ok".equals(reply)) return;
-        if ("ping".equals(message) && reply != null && reply.matches("ok screenshot [a-f0-9]{32}")) {
+        if (("ping".equals(message) || message.startsWith("live ")) && reply != null
+            && reply.matches("ok screenshot [a-f0-9]{32}")) {
             screenshotRequest.set(new ScreenshotRequest(reply.substring("ok screenshot ".length()), session));
             return;
         }
