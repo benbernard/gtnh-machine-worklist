@@ -43,7 +43,9 @@ The first line from the mod is `1 TOKEN`. For the greeting and every following
 line the app replies `ok` plus LF. Close on an unsupported greeting, invalid
 frame or timeout. Both sides ignore files or greetings for other major versions
 before exchanging game state. Additive fields and unknown operations may be
-ignored in v1. Lines use UTF-8, LF and at most 4 MiB including LF. Data is
+ignored in v1. Lines use UTF-8, LF and at most 4 MiB including LF. The game
+never sends a longer line: an over-long group page goes as an empty one, and an
+over-long pin, history page or picture is left out and logged once. Data is
 compact JSON after an operation and one space. The app never sends game actions.
 
 | Operation | Body and meaning |
@@ -66,7 +68,11 @@ A snapshot includes `kind`, `title`, optional `tab`, `lines`, and `items` mappin
 a registry name, metadata and optional tag fingerprint to a detail. Each row
 references a `key` with integer `amount`, `fluid` (millibuckets), `reusable`,
 `chance` in ten-thousandths and optional `circuit`. Rows can repeat without
-repeating item details or pixels.
+repeating item details or pixels. An item that fills several output slots
+with a chance has the mean of its slots as `chance`, which gives the right
+total, and `each`: ten-thousandths of one item that a run gives on average.
+The display then writes "3.88 per run" in place of a percentage. A tool the
+plan keeps has the amount one run holds, on a page of totals too.
 
 * `queue` carries the filtered tab's complete `operations` with `machine`,
   `runs`, `ready`, `available` and `outputs`, plus whole-group `missing`.
@@ -120,7 +126,9 @@ up by a large group. The replay after a reconnect keeps that order.
 
 The client captures detail on selection or recalculation while open. It
 retains one detached snapshot across screen changes, replays it when the
-receiver reconnects and discards it on world change. Up to 512 selection
+receiver reconnects and discards it on world change. The link counts its
+connections, so a drop and a reconnect that both fall between two client
+ticks are replayed like any other. Up to 512 selection
 stacks stay on the client thread for icon replay after reconnect. A pointer crossing a
 row never replaces the selection. The worker compares references before
 serializing, so moving and looking around do not resend the plan.

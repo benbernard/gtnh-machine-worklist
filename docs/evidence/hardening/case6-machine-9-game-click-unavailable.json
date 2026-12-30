@@ -1,0 +1,1435 @@
+{
+ "live": {
+  "joined": true,
+  "gui": true,
+  "dimension": 0,
+  "block": 0,
+  "sky": 15,
+  "combined": 15,
+  "facing": "SOUTH",
+  "dimensionName": "Overworld",
+  "armor": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "cell": {
+   "litres": 32000,
+   "name": "Large Aluminium Fluid Cell"
+  }
+ },
+ "worklist": {
+  "kind": "recipe",
+  "title": "Unavailable recipe",
+  "tab": "Machines",
+  "index": 0,
+  "total": 0,
+  "runs": 3,
+  "ready": 0,
+  "lines": [],
+  "items": {
+   "gregtech:gt.metaitem.01@2010": {
+    "name": "Carbon Dust",
+    "tooltip": [
+     "\u00a7fCarbon Dust",
+     "\u00a77C\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@484#71e218e7": {
+    "name": "Molten Polyethylene",
+    "tooltip": [
+     "\u00a7fMolten Polyethylene",
+     "\u00a77\u00a7eCH\u2082\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 108 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 400 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Liquid\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "IC2:itemPartCarbonFibre@0": {
+    "name": "Raw Carbon Fibre",
+    "tooltip": [
+     "\u00a7fRaw Carbon Fibre",
+     "\u00a79\u00a7oIndustrialCraft 2"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.metaitem.01@32700": {
+    "name": "Vacuum Tube",
+    "tooltip": [
+     "\u00a7fVacuum Tube",
+     "\u00a77A very simple Circuit\u00a7r",
+     "\u00a77\u00a7fULV-Tier\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.metaitem.01@2816": {
+    "name": "Dark Ashes",
+    "tooltip": [
+     "\u00a7fDark Ashes",
+     "\u00a77C\ue020??\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.metaitem.01@2634": {
+    "name": "Raw Styrene-Butadiene Rubber Dust",
+    "tooltip": [
+     "\u00a7fRaw Styrene-Butadiene Rubber Dust",
+     "\u00a77(C\u2088H\u2088)(C\u2084H\u2086)\u2083\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.metaitem.01@5032": {
+    "name": "Crushed Iron Ore",
+    "tooltip": [
+     "\u00a7fCrushed Iron Ore",
+     "\u00a77Fe\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "TConstruct:CraftingSlab@3": {
+    "name": "Stencil Table",
+    "tooltip": [
+     "\u00a7fStencil Table",
+     "\u00a77Burn Time: 300\u00a7r",
+     "\u00a79\u00a7oTinkers' Construct"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.metatool.01@114": {
+    "name": "Chainsaw (HV)",
+    "tooltip": [
+     "\u00a7fChainsaw (HV)",
+     "\u00a77\u00a7fDurability: \u00a7a0 / 0\u00a77\u00a7r",
+     "\u00a77\u00a7fNULL\u00a7e lvl 1\u00a77\u00a7r",
+     "\u00a77\u00a7fAttack Damage: \u00a794.0\u00a77\u00a7r",
+     "\u00a77\u00a7fMining Speed: \u00a764.0\u00a77\u00a7r",
+     "\u00a77Can also harvest Ice\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 1
+   },
+   "TConstruct:ToolStationBlock@10": {
+    "name": "Stencil Table",
+    "tooltip": [
+     "\u00a7fStencil Table",
+     "\u00a77Burn Time: 300\u00a7r",
+     "\u00a79\u00a7oTinkers' Construct"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.metaitem.03@32012": {
+    "name": "Glass Tube",
+    "tooltip": [
+     "\u00a7fGlass Tube",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.blockmachines@1360": {
+    "name": "1x Copper Wire",
+    "tooltip": [
+     "\u00a7f1x Copper Wire",
+     "\u00a77Max Voltage: \u00a7a128 (\u00a76MV\u00a7r\u00a7a)\u00a77\u00a7r",
+     "\u00a77Max Amperage: \u00a7e1\u00a77\u00a7r",
+     "\u00a77Loss/Meter/Ampere: \u00a7c4\u00a77 EU-Volt\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.metaitem.01@23305": {
+    "name": "Steel Rod",
+    "tooltip": [
+     "\u00a7fSteel Rod",
+     "\u00a77Fe\u2085\ue01aC\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@222#ddf89b0b": {
+    "name": "Molten Redstone",
+    "tooltip": [
+     "\u00a7fMolten Redstone",
+     "\u00a77\u00a7eSi(FeS\u2082)\u2085(CrAl\u2082O\u2083)Hg\u2083\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 576 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 500 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Liquid\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "Railcraft:fuel.coke@0": {
+    "name": "Coal Coke",
+    "tooltip": [
+     "\u00a7fCoal Coke",
+     "\u00a77Burn Time: 3200\u00a7r",
+     "\u00a79\u00a7oRailcraft"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.metaitem.01@2022": {
+    "name": "Sulfur Dust",
+    "tooltip": [
+     "\u00a7fSulfur Dust",
+     "\u00a77S\u00a7r",
+     "\u00a77Burn Time: 1600\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.blockores@3032": {
+    "name": "Iron Ore",
+    "tooltip": [
+     "\u00a7fIron Ore",
+     "\u00a77Fe\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@527#3291a76": {
+    "name": "Styrene",
+    "tooltip": [
+     "\u00a7fStyrene",
+     "\u00a77\u00a7eC\u2088H\u2088\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 72 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 295 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Liquid\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@559#5f14ee3c": {
+    "name": "Butadiene",
+    "tooltip": [
+     "\u00a7fButadiene",
+     "\u00a77\u00a7eC\u2084H\u2086\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 216 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 295 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Gas\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@59#3979c8ef": {
+    "name": "Oxygen",
+    "tooltip": [
+     "\u00a7fOxygen",
+     "\u00a77\u00a7eO\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 4,000 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 295 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Gas\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.integrated_circuit@5": {
+    "name": "Programmed Circuit",
+    "tooltip": [
+     "\u00a7fProgrammed Circuit",
+     "\u00a77Configuration == 5\u00a7r",
+     "\u00a77Right click to reconfigure\u00a7r",
+     "\u00a77Needs a screwdriver or programming tool\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@222#ddf899bb": {
+    "name": "Molten Redstone",
+    "tooltip": [
+     "\u00a7fMolten Redstone",
+     "\u00a77\u00a7eSi(FeS\u2082)\u2085(CrAl\u2082O\u2083)Hg\u2083\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 144 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 500 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Liquid\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@1205#5de555b2": {
+    "name": "Carbon Disulfide",
+    "tooltip": [
+     "\u00a7fCarbon Disulfide",
+     "\u00a77\u00a79Amount: 4,000 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 350 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Liquid\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.integrated_circuit@3": {
+    "name": "Programmed Circuit",
+    "tooltip": [
+     "\u00a7fProgrammed Circuit",
+     "\u00a77Configuration == 3\u00a7r",
+     "\u00a77Right click to reconfigure\u00a7r",
+     "\u00a77Needs a screwdriver or programming tool\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@527#3291ae2": {
+    "name": "Styrene",
+    "tooltip": [
+     "\u00a7fStyrene",
+     "\u00a77\u00a7eC\u2088H\u2088\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 36 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 295 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Liquid\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@559#5f14ede0": {
+    "name": "Butadiene",
+    "tooltip": [
+     "\u00a7fButadiene",
+     "\u00a77\u00a7eC\u2084H\u2086\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 108 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 295 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Gas\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@59#3979c07f": {
+    "name": "Oxygen",
+    "tooltip": [
+     "\u00a7fOxygen",
+     "\u00a77\u00a7eO\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 2,000 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 295 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Gas\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.metaitem.01@2034": {
+    "name": "Nickel Dust",
+    "tooltip": [
+     "\u00a7fNickel Dust",
+     "\u00a77Ni\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.metaitem.01@2849": {
+    "name": "Black Granite Dust",
+    "tooltip": [
+     "\u00a7fBlack Granite Dust",
+     "\u00a77(SiO\u2082)\u2084(KMg\u2083Al\u2083F\u2082Si\u2083O\u2081\ue01a)\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "ggfab:gt.ggfab.d1@7": {
+    "name": "Single Use Saw",
+    "tooltip": [
+     "\u00a7fSingle Use Saw",
+     "\u00a79\u00a7oGigaGramFab"
+    ],
+    "maxStackSize": 64
+   }
+  },
+  "inputs": [
+   {
+    "key": "gregtech:gt.metaitem.01@2010",
+    "amount": 12,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.GregTech_FluidDisplay@484#71e218e7",
+    "amount": 108,
+    "fluid": true,
+    "reusable": false,
+    "chance": 10000
+   }
+  ],
+  "outputs": [
+   {
+    "key": "IC2:itemPartCarbonFibre@0",
+    "amount": 3,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   }
+  ],
+  "missing": [
+   {
+    "key": "gregtech:gt.metaitem.01@2010",
+    "amount": 12,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.GregTech_FluidDisplay@484#71e218e7",
+    "amount": 108,
+    "fluid": true,
+    "reusable": false,
+    "chance": 10000
+   }
+  ],
+  "operations": [
+   {
+    "machine": "Assembler",
+    "runs": 4,
+    "ready": 0,
+    "available": true,
+    "outputs": [
+     {
+      "key": "gregtech:gt.metaitem.01@32700",
+      "amount": 8,
+      "fluid": false,
+      "reusable": false,
+      "chance": 10000
+     }
+    ],
+    "id": "9130aafb-b286-369a-9a65-d87abc67594e",
+    "recipe": {
+     "kind": "recipe",
+     "title": "Assembler",
+     "index": 0,
+     "total": 0,
+     "runs": 4,
+     "ready": 0,
+     "lines": [
+      "ULV \u00b7 8 EU/t \u00b7 1 A \u00b7 8.0 s"
+     ],
+     "items": {},
+     "inputs": [
+      {
+       "key": "gregtech:gt.metaitem.03@32012",
+       "amount": 8,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.blockmachines@1360",
+       "amount": 16,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.metaitem.01@23305",
+       "amount": 16,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.integrated_circuit@5",
+       "amount": 0,
+       "fluid": false,
+       "reusable": true,
+       "chance": 10000,
+       "circuit": 5
+      },
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@222#ddf89b0b",
+       "amount": 576,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "outputs": [
+      {
+       "key": "gregtech:gt.metaitem.01@32700",
+       "amount": 8,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "missing": [
+      {
+       "key": "gregtech:gt.metaitem.03@32012",
+       "amount": 8,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.blockmachines@1360",
+       "amount": 16,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.metaitem.01@23305",
+       "amount": 16,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@222#ddf89b0b",
+       "amount": 576,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "operations": [],
+     "picture": {
+      "id": "239002a5f5b94-3",
+      "w": 176,
+      "h": 163,
+      "scale": 3,
+      "slots": [
+       {
+        "x": 16,
+        "y": 18,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.metaitem.03@32012",
+         "amount": 2,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 34,
+        "y": 18,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.blockmachines@1360",
+         "amount": 4,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 52,
+        "y": 18,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.metaitem.01@23305",
+         "amount": 4,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 16,
+        "y": 36,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.integrated_circuit@5",
+         "amount": 0,
+         "fluid": false,
+         "reusable": true,
+         "chance": 10000,
+         "circuit": 5
+        }
+       },
+       {
+        "x": 52,
+        "y": 74,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.GregTech_FluidDisplay@222#ddf899bb",
+         "amount": 144,
+         "fluid": true,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 106,
+        "y": 36,
+        "w": 18,
+        "h": 18,
+        "output": true,
+        "row": {
+         "key": "gregtech:gt.metaitem.01@32700",
+         "amount": 2,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       }
+      ]
+     },
+     "power": "ULV \u00b7 8 EU/t \u00b7 1 A \u00b7 8.0 s",
+     "crafting": false,
+     "available": true,
+     "upstream": [],
+     "groups": []
+    }
+   },
+   {
+    "machine": "Blast Furnace",
+    "runs": 3,
+    "ready": 0,
+    "available": true,
+    "outputs": [
+     {
+      "key": "gregtech:gt.metaitem.01@2816",
+      "amount": 3,
+      "fluid": false,
+      "reusable": false,
+      "chance": 10000
+     }
+    ],
+    "id": "07e86019-673b-313c-9505-6430b3bf9cf0",
+    "recipe": {
+     "kind": "recipe",
+     "title": "Blast Furnace",
+     "index": 0,
+     "total": 0,
+     "runs": 3,
+     "ready": 0,
+     "lines": [
+      "LV \u00b7 30 EU/t \u00b7 1 A \u00b7 600.0 s"
+     ],
+     "items": {},
+     "inputs": [
+      {
+       "key": "Railcraft:fuel.coke@0",
+       "amount": 24,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.metaitem.01@2022",
+       "amount": 48,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "outputs": [
+      {
+       "key": "gregtech:gt.metaitem.01@2816",
+       "amount": 3,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@1205#5de555b2",
+       "amount": 12000,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "missing": [
+      {
+       "key": "Railcraft:fuel.coke@0",
+       "amount": 24,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.metaitem.01@2022",
+       "amount": 48,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "operations": [],
+     "picture": {
+      "id": "239002a5f5b94-4",
+      "w": 197,
+      "h": 163,
+      "scale": 3,
+      "slots": [
+       {
+        "x": 16,
+        "y": 27,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "Railcraft:fuel.coke@0",
+         "amount": 8,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 34,
+        "y": 27,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.metaitem.01@2022",
+         "amount": 16,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 106,
+        "y": 27,
+        "w": 18,
+        "h": 18,
+        "output": true,
+        "row": {
+         "key": "gregtech:gt.metaitem.01@2816",
+         "amount": 1,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 106,
+        "y": 74,
+        "w": 18,
+        "h": 18,
+        "output": true,
+        "row": {
+         "key": "gregtech:gt.GregTech_FluidDisplay@1205#5de555b2",
+         "amount": 4000,
+         "fluid": true,
+         "reusable": false,
+         "chance": 10000
+        }
+       }
+      ]
+     },
+     "power": "LV \u00b7 30 EU/t \u00b7 1 A \u00b7 600.0 s",
+     "crafting": false,
+     "available": true,
+     "upstream": [],
+     "groups": []
+    }
+   },
+   {
+    "machine": "Large Chemical Reactor",
+    "runs": 2,
+    "ready": 0,
+    "available": true,
+    "outputs": [
+     {
+      "key": "gregtech:gt.metaitem.01@2634",
+      "amount": 6,
+      "fluid": false,
+      "reusable": false,
+      "chance": 10000
+     }
+    ],
+    "id": "027b0dde-a092-39b3-b185-da7aa3c2f1c5",
+    "recipe": {
+     "kind": "recipe",
+     "title": "Large Chemical Reactor",
+     "index": 0,
+     "total": 0,
+     "runs": 2,
+     "ready": 0,
+     "lines": [
+      "MV \u00b7 120 EU/t \u00b7 1 A \u00b7 8.0 s"
+     ],
+     "items": {},
+     "inputs": [
+      {
+       "key": "gregtech:gt.integrated_circuit@3",
+       "amount": 0,
+       "fluid": false,
+       "reusable": true,
+       "chance": 10000,
+       "circuit": 3
+      },
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@527#3291a76",
+       "amount": 72,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@559#5f14ee3c",
+       "amount": 216,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@59#3979c8ef",
+       "amount": 4000,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "outputs": [
+      {
+       "key": "gregtech:gt.metaitem.01@2634",
+       "amount": 6,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "missing": [
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@527#3291a76",
+       "amount": 72,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@559#5f14ee3c",
+       "amount": 216,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@59#3979c8ef",
+       "amount": 4000,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "operations": [],
+     "picture": {
+      "id": "239002a5f5b94-1",
+      "w": 176,
+      "h": 163,
+      "scale": 3,
+      "slots": [
+       {
+        "x": 16,
+        "y": 20,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.integrated_circuit@3",
+         "amount": 0,
+         "fluid": false,
+         "reusable": true,
+         "chance": 10000,
+         "circuit": 3
+        }
+       },
+       {
+        "x": 16,
+        "y": 56,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.GregTech_FluidDisplay@527#3291ae2",
+         "amount": 36,
+         "fluid": true,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 34,
+        "y": 56,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.GregTech_FluidDisplay@559#5f14ede0",
+         "amount": 108,
+         "fluid": true,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 52,
+        "y": 56,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.GregTech_FluidDisplay@59#3979c07f",
+         "amount": 2000,
+         "fluid": true,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 106,
+        "y": 20,
+        "w": 18,
+        "h": 18,
+        "output": true,
+        "row": {
+         "key": "gregtech:gt.metaitem.01@2634",
+         "amount": 3,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       }
+      ]
+     },
+     "power": "MV \u00b7 120 EU/t \u00b7 1 A \u00b7 8.0 s",
+     "crafting": false,
+     "available": true,
+     "upstream": [],
+     "groups": []
+    }
+   },
+   {
+    "machine": "Macerator",
+    "runs": 6,
+    "ready": 0,
+    "available": true,
+    "outputs": [
+     {
+      "key": "gregtech:gt.metaitem.01@5032",
+      "amount": 12,
+      "fluid": false,
+      "reusable": false,
+      "chance": 10000
+     }
+    ],
+    "id": "6ce16207-f202-37ba-b086-90fca80123dc",
+    "recipe": {
+     "kind": "recipe",
+     "title": "Macerator",
+     "index": 0,
+     "total": 0,
+     "runs": 6,
+     "ready": 0,
+     "lines": [
+      "Chance output: Nickel Dust (10.0%). Counts assume successful outputs; repeats may be needed.",
+      "Chance output: Black Granite Dust (50.0%). Counts assume successful outputs; repeats may be needed.",
+      "ULV \u00b7 2 EU/t \u00b7 1 A \u00b7 20.0 s"
+     ],
+     "items": {},
+     "inputs": [
+      {
+       "key": "gregtech:gt.blockores@3032",
+       "amount": 6,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "outputs": [
+      {
+       "key": "gregtech:gt.metaitem.01@5032",
+       "amount": 12,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.metaitem.01@2034",
+       "amount": 6,
+       "fluid": false,
+       "reusable": false,
+       "chance": 1000
+      },
+      {
+       "key": "gregtech:gt.metaitem.01@2849",
+       "amount": 6,
+       "fluid": false,
+       "reusable": false,
+       "chance": 5000
+      }
+     ],
+     "missing": [
+      {
+       "key": "gregtech:gt.blockores@3032",
+       "amount": 6,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "operations": [],
+     "picture": {
+      "id": "239002a5f5b94-5",
+      "w": 176,
+      "h": 163,
+      "scale": 3,
+      "slots": [
+       {
+        "x": 52,
+        "y": 36,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "gregtech:gt.blockores@3032",
+         "amount": 1,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 106,
+        "y": 27,
+        "w": 18,
+        "h": 18,
+        "output": true,
+        "row": {
+         "key": "gregtech:gt.metaitem.01@5032",
+         "amount": 2,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 124,
+        "y": 27,
+        "w": 18,
+        "h": 18,
+        "output": true,
+        "row": {
+         "key": "gregtech:gt.metaitem.01@2034",
+         "amount": 1,
+         "fluid": false,
+         "reusable": false,
+         "chance": 1000
+        }
+       },
+       {
+        "x": 106,
+        "y": 45,
+        "w": 18,
+        "h": 18,
+        "output": true,
+        "row": {
+         "key": "gregtech:gt.metaitem.01@2849",
+         "amount": 1,
+         "fluid": false,
+         "reusable": false,
+         "chance": 5000
+        }
+       }
+      ]
+     },
+     "power": "ULV \u00b7 2 EU/t \u00b7 1 A \u00b7 20.0 s",
+     "crafting": false,
+     "available": true,
+     "upstream": [],
+     "groups": []
+    }
+   },
+   {
+    "machine": "Shapeless Crafting",
+    "runs": 2,
+    "ready": 0,
+    "available": true,
+    "outputs": [
+     {
+      "key": "TConstruct:CraftingSlab@3",
+      "amount": 2,
+      "fluid": false,
+      "reusable": false,
+      "chance": 10000
+     }
+    ],
+    "id": "19b16d13-a62a-3d0c-a9bc-6b21be13c03b",
+    "recipe": {
+     "kind": "recipe",
+     "title": "Shapeless Crafting",
+     "index": 0,
+     "total": 0,
+     "runs": 2,
+     "ready": 0,
+     "lines": [],
+     "items": {},
+     "inputs": [
+      {
+       "key": "gregtech:gt.metatool.01@114",
+       "amount": 2,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "TConstruct:ToolStationBlock@10",
+       "amount": 2,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "outputs": [
+      {
+       "key": "TConstruct:CraftingSlab@3",
+       "amount": 2,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "missing": [
+      {
+       "key": "gregtech:gt.metatool.01@114",
+       "amount": 2,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "TConstruct:ToolStationBlock@10",
+       "amount": 2,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "operations": [],
+     "picture": {
+      "id": "239002a5f5b94-6",
+      "w": 176,
+      "h": 87,
+      "scale": 3,
+      "slots": [
+       {
+        "x": 29,
+        "y": 22,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "ggfab:gt.ggfab.d1@7",
+         "amount": 1,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 47,
+        "y": 22,
+        "w": 18,
+        "h": 18,
+        "output": false,
+        "row": {
+         "key": "TConstruct:ToolStationBlock@10",
+         "amount": 1,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       },
+       {
+        "x": 123,
+        "y": 40,
+        "w": 18,
+        "h": 18,
+        "output": true,
+        "row": {
+         "key": "TConstruct:CraftingSlab@3",
+         "amount": 1,
+         "fluid": false,
+         "reusable": false,
+         "chance": 10000
+        }
+       }
+      ]
+     },
+     "crafting": true,
+     "available": true,
+     "upstream": [],
+     "groups": []
+    }
+   },
+   {
+    "machine": "Unavailable recipe",
+    "runs": 3,
+    "ready": 0,
+    "available": false,
+    "outputs": [
+     {
+      "key": "IC2:itemPartCarbonFibre@0",
+      "amount": 3,
+      "fluid": false,
+      "reusable": false,
+      "chance": 10000
+     }
+    ],
+    "id": "303835fb-d66e-37ee-9d4c-6c5c6311a50f",
+    "recipe": {
+     "kind": "recipe",
+     "title": "Unavailable recipe",
+     "index": 0,
+     "total": 0,
+     "runs": 3,
+     "ready": 0,
+     "lines": [],
+     "items": {},
+     "inputs": [
+      {
+       "key": "gregtech:gt.metaitem.01@2010",
+       "amount": 12,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@484#71e218e7",
+       "amount": 108,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "outputs": [
+      {
+       "key": "IC2:itemPartCarbonFibre@0",
+       "amount": 3,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "missing": [
+      {
+       "key": "gregtech:gt.metaitem.01@2010",
+       "amount": 12,
+       "fluid": false,
+       "reusable": false,
+       "chance": 10000
+      },
+      {
+       "key": "gregtech:gt.GregTech_FluidDisplay@484#71e218e7",
+       "amount": 108,
+       "fluid": true,
+       "reusable": false,
+       "chance": 10000
+      }
+     ],
+     "operations": [],
+     "crafting": false,
+     "available": false,
+     "upstream": [],
+     "groups": []
+    }
+   }
+  ],
+  "groupVisit": 8,
+  "groupTitle": "NEI group 75",
+  "selection": 1,
+  "recipeId": "303835fb-d66e-37ee-9d4c-6c5c6311a50f",
+  "crafting": false,
+  "available": false,
+  "upstream": [],
+  "overall": [
+   {
+    "key": "gregtech:gt.metatool.01@114",
+    "amount": 2,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "TConstruct:ToolStationBlock@10",
+    "amount": 2,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.metaitem.03@32012",
+    "amount": 8,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.blockmachines@1360",
+    "amount": 16,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.metaitem.01@23305",
+    "amount": 16,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.GregTech_FluidDisplay@222#ddf89b0b",
+    "amount": 576,
+    "fluid": true,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "Railcraft:fuel.coke@0",
+    "amount": 24,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.metaitem.01@2022",
+    "amount": 48,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.blockores@3032",
+    "amount": 6,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.GregTech_FluidDisplay@527#3291a76",
+    "amount": 72,
+    "fluid": true,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.GregTech_FluidDisplay@559#5f14ee3c",
+    "amount": 216,
+    "fluid": true,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.GregTech_FluidDisplay@59#3979c8ef",
+    "amount": 4000,
+    "fluid": true,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.metaitem.01@2010",
+    "amount": 12,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.GregTech_FluidDisplay@484#71e218e7",
+    "amount": 108,
+    "fluid": true,
+    "reusable": false,
+    "chance": 10000
+   }
+  ],
+  "groups": []
+ },
+ "pin": {},
+ "history_position": 0,
+ "history_len": 32,
+ "history_page": {
+  "kind": "recipe",
+  "title": "Unavailable recipe",
+  "index": 0,
+  "total": 0,
+  "runs": 0,
+  "ready": 0,
+  "lines": [],
+  "items": {
+   "gregtech:gt.metaitem.01@2010": {
+    "name": "Carbon Dust",
+    "tooltip": [
+     "\u00a7fCarbon Dust",
+     "\u00a77C\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "gregtech:gt.GregTech_FluidDisplay@484#71e218e7": {
+    "name": "Molten Polyethylene",
+    "tooltip": [
+     "\u00a7fMolten Polyethylene",
+     "\u00a77\u00a7eCH\u2082\u00a7r\u00a7r",
+     "\u00a77\u00a79Amount: 108 L\u00a77\u00a7r",
+     "\u00a77\u00a7cTemperature: 400 K\u00a77\u00a7r",
+     "\u00a77\u00a7aState: Liquid\u00a77\u00a7r",
+     "\u00a79\u00a7oGregTech"
+    ],
+    "maxStackSize": 64
+   },
+   "IC2:itemPartCarbonFibre@0": {
+    "name": "Raw Carbon Fibre",
+    "tooltip": [
+     "\u00a7fRaw Carbon Fibre",
+     "\u00a79\u00a7oIndustrialCraft 2"
+    ],
+    "maxStackSize": 64
+   }
+  },
+  "inputs": [
+   {
+    "key": "gregtech:gt.metaitem.01@2010",
+    "amount": 4,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   },
+   {
+    "key": "gregtech:gt.GregTech_FluidDisplay@484#71e218e7",
+    "amount": 36,
+    "fluid": true,
+    "reusable": false,
+    "chance": 10000
+   }
+  ],
+  "outputs": [
+   {
+    "key": "IC2:itemPartCarbonFibre@0",
+    "amount": 1,
+    "fluid": false,
+    "reusable": false,
+    "chance": 10000
+   }
+  ],
+  "missing": [],
+  "operations": [],
+  "crafting": false,
+  "available": false,
+  "groups": []
+ },
+ "view": {
+  "page": "'worklist'",
+  "machine": "True",
+  "listing": "False",
+  "chosen": "None",
+  "popup": "None",
+  "offset": "0"
+ }
+}
