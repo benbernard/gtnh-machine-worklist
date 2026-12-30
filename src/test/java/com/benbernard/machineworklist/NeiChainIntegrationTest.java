@@ -53,6 +53,7 @@ public class NeiChainIntegrationTest {
             "displayPicturesSlotsOnceAndFallsBackToText",
             "displayTotalsRespectOutputChances",
             "displayDescribesEveryGroupRecipeAndFollowsTheGamesChoice",
+            "iconsOfListedRecipesWaitBehindThePagesOwnAndAFullQueueSaysSo",
             "armorReadsChargeFuelAndWearAsPercentages",
             "armorBrokenPieceIsItsIconAlone",
             "armorIconNameIgnoresChargeAndWearButFollowsTheLook",
@@ -1687,10 +1688,63 @@ public class NeiChainIntegrationTest {
         assertEquals("0.5", WorklistScreen.expected(2, 2500));
         assertEquals("13", WorklistScreen.expected(100, 1250));
         assertEquals("25%", WorklistScreen.percent(2500));
+        // A chanced fluid is counted in cells by the amount to expect. An item has no cells.
+        FluidCells.choose("32000");
+        assertEquals(
+            "Out: about 2304 mB Molten Plastic (7.2% of 32 kL, 50% per run)",
+            WorklistScreen.chanced(4608, 5000, " mB Molten Plastic", true));
+        assertEquals(
+            "Out: about 96000 mB Molten Plastic (3 x 32 kL, 25% per run)",
+            WorklistScreen.chanced(384000, 2500, " mB Molten Plastic", true));
+        assertEquals("Out: about 0.5 x Dust (25% per run)", WorklistScreen.chanced(2, 2500, " x Dust", false));
+        assertTrue(
+            WorklistScreen.chanced(Long.MAX_VALUE, 9999, " mB Water", true)
+                .contains(" x 32 kL"));
         assertEquals("12.5%", WorklistScreen.percent(1250));
         assertEquals("0.01%", WorklistScreen.percent(1));
         // Without a display there is still no picture, only the same rows as before.
         assertNull(detail.picture);
+    }
+
+    @SuppressWarnings("unchecked")
+    public void iconsOfListedRecipesWaitBehindThePagesOwnAndAFullQueueSaysSo() throws Exception {
+        java.lang.reflect.Field first = DisplayIcons.class.getDeclaredField("pending");
+        java.lang.reflect.Field second = DisplayIcons.class.getDeclaredField("later");
+        first.setAccessible(true);
+        second.setAccessible(true);
+        java.util.Map<String, ItemStack> pending = (java.util.Map<String, ItemStack>) first.get(null);
+        java.util.Map<String, ItemStack> later = (java.util.Map<String, ItemStack>) second.get(null);
+        ItemStack diamond = new ItemStack(Items.diamond);
+        DisplayIcons.reset();
+        try {
+            DisplayIcons.background = true;
+            assertTrue(DisplayIcons.request("test:a", diamond));
+            assertTrue(DisplayIcons.request("test:b", diamond));
+            DisplayIcons.background = false;
+            assertTrue(pending.isEmpty());
+            assertEquals(Arrays.asList("test:a", "test:b"), new ArrayList<>(later.keySet()));
+            // The page in view wants one of them: it moves ahead and is not queued twice.
+            assertTrue(DisplayIcons.request("test:b", diamond));
+            assertEquals(Arrays.asList("test:b"), new ArrayList<>(pending.keySet()));
+            assertEquals(Arrays.asList("test:a"), new ArrayList<>(later.keySet()));
+            DisplayIcons.background = true;
+            assertTrue(DisplayIcons.request("test:b", diamond));
+            DisplayIcons.background = false;
+            assertFalse(later.containsKey("test:b"));
+            // A full queue takes nothing more and says so, so the cell icon is asked for again.
+            for (int i = 0; i < 600; i++) DisplayIcons.request("test:fill" + i, diamond);
+            assertEquals(512, pending.size());
+            assertFalse(DisplayIcons.request("test:cell", diamond));
+            assertTrue(DisplayIcons.request("test:b", diamond));
+            pending.remove("test:fill0");
+            assertTrue(DisplayIcons.request("test:cell", diamond));
+            assertTrue(pending.containsKey("test:cell"));
+            DisplayIcons.forget("test:a");
+            assertTrue(later.isEmpty());
+        } finally {
+            DisplayIcons.background = false;
+            DisplayIcons.reset();
+        }
     }
 
     public void displayDescribesEveryGroupRecipeAndFollowsTheGamesChoice() throws Exception {
@@ -1835,6 +1889,78 @@ public class NeiChainIntegrationTest {
             while (!reconnected.done()) assertNull(reconnected.step());
             assertEquals(4, sent.size());
             assertEquals(sent.subList(0, 2), sent.subList(2, 4));
+
+            // A picture the link dropped while the display stalled is drawn again before its page goes out.
+            RecipePicture.reset(false);
+            List<String> dropping = new ArrayList<>();
+            RecipePicture.output = (id, width, height, rgba) -> {
+                dropping.add(id);
+                // The first picture queued is lost when the second arrives.
+                return dropping.size() == 2 ? dropping.get(0) : null;
+            };
+            shown.set(screen, null);
+            DisplaySnapshot stalled = screen.newSelection(link);
+            assertNull(stalled.operations.get(1).recipe.picture);
+            DisplaySnapshot.Illustrator retry = new DisplaySnapshot.Illustrator(stalled);
+            DisplaySnapshot settled = null;
+            while (!retry.done()) {
+                DisplaySnapshot out = retry.step();
+                if (out != null) settled = out;
+            }
+            assertNotNull(settled);
+            assertEquals(3, dropping.size());
+            assertEquals(dropping.get(0), dropping.get(2));
+            assertTrue(RecipePicture.delivered(settled.operations.get(0).recipe.picture.id));
+            assertTrue(RecipePicture.delivered(settled.operations.get(1).recipe.picture.id));
+            RecipePicture.output = (id, width, height, rgba) -> {
+                sent.add(id);
+                return null;
+            };
+
+            // A group past the 64 described recipes: the rest stay plain entries, and one call draws one picture.
+            List<WorklistPlan.Step> many = new ArrayList<>();
+            for (int i = 0; i < 33; i++) many.addAll(steps);
+            RecipePicture.reset(false);
+            DisplaySnapshot big = DisplaySnapshot.worklist("big", many, null, new ArrayList<>(), false, null);
+            big.detail(many, null, id -> "upstream", null);
+            assertEquals(66, big.operations.size());
+            for (int i = 0; i < 66; i++) {
+                assertEquals(i < DisplaySnapshot.DETAILED, big.operations.get(i).id != null);
+                assertEquals(i < DisplaySnapshot.DETAILED, big.operations.get(i).recipe != null);
+                if (i < DisplaySnapshot.DETAILED) assertNull(big.operations.get(i).recipe.picture);
+            }
+            DisplaySnapshot.Illustrator wide = new DisplaySnapshot.Illustrator(big);
+            DisplaySnapshot full = null;
+            int turns = 0;
+            sent.clear();
+            while (!wide.done()) {
+                int had = sent.size();
+                DisplaySnapshot out = wide.step();
+                assertTrue(sent.size() - had <= 1);
+                // Nothing goes out until every described recipe has its picture.
+                if (turns < DisplaySnapshot.DETAILED) assertNull(out);
+                if (out != null) full = out;
+                turns++;
+            }
+            assertEquals(DisplaySnapshot.DETAILED + 1, turns);
+            assertEquals(2, sent.size());
+            assertNotNull(full);
+            for (int i = 0; i < 66; i++) {
+                DisplaySnapshot recipe = full.operations.get(i).recipe;
+                assertEquals(i < DisplaySnapshot.DETAILED, recipe != null && recipe.picture != null);
+            }
+            String wire = new com.google.gson.Gson().toJson(full);
+            assertEquals(DisplaySnapshot.DETAILED, wire.split("\"recipe\":\\{", -1).length - 1);
+
+            // Escape leaves the recipe like the Back button: the queue goes out at once, once, with the same count.
+            typed.invoke(screen, (char) 27, org.lwjgl.input.Keyboard.KEY_ESCAPE);
+            DisplaySnapshot back = screen.newSelection(link);
+            assertNotNull(back);
+            assertEquals("queue", back.kind);
+            assertEquals(chosen.selection, back.selection);
+            assertEquals(list.groupVisit, back.groupVisit);
+            assertNull(back.recipeId);
+            assertNull(screen.newSelection(link));
         } finally {
             RecipePicture.painter = original;
             RecipePicture.output = null;

@@ -188,10 +188,14 @@ public final class DisplayCapture {
         active = online;
         if (active) {
             if (world != null && mc.currentScreen instanceof WorklistScreen screen) {
+                long began = PROFILE ? System.nanoTime() : 0;
                 DisplaySnapshot selection = StackGuard.read(null, () -> screen.newSelection(link), null);
                 if (selection != null) {
                     worklist = selection;
                     illustrator = new DisplaySnapshot.Illustrator(selection);
+                    if (PROFILE) System.out.println(
+                        "[Worklist page] operations=" + selection.operations
+                            .size() + " items=" + selection.items.size() + " ns=" + (System.nanoTime() - began));
                 }
             }
             // Every other tick, so a large group's pictures never land in consecutive frames.

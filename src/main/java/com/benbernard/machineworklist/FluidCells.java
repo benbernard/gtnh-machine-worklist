@@ -76,9 +76,14 @@ final class FluidCells {
 
     /** The game's own cell for the display's icon, or null in a pack without it. */
     static ItemStack stack() {
+        return stack(chosen.litres);
+    }
+
+    /** The cell of that capacity, or null for no such cell or a pack without it. */
+    static ItemStack stack(int litres) {
         try {
             Class<?> list = Class.forName("gregtech.api.enums.ItemList");
-            Object cell = list.getField(FIELDS[index(chosen.litres)])
+            Object cell = list.getField(FIELDS[index(litres)])
                 .get(null);
             return (ItemStack) list.getMethod("get", long.class, Object[].class)
                 .invoke(cell, 1L, new Object[0]);

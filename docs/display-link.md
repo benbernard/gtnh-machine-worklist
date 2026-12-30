@@ -92,7 +92,9 @@ From beta.32 a `worklist` message also carries `selection`, the number of
 recipes the player has chosen in this visit by click, Enter or an upstream
 row. A recipe restored when the group opens does not count. The display shows
 the group list for a new `groupVisit` and switches to the recipe when
-`selection` changes within a visit. A message without `selection` keeps the
+`selection` changes within a visit. Leaving the recipe for the queue, by the
+Back button or Esc, sends the queue page at once with the same `selection`,
+and the display returns to the list. A message without `selection` keeps the
 list in view, as before.
 
 Each of the first 64 `operations` has an `id`, a name-based UUID of the NEI
@@ -110,7 +112,11 @@ already holds on this connection is attached at once. The others are drawn on
 the client thread one every second tick after the page is published, into a
 private copy of the page. The finished copy replaces the page in one step, so
 a published page is never changed. After a reconnect the same pass sends the
-pictures again.
+pictures again. The link holds six waiting pictures; one it dropped because
+the display was not reading is drawn once more before the finished copy is
+sent. Icons for the other recipes' items wait behind the icons of the page
+itself, a hovered stack, the history and the cell, so those are never held
+up by a large group.
 
 The client captures detail on selection or recalculation while open. It
 retains one detached snapshot across screen changes, replays it when the
@@ -185,7 +191,9 @@ other value is replaced by 32,000 in the file. `live` carries it as `cell`
 with `litres` and the cell's `name`, and the game supplies the chosen cell's
 rendered icon as `worklist:cell`, again when the size changes. Earlier games
 sent no `cell` and the icon `worklist:aluminium_cell`; the display then uses
-32,000 L and that icon. The display accepts a whole number of kilolitres from
+32,000 L and that icon. The game still sends `worklist:aluminium_cell`,
+always the Large Aluminium Fluid Cell, for a display from before beta.32,
+which counts in 32,000 L whatever the option says. The display accepts a whole number of kilolitres from
 1,000 L to 2,000,000,000 L and otherwise uses 32,000 L.
 
 A row under one cell shows its litres and then a quieter note. A total says

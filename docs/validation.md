@@ -92,7 +92,43 @@ game counts on the newest 256. Repeated in the same order with the fix,
 the display held 67 pictures and the recipe opened as its
 [machine picture](evidence/cells-and-nei-click/after-edge-g56-game-click-machine.png). The largest
 group in the file has 17 recipes. A group past the 64 that are described
-was covered by unit tests only.
+is covered by a unit test only: 66 entries, of which the first 64 carry a
+recipe and get a picture, one drawn per call.
+
+**After review.** Review of the change found that Esc in the game left
+the display on the recipe until the next stock change, though the Back to
+queue button returned it to the list. With that corrected and the game
+restarted on the new build, choosing the Autoclave in group 56 showed
+[the recipe](evidence/cells-and-nei-click/review-edge-g56-game-click.png), Esc showed
+[the list](evidence/cells-and-nei-click/review-edge-g56-esc-list.png) with the game
+[back on its queue](evidence/cells-and-nei-click/review-game-g56-esc-list.png), a second choice
+and Back to queue showed [the list again](evidence/cells-and-nei-click/review-edge-g56-back-list.png),
+and a tap on the display still opened
+[the tapped recipe](evidence/cells-and-nei-click/review-edge-g56-display-tap.png). Groups 46,
+49, 50, 55 and 56 were opened again first and read as before. The other
+corrections from review were checked by unit tests only: a fluid output
+with a chance counted in cells by its expected amount, a picture drawn
+again when the link dropped it, the icons of a group's other recipes sent
+after those of the page in view, a full icon queue reported so the cell
+icon is asked for again, a list entry with an incomplete recipe not
+offered for opening, a detail left open when the same page arrives again,
+and a page from before any group not headed as a list.
+
+**An older Sync.** The same game then ran against the Sync code that was
+live before this release. It showed
+[the group list as before](evidence/cells-and-nei-click/review-old-sync-g56-list.png), with
+no cell reading under one cell, and its calculator kept the
+[Large Aluminium Fluid Cell and its icon](evidence/cells-and-nei-click/review-old-sync-calculator.png),
+which the game still sends under the earlier name.
+
+**An older game.** Released beta.31 then ran against the new Sync, the
+state of a computer whose Sync has updated before Minecraft is restarted.
+The [group list](evidence/cells-and-nei-click/review-beta31-new-sync-g56-list.png) already
+read `27,648 L · 86% of 32 kL`. Its entries had no arrow, a click in the
+game [left the list in place](evidence/cells-and-nei-click/review-beta31-new-sync-g56-after-game-click.png)
+with the Recipe button, as before, and that button opened
+[the recipe](evidence/cells-and-nei-click/review-beta31-new-sync-g56-recipe.png) with the cell
+reading on its totals.
 
 **Cost.** Over the 89 ten-second intervals of the last session
 (`tick-timing.txt`) the display hook took a median 9.5 µs per client
@@ -100,11 +136,14 @@ tick, against 9.4 µs in beta.31, at a median 24 FPS under software
 rendering. The busiest interval, opening the larger groups, averaged
 0.59 ms per tick. The 104 machine pictures drawn in that session took a
 median 2.0 ms each, one every second tick. The first took 49 ms. The log
-had no Worklist warning or error.
+had no Worklist warning or error. In the session after review, building a
+page with every recipe of its group described took 0.8 ms to 7.4 ms on
+the client thread, once per choice or stock change: ten pages of 1 to 17
+recipes, the slowest being the first of the session.
 
 Not tested here: a physical Edge, the Windows and macOS builds of Sync
 (the renderer ran on Linux, which needed two DejaVu oblique fonts added
-for the detail pop-up), and a Sync from before beta.32 with this mod.
+for the detail pop-up), and a game older than beta.31 with the new Sync.
 
 ### Beta.31 worn armor, December 30, 2026
 

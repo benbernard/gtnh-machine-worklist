@@ -128,7 +128,7 @@ public class WorklistScreen extends WorklistGui {
             rootContainer());
     }
 
-    // refresh replaces the step when stock changes. Leaving detail keeps the last detached snapshot.
+    // refresh replaces the step when stock changes. Leaving detail by any key or button sends the queue.
     private WorklistPlan.Step displayed;
     // A new screen means a group was opened. Inventory refreshes and row clicks reuse this visit.
     private static long nextVisit;
@@ -140,8 +140,9 @@ public class WorklistScreen extends WorklistGui {
     DisplaySnapshot newSelection(DisplayLink link) {
         if (error != null) return null;
         if (selected == null) {
+            boolean left = displayed != null;
             displayed = null;
-            if (displayedGroup == allSteps) return null;
+            if (!left && displayedGroup == allSteps) return null;
             displayedGroup = allSteps;
             return DisplayIcons.capture(this);
         }
@@ -400,11 +401,7 @@ public class WorklistScreen extends WorklistGui {
                 new Quantity(
                     output,
                     chance == null ? "Out: " + quantity(output, output.amount)
-                        : "Out: about " + expected(output.amount, chance)
-                            + unit(output)
-                            + " ("
-                            + percent(chance)
-                            + " per run)",
+                        : chanced(output.amount, chance, unit(output), !cells(output, output.amount).isEmpty()),
                     0x67dbc4));
         }
         // The group tracks the outputs it was saved for. A run still makes the handler's other outputs.
@@ -421,11 +418,7 @@ public class WorklistScreen extends WorklistGui {
                     new Quantity(
                         item,
                         extra.chance() >= 10000 ? "Out: " + total + name + (cells.isEmpty() ? "" : " (" + cells + ")")
-                            : "Out: about " + expected(total, extra.chance())
-                                + name
-                                + " ("
-                                + percent(extra.chance())
-                                + " per run)",
+                            : chanced(total, extra.chance(), name, extra.liquid),
                         0x67dbc4));
             }
         if (!selected.unresolvedInputs.isEmpty()) quantities.add(
@@ -435,6 +428,18 @@ public class WorklistScreen extends WorklistGui {
                     + (selected.unresolvedInputs.size() == 1 ? " input" : " inputs")
                     + ". V lists what is missing.",
                 0xe9bd72));
+    }
+
+    /** An output that only sometimes appears: the amount to expect, in cells too for a fluid, and its chance. */
+    static String chanced(long total, int chance, String name, boolean liquid) {
+        // In two parts, so a very large total cannot overflow.
+        String cells = liquid ? FluidCells.text(total / 10000 * chance + total % 10000 * chance / 10000) : "";
+        return "Out: about " + expected(total, chance)
+            + name
+            + " ("
+            + (cells.isEmpty() ? "" : cells + ", ")
+            + percent(chance)
+            + " per run)";
     }
 
     static String expected(long amount, int chance) {

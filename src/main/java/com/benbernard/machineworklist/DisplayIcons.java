@@ -22,6 +22,9 @@ final class DisplayIcons {
     private static final int SIZE = 48;
     private static final Set<String> sent = new LinkedHashSet<>();
     private static final Map<String, ItemStack> pending = new LinkedHashMap<>();
+    // Icons of a group's other recipes. They are drawn once nothing in pending is waiting.
+    private static final Map<String, ItemStack> later = new LinkedHashMap<>();
+    static boolean background;
     // These copies stay on the client thread so a restarted tray can rebuild the last detail.
     private static Map<String, ItemStack> selection = new LinkedHashMap<>();
     private static Map<String, ItemStack> capturing;
@@ -31,8 +34,10 @@ final class DisplayIcons {
 
     static void reset() {
         cellSize = 0;
+        legacyCell = false;
         sent.clear();
         pending.clear();
+        later.clear();
     }
 
     static DisplaySnapshot capture(WorklistScreen screen) {
@@ -71,46 +76,62 @@ final class DisplayIcons {
 
     static final String CELL = "worklist:cell";
     private static int cellSize;
+    private static boolean legacyCell;
 
     /**
      * The chosen cell's own icon, checked every tick while connected. A changed size replaces the picture the display
      * holds under the same name.
      */
     static void requestCell() {
+        if (!legacyCell) {
+            // A display from before beta.32 draws this name and always counts in the aluminium cell.
+            ItemStack old = FluidCells.stack(FluidCells.DEFAULT);
+            legacyCell = old == null || request("worklist:aluminium_cell", old);
+        }
         int size = FluidCells.cell().litres;
         if (size == cellSize) return;
         forget(CELL);
-        cellSize = size;
         ItemStack stack = FluidCells.stack();
-        if (stack != null) request(CELL, stack);
+        // A full queue has not taken it: ask again on the next tick.
+        if (stack == null || request(CELL, stack)) cellSize = size;
     }
 
     /** The display keeps fewer icons than this list has names, so a name sent long ago may be gone there. */
     static void forget(String key) {
         sent.remove(key);
         pending.remove(key);
+        later.remove(key);
     }
 
-    static void request(String key, ItemStack stack) {
-        if (failed) return;
+    /** False when the icon is still wanted and was not taken: the queue is full or the stack cannot be copied. */
+    static boolean request(String key, ItemStack stack) {
+        if (failed) return true;
         boolean remember = capturing != null && capturing.size() < 512;
-        boolean queue = !sent.contains(key) && pending.size() < 512 && !pending.containsKey(key);
-        if (!remember && !queue) return;
+        boolean known = sent.contains(key) || pending.containsKey(key);
+        Map<String, ItemStack> line = background ? later : pending;
+        boolean queue = !known && line.size() < 512 && !line.containsKey(key);
+        boolean taken = known || queue || line.containsKey(key);
+        if (!remember && !queue) return taken;
         ItemStack copy = StackGuard.copy(stack);
-        if (copy == null) return;
+        if (copy == null) return false;
         if (remember) capturing.put(key, copy);
         if (queue) {
             ItemStack icon = remember ? StackGuard.copy(stack) : copy;
-            if (icon != null) pending.put(key, icon);
+            if (icon == null) return false;
+            // Wanted now: it no longer waits with the listed recipes.
+            if (!background) later.remove(key);
+            line.put(key, icon);
         }
+        return taken;
     }
 
     static boolean render(DisplayLink link) {
-        if (pending.isEmpty() || failed || !link.iconReady() || !OpenGlHelper.isFramebufferEnabled()) return false;
-        String key = pending.keySet()
+        Map<String, ItemStack> line = pending.isEmpty() ? later : pending;
+        if (line.isEmpty() || failed || !link.iconReady() || !OpenGlHelper.isFramebufferEnabled()) return false;
+        String key = line.keySet()
             .iterator()
             .next();
-        ItemStack stack = pending.remove(key);
+        ItemStack stack = line.remove(key);
         Minecraft mc = Minecraft.getMinecraft();
         int previous = GL11.glGetInteger(0x8ca6);
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);

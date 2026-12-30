@@ -271,7 +271,9 @@ final class DisplaySnapshot {
         materials(outputs, step.outputs, null, gui);
         materials(missing, step.unresolvedInputs, null, gui);
         lines.addAll(step.notes);
-        RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(step.id), null);
+        // NEI does not remember a failed search, and the plan has already made it once.
+        RecipeHandlerRef ref = step.recipeAvailable ? StackGuard.read(null, () -> RecipeHandlerRef.of(step.id), null)
+            : null;
         if (ref == null) return null;
         machine(ref);
         for (Coproduct extra : StackGuard.read(null, () -> coproducts(ref, step.outputs), new ArrayList<Coproduct>())) {
@@ -310,26 +312,37 @@ final class DisplaySnapshot {
         for (int i = 0; i < operations.size() && i < steps.size() && i < DETAILED; i++) {
             WorklistPlan.Step step = steps.get(i);
             Operation operation = operations.get(i);
+            // The other recipes' icons wait behind those the page itself shows.
+            DisplayIcons.background = step != selected;
             // One recipe that cannot describe itself stays a plain entry. The others still open.
-            operation.recipe = StackGuard.read(null, () -> {
-                DisplaySnapshot recipe = new DisplaySnapshot("recipe", step.machine);
-                recipe.owner = this;
-                recipe.ref = recipe.fill(step, gui);
-                recipe.available = step.recipeAvailable;
-                recipe.crafting = step.crafting;
-                recipe.upstream = new ArrayList<>();
-                for (codechicken.nei.recipe.Recipe.RecipeId id : step.dependencies)
-                    recipe.upstream.add(label.apply(id));
-                // The page's own recipe was drawn with the page. The others reuse what the display already holds,
-                // so a refreshed plan keeps its pictures, and the rest are drawn a few ticks apart afterwards.
-                if (step == selected) recipe.picture = picture;
-                else if (recipe.ref != null && (recipe.picture = RecipePicture.ready(recipe.ref)) != null)
-                    recipe.slots(recipe.ref, gui, new ArrayList<>(), new ArrayList<>());
-                operation.id = id(step);
-                return recipe;
-            }, null);
+            try {
+                operation.recipe = describe(step, selected, label, gui, operation);
+            } finally {
+                DisplayIcons.background = false;
+            }
         }
         if (selected != null) recipeId = StackGuard.read(null, () -> id(selected), null);
+    }
+
+    private DisplaySnapshot describe(WorklistPlan.Step step, WorklistPlan.Step selected,
+        java.util.function.Function<codechicken.nei.recipe.Recipe.RecipeId, String> label, GuiContainer gui,
+        Operation operation) {
+        return StackGuard.read(null, () -> {
+            DisplaySnapshot recipe = new DisplaySnapshot("recipe", step.machine);
+            recipe.owner = this;
+            recipe.ref = recipe.fill(step, gui);
+            recipe.available = step.recipeAvailable;
+            recipe.crafting = step.crafting;
+            recipe.upstream = new ArrayList<>();
+            for (codechicken.nei.recipe.Recipe.RecipeId id : step.dependencies) recipe.upstream.add(label.apply(id));
+            // The page's own recipe was drawn with the page. The others reuse what the display already holds,
+            // so a refreshed plan keeps its pictures, and the rest are drawn a few ticks apart afterwards.
+            if (step == selected) recipe.picture = picture;
+            else if (recipe.ref != null && (recipe.picture = RecipePicture.ready(recipe.ref)) != null)
+                recipe.slots(recipe.ref, gui, new ArrayList<>(), new ArrayList<>());
+            operation.id = id(step);
+            return recipe;
+        }, null);
     }
 
     private DisplaySnapshot shallow() {
@@ -374,7 +387,7 @@ final class DisplaySnapshot {
 
         private final DisplaySnapshot page;
         private DisplaySnapshot copy;
-        private int next;
+        private int next, passes;
 
         Illustrator(DisplaySnapshot page) {
             this.page = page;
@@ -384,11 +397,21 @@ final class DisplaySnapshot {
             return next >= page.operations.size();
         }
 
+        private boolean dropped() {
+            for (Operation operation : (copy == null ? page : copy).operations) {
+                DisplaySnapshot recipe = operation.recipe;
+                if (recipe != null && recipe.ref != null
+                    && recipe.picture != null
+                    && !RecipePicture.delivered(recipe.picture.id)) return true;
+            }
+            return false;
+        }
+
         /** Client thread. Returns the finished copy once, when a picture was added, and otherwise null. */
         DisplaySnapshot step() {
             while (!done()) {
                 int index = next++;
-                Operation operation = page.operations.get(index);
+                Operation operation = (copy == null ? page : copy).operations.get(index);
                 DisplaySnapshot recipe = operation.recipe;
                 if (recipe == null || recipe.ref == null) continue;
                 // Already on the display for this connection.
@@ -401,12 +424,25 @@ final class DisplaySnapshot {
                     DisplaySnapshot drawn = recipe.shallow();
                     drawn.owner = copy;
                     drawn.picture = fresh;
-                    if (fresh != null) drawn.slots(recipe.ref, null, new ArrayList<>(), new ArrayList<>());
+                    if (fresh != null) {
+                        DisplayIcons.background = true;
+                        try {
+                            drawn.slots(recipe.ref, null, new ArrayList<>(), new ArrayList<>());
+                        } finally {
+                            DisplayIcons.background = false;
+                        }
+                    }
                     copy.operations.set(index, new Operation(operation, drawn));
                 }
                 break;
             }
-            if (!done() || copy == null) return null;
+            if (!done()) return null;
+            // A stalled display makes the link drop a waiting picture. Draw those once more before naming them.
+            if (passes++ == 0 && dropped()) {
+                next = 0;
+                return null;
+            }
+            if (copy == null) return null;
             DisplaySnapshot finished = copy;
             copy = null;
             return finished;
