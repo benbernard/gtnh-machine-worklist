@@ -46,8 +46,11 @@ public final class BaubleReadoutProbe {
 
     private static final class Powered extends Item implements IElectricItem {
 
+        static int asked;
+
         @Override
         public double getMaxCharge(ItemStack stack) {
+            asked++;
             return 1000;
         }
     }
@@ -225,6 +228,22 @@ public final class BaubleReadoutProbe {
         assertEquals(Integer.valueOf(0), closed[0].age);
         for (int tick = 1; tick < 10; tick++) BaubleReadout.sample(slots, chest, now + 120 * SECOND);
         assertEquals(Integer.valueOf(2), BaubleReadout.sample(slots, chest, now + 120 * SECOND)[0].age);
+
+        // Botania sends a worn mana ring again whenever mana moves, which can be every tick. Only that slot is
+        // read then: the others keep their reading until the next one that is due.
+        slots.setInventorySlotContents(5, charged(new Powered(), 600));
+        BaubleReadout.Worn[] both = BaubleReadout.sample(slots, null, now + 120 * SECOND);
+        assertEquals(2, both.length);
+        int calls = Powered.asked;
+        for (int tick = 1; tick < 9; tick++) {
+            slots.setInventorySlotContents(5, charged(new Powered(), 600 - tick));
+            BaubleReadout.Worn[] next = BaubleReadout.sample(slots, null, now + 120 * SECOND + tick);
+            assertSame(both[0], next[0]);
+            assertNotSame(both[1], next[1]);
+            assertEquals(Integer.valueOf(0), next[1].age);
+        }
+        assertEquals(calls + 8, Powered.asked);
+        slots.setInventorySlotContents(5, null);
 
         // While no display is connected the slots are still watched, so a later display gets the true age.
         forget();

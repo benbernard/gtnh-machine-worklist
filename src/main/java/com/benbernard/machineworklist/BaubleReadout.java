@@ -49,9 +49,11 @@ final class BaubleReadout {
     private static final ItemStack[] seen = new ItemStack[SLOTS];
     private static final long[] told = new long[SLOTS];
     private static final String[] keys = new String[SLOTS];
+    private static final Worn[] read = new Worn[SLOTS];
+    private static final boolean[] changed = new boolean[SLOTS];
     private static IInventory source;
     private static Container watched;
-    private static boolean open, moved;
+    private static boolean open, moved, all;
     private static Worn[] shown;
     private static int waited, misses;
 
@@ -116,7 +118,7 @@ final class BaubleReadout {
             if (stack == seen[i]) continue;
             seen[i] = stack;
             told[i] = now;
-            moved = true;
+            changed[i] = moved = true;
         }
         if (container != watched || worn != source) {
             watched = container;
@@ -131,41 +133,49 @@ final class BaubleReadout {
                 }
             // What the screen showed was true until it closed.
             if (open && !holds) Arrays.fill(told, now);
-            moved |= holds != open;
+            all = true;
             open = holds;
         }
     }
 
     /**
-     * The stacks are read again when a slot holds another stack object or the Baubles screen opens or closes,
-     * and otherwise twice a second, which is also how an age moves on. Between readings every tick returns the
-     * same array.
+     * Every stack is read twice a second, which is also how an age moves on, and when a screen opens or closes.
+     * In between, a slot that holds another stack object is read at once and alone: Botania sends a worn mana
+     * ring again each time mana moves, which can be every tick. Otherwise every tick returns the same array.
      */
     static Worn[] sample(IInventory worn, Container container, long now) {
         watch(worn, container, now);
-        if (shown != null && !moved && ++waited < TICKS) return shown;
-        waited = 0;
-        moved = false;
+        boolean due = shown == null || all || ++waited >= TICKS;
+        if (!due && !moved) return shown;
+        if (due) waited = 0;
+        moved = all = false;
         List<Worn> next = new ArrayList<>();
         for (int i = 0; i < SLOTS; i++) {
             ItemStack stack = seen[i];
             if (stack == null) {
                 keys[i] = null;
-                continue;
+                read[i] = null;
+            } else {
+                if (due || changed[i] || read[i] == null) read[i] = read(i, stack, now);
+                next.add(read[i]);
             }
-            ArmorReadout.Piece piece = ArmorReadout.read(stack);
-            String name = ArmorReadout.guarded(stack, stack::getDisplayName, null);
-            if (name != null && name.length() > 80) name = name.substring(0, 80);
-            Integer age = piece.percent == null || open ? null
-                : (int) Math.max(0, Math.min((now - told[i]) / MINUTE, 99_999));
-            next.add(new Worn(i, Access.type(i), piece, name, age));
-            // A bauble put on again may have been off long enough for the display to drop its icon.
-            if (!piece.key.equals(keys[i])) DisplayIcons.forget(piece.key);
-            keys[i] = piece.key;
-            DisplayIcons.request(piece.key, stack);
+            changed[i] = false;
         }
         shown = next.toArray(new Worn[0]);
         return shown;
+    }
+
+    private static Worn read(int slot, ItemStack stack, long now) {
+        ArmorReadout.Piece piece = ArmorReadout.read(stack);
+        String name = ArmorReadout.guarded(stack, stack::getDisplayName, null);
+        if (name != null && name.length() > 80) name = name.substring(0, 80);
+        Integer age = piece.percent == null || open ? null
+            : (int) Math.max(0, Math.min((now - told[slot]) / MINUTE, 99_999));
+        // A bauble put on again may have been off long enough for the display to drop its icon.
+        if (!piece.key.equals(keys[slot])) DisplayIcons.forget(piece.key);
+        keys[slot] = piece.key;
+        DisplayIcons.request(piece.key, stack);
+        return new Worn(slot, Access.type(slot), piece, name, age);
     }
 
     /** Baubles by name: the mod is not needed to build or to run. A pack without it costs one failed lookup. */
