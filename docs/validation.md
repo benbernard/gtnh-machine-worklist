@@ -8,7 +8,7 @@ Eight ideas from the beta.33 review, built on four branches and merged. Each
 part has unit tests and captures from the disposable GTNH 2.8.4 client used
 since beta.30 (311 mods, Xvfb, software OpenGL), with the display renderer
 on a simulated 2560×720 screen. No physical Edge was used and nothing ran
-on a player's computer. The merged build passes 171 tests; the display
+on a player's computer. The merged build passes 172 tests; the display
 suite passes with the Linux fonts and with fonts 15% narrower, which stand
 in for Windows and macOS.
 
