@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.0-beta.34
+
+Eight ideas from the beta.33 review, chosen by the player. The Edge parts need the matching Minecraft Sync update.
+
+- Write every fluid in litres with separators in the game, in the Edge's wording: **4 × 32 kL + 16,000 L (144,000 L) Oxygen**, **28,800 L Ethanol (90% of 32 kL)**, **short 112,000 L**. The Worklist no longer says mB. The game's font draws the middle dot as a dash, so the game uses brackets where the Edge has a dot.
+- Show what a GregTech recipe asks for, such as **Heat Capacity: 1,200 K (Cupronickel)** or **Needs Cleanroom**, in the text view in the game and on the Edge, under the machine line.
+- List by-products and the machine's tier, power and time in the game's text view (**V**).
+- Give each fluid one icon on the Edge, without a number in it. The amount is in the row. A group with six oxygen amounts sends one oxygen icon, not six.
+- Show worn baubles on the Edge, in a row under the top bar: an icon for each, and a percentage for one with a charge, mana or durability. Tap one for its name and slot.
+- Say how old a bauble's level is. The server tells the game a bauble's charge only at login, when the slot changes and while the Baubles inventory is open, so a NanoBooster can read **87% · 12 min ago**. Open the Baubles inventory to bring it up to date. Botania's mana items stay current on their own. A client-only mod cannot ask the server for more.
+- Keep the game smooth while a large group is on the Edge and stock changes. A group of 64 recipes cost the display link about 17 ms on every recalculation in the test client; it now costs about 2 ms, and a change that alters nothing on the page sends nothing.
+- Open a large group without one long tick. The page for the Edge is put together over several ticks and appears when it is whole, a fraction of a second later.
+- Send a large group's icons faster than ten a second, within about a millisecond of each frame, and send the icons of the group on show first.
+- Leave a longer pause after a recipe picture that took long to draw, so two slow pictures no longer land two ticks apart.
+
+With the matching Minecraft Sync:
+
+- The Edge returns to the recipe chosen in the game after Minecraft Sync restarts or the link reconnects. It used to show the group list.
+- Going back to the group list on the Edge returns to the entry that was opened, also when stock changed meanwhile.
+- The Edge's calculator writes an exact number of stacks as **2 × 64**, without **+ 0**.
+- A long name is drawn smaller in a narrow pane of the Edge before a word is broken.
+
 ## 0.1.0-beta.33
 
 Fixes from a review of the display link and of fourteen recipes compared with GregTech's own definitions. Nothing new to learn or set.

@@ -1,0 +1,431 @@
+package com.benbernard.machineworklist;
+
+import java.io.*;
+import java.lang.reflect.Field;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.entity.RenderItem;
+import net.minecraft.client.shader.Framebuffer;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.client.IItemRenderer;
+import net.minecraftforge.client.MinecraftForgeClient;
+
+import org.lwjgl.opengl.GL11;
+
+import codechicken.nei.ItemList;
+import codechicken.nei.bookmark.BookmarkItem;
+import codechicken.nei.recipe.*;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Mod;
+import cpw.mods.fml.common.event.FMLPostInitializationEvent;
+import cpw.mods.fml.common.eventhandler.EventPriority;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.TickEvent;
+
+/** Test-only driver for the released display classes. Never shipped. */
+@Mod(modid = "safetyprobe", name = "safetyprobe", version = "1", dependencies = "after:machineworklist")
+public class SafetyProbe {
+
+    static final Path DIR = Paths.get("/home/bernard/gtnh-b34-perf/probe");
+    static PrintStream log;
+    static final ArrayDeque<String> queue = new ArrayDeque<>();
+    static int wait, ticks;
+    static Iterator<Boolean> task;
+    static String rec;
+    static final Map<String, List<Long>> times = new TreeMap<>();
+    static long tickStart, tickEnd, renderEnd, lastFrame;
+    static boolean churn;
+    static String churnItem = "minecraft:dirt";
+    static int churnMeta;
+    static int churned;
+
+    @Mod.EventHandler
+    public void post(FMLPostInitializationEvent event) throws Exception {
+        log = new PrintStream(new FileOutputStream(DIR.resolve("probe.log").toFile(), true), true, "UTF-8");
+        say("loaded");
+        FMLCommonHandler.instance().bus().register(new SafetyProbe());
+    }
+
+    static void say(String line) {
+        log.println(new java.text.SimpleDateFormat("HH:mm:ss.SSS").format(new Date()) + " " + line);
+    }
+
+    static void time(String name, long nanos) {
+        if (rec != null) times.computeIfAbsent(name, k -> new ArrayList<>()).add(nanos);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void first(TickEvent.ClientTickEvent e) {
+        if (e.phase == TickEvent.Phase.START) tickStart = System.nanoTime();
+        else {
+            tickEnd = System.nanoTime();
+            time("tick body (gui update etc)", tickEnd - tickStart);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void firstFrame(TickEvent.RenderTickEvent e) {
+        if (e.phase == TickEvent.Phase.START) {
+            long now = System.nanoTime();
+            if (lastFrame != 0) time("frame interval", now - lastFrame);
+            lastFrame = now;
+        } else renderEnd = System.nanoTime();
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void lastFrame(TickEvent.RenderTickEvent e) {
+        if (e.phase == TickEvent.Phase.END) time("frame end handlers (icons, recipe capture)", System.nanoTime() - renderEnd);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void last(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        time("tick end handlers (page, pictures)", System.nanoTime() - tickEnd);
+        ticks++;
+        if (rec != null && ticks % 20 == 0) try {
+            say("  " + rec + " icons waiting pending=" + ((Map<?, ?>) get(DisplayIcons.class, null, "pending")).size()
+                + " later=" + ((Map<?, ?>) get(DisplayIcons.class, null, "later")).size());
+        } catch (Throwable gone) {}
+        if (churn && ticks % 10 == 0 && Minecraft.getMinecraft().thePlayer != null) {
+            ItemStack coin = new ItemStack((Item) Item.itemRegistry.getObject(churnItem), 1 + (churned++ % 60), churnMeta);
+            Minecraft.getMinecraft().thePlayer.inventory.mainInventory[35] = coin;
+        }
+        try {
+            if (task != null) {
+                long until = System.nanoTime() + 1_000_000_000L;
+                while (task.hasNext() && System.nanoTime() < until) task.next();
+                if (!task.hasNext()) task = null;
+                return;
+            }
+            if (wait > 0 && wait-- > 0) return;
+            if (queue.isEmpty() && ticks % 10 == 0) {
+                Path cmd = DIR.resolve("cmd");
+                if (Files.exists(cmd)) {
+                    queue.addAll(Files.readAllLines(cmd));
+                    Files.delete(cmd);
+                }
+            }
+            String line = queue.poll();
+            if (line != null && !line.trim().isEmpty()) run(line.trim());
+        } catch (Throwable failure) {
+            say("FAILED " + failure);
+            failure.printStackTrace(log);
+        }
+    }
+
+    static Object get(Class<?> type, Object self, String... names) {
+        for (String name : names) try {
+            Field f = type.getDeclaredField(name);
+            f.setAccessible(true);
+            return f.get(self);
+        } catch (NoSuchFieldException next) {} catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        throw new RuntimeException("no field " + names[0]);
+    }
+
+    static void set(Class<?> type, Object self, Object value, String... names) {
+        for (String name : names) try {
+            Field f = type.getDeclaredField(name);
+            f.setAccessible(true);
+            f.set(self, value);
+            return;
+        } catch (NoSuchFieldException next) {} catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        throw new RuntimeException("no field " + names[0]);
+    }
+
+    static boolean drawing() {
+        return (Boolean) get(Tessellator.class, Tessellator.instance, "isDrawing", "field_78415_z");
+    }
+
+    static String gl() {
+        return "modelview=" + GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH) + " projection="
+            + GL11.glGetInteger(GL11.GL_PROJECTION_STACK_DEPTH) + " texture=" + GL11.glGetInteger(GL11.GL_TEXTURE_STACK_DEPTH)
+            + " attrib=" + GL11.glGetInteger(GL11.GL_ATTRIB_STACK_DEPTH) + " tessellating=" + drawing();
+    }
+
+    static void repair(int model, int attrib) {
+        if (drawing()) try { Tessellator.instance.draw(); } catch (Throwable t) {}
+        GL11.glMatrixMode(GL11.GL_MODELVIEW);
+        while (GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH) > model) GL11.glPopMatrix();
+        while (GL11.glGetInteger(GL11.GL_ATTRIB_STACK_DEPTH) > attrib) GL11.glPopAttrib();
+    }
+
+    static String id(ItemStack s) {
+        return Item.itemRegistry.getNameForObject(s.getItem()) + "@" + s.getItemDamage() + (s.stackTagCompound == null ? "" : "+tag");
+    }
+
+    static void run(String line) throws Exception {
+        String[] a = line.split(" +");
+        Minecraft mc = Minecraft.getMinecraft();
+        say("> " + line);
+        switch (a[0]) {
+            case "wait": wait = Integer.parseInt(a[1]); break;
+            case "inv": say("inventory " + (ClientProxy.openPlayerInventory(mc) != null)); break;
+            case "close": mc.thePlayer.closeScreen(); break;
+            case "gl": say(gl() + " screen=" + mc.currentScreen + " err=" + GL11.glGetError()); break;
+            case "rec": times.clear(); rec = line.substring(4); lastFrame = 0; break;
+            case "stop":
+                for (Map.Entry<String, List<Long>> e : times.entrySet()) {
+                    List<Long> v = new ArrayList<>(e.getValue());
+                    Collections.sort(v);
+                    int n = v.size();
+                    long sum = 0, over = 0;
+                    for (long x : v) { sum += x; if (x > 5_000_000) over++; }
+                    say(String.format("  [%s] %-44s n=%d mean=%.3f p50=%.3f p95=%.3f p99=%.3f max=%.3f ms, over 5 ms: %d", rec, e.getKey(), n,
+                        sum / 1e6 / n, v.get(n / 2) / 1e6, v.get(n * 95 / 100) / 1e6, v.get(n * 99 / 100) / 1e6, v.get(n - 1) / 1e6, over));
+                    if (e.getKey().startsWith("tick")) {
+                        StringBuilder slow = new StringBuilder();
+                        List<Long> raw = e.getValue();
+                        for (int i = 0; i < raw.size(); i++) if (raw.get(i) > 5_000_000) slow.append(String.format(" %d:%.1f", i, raw.get(i) / 1e6));
+                        say("  [" + rec + "] " + e.getKey() + " ticks over 5 ms (index:ms)" + slow);
+                    }
+                }
+                rec = null;
+                break;
+            case "items": task = items(Integer.parseInt(a[1])); break;
+            case "pics": task = pics(Integer.parseInt(a[1])); break;
+            case "group": group(Integer.parseInt(a[1]), a.length > 2); break;
+            case "churn":
+                churn = a[1].equals("on");
+                churnItem = a.length > 2 ? a[2] : "minecraft:dirt";
+                churnMeta = a.length > 3 ? Integer.parseInt(a[3]) : 0;
+                break;
+            case "give": {
+                Item item = (Item) Item.itemRegistry.getObject(a[2]);
+                int count = Integer.parseInt(a[3]);
+                mc.thePlayer.inventory.mainInventory[Integer.parseInt(a[1])] = item == null || count == 0 ? null
+                    : new ItemStack(item, count, a.length > 4 ? Integer.parseInt(a[4]) : 0);
+                say("  slot " + a[1] + " = " + mc.thePlayer.inventory.mainInventory[Integer.parseInt(a[1])]);
+                break;
+            }
+            case "rows": {
+                WorklistScreen s = (WorklistScreen) mc.currentScreen;
+                List<?> all = (List<?>) get(WorklistScreen.class, s, "allSteps");
+                for (Object o : all) {
+                    WorklistPlan.Step step = (WorklistPlan.Step) o;
+                    StringBuilder b = new StringBuilder("  step " + step.machine + " runs=" + step.runs + " ready=" + step.readyRuns + " in:");
+                    for (BookmarkItem in : step.inputs) b.append(" ").append(id(in.itemStack)).append("x").append(in.amount);
+                    b.append(" out:");
+                    for (BookmarkItem out : step.outputs) b.append(" ").append(id(out.itemStack)).append("x").append(out.amount);
+                    say(b.toString());
+                }
+                break;
+            }
+            case "select": {
+                WorklistScreen s = (WorklistScreen) mc.currentScreen;
+                List<?> all = (List<?>) get(WorklistScreen.class, s, "allSteps");
+                set(WorklistScreen.class, s, all.get(Integer.parseInt(a[1])), "selected");
+                break;
+            }
+            case "usage": case "crafts": {
+                List<ItemStack> all = ItemList.items;
+                ItemStack stack = a[1].matches("[0-9]+") ? all.get(Integer.parseInt(a[1]) % all.size())
+                    : new ItemStack((Item) Item.itemRegistry.getObject(a[1]), 1, a.length > 2 ? Integer.parseInt(a[2]) : 0);
+                long b = System.nanoTime();
+                boolean open = a[0].equals("usage") ? GuiUsageRecipe.openRecipeGui("item", stack) : GuiCraftingRecipe.openRecipeGui("item", stack);
+                say("  " + id(stack) + " open=" + open + " NEI search ms=" + (System.nanoTime() - b) / 1000000
+                    + (mc.currentScreen instanceof GuiRecipe && open ? " handler=" + ((GuiRecipe<?>) mc.currentScreen).getHandler().getClass().getSimpleName() + " recipes=" + ((GuiRecipe<?>) mc.currentScreen).getHandler().numRecipes() : ""));
+                break;
+            }
+            case "heap": {
+                System.gc(); Thread.sleep(300); System.gc(); Thread.sleep(300);
+                Runtime r = Runtime.getRuntime();
+                Map<?, ?> cache = (Map<?, ?>) get(RecipePicture.class, null, "cache");
+                long recipes = 0; Set<Object> handlers = Collections.newSetFromMap(new IdentityHashMap<>());
+                for (Object p : cache.values()) { IRecipeHandler h = ((RecipePicture) p).ref.handler; if (handlers.add(h)) recipes += h.numRecipes(); }
+                say("  heap after gc MB=" + (r.totalMemory() - r.freeMemory()) / 1048576 + " picture cache entries=" + cache.size() + " handlers=" + handlers.size() + " recipes held=" + recipes + " " + line);
+                break;
+            }
+            case "prop": System.setProperty(a[1], a[2]); say("property " + a[1] + "=" + System.getProperty(a[1])); break;
+            case "open": {
+                if (!(mc.currentScreen instanceof GuiContainer)) { say("needs inventory"); break; }
+                WorklistPlan plan = WorklistPlan.capture(codechicken.nei.ItemPanels.bookmarkPanel.getGrid(), Integer.parseInt(a[1]));
+                say("  saved group " + a[1] + " plan=" + (plan != null));
+                if (plan != null) mc.displayGuiScreen(new WorklistScreen((GuiContainer) mc.currentScreen, plan));
+                break;
+            }
+            case "dropcache": ((Map<?, ?>) get(RecipePicture.class, null, "cache")).clear(); break;
+            case "stall": Thread.sleep(Long.parseLong(a[1])); say("stall over"); break;
+            case "thrower": thrower(a[1], a[2]); break;
+            case "icon": {
+                ItemStack s = new ItemStack((Item) Item.itemRegistry.getObject(a[1]));
+                DisplayIcons.request("probe:" + System.nanoTime(), s);
+                break;
+            }
+            case "neidraw": {
+                ItemStack s = new ItemStack((Item) Item.itemRegistry.getObject(a[1]));
+                String before = gl();
+                codechicken.nei.guihook.GuiContainerManager.drawItem(0, 0, s);
+                say("  NEI drew it. before " + before + " after " + gl());
+                break;
+            }
+            case "search": codechicken.nei.LayoutManager.searchField.setText(line.substring(7)); break;
+            default: say("unknown");
+        }
+    }
+
+    /** A renderer that fails half way, as NEI expects some mods' renderers to. */
+    static void thrower(String item, String mode) {
+        MinecraftForgeClient.registerItemRenderer((Item) Item.itemRegistry.getObject(item), new IItemRenderer() {
+            @Override public boolean handleRenderType(ItemStack s, ItemRenderType t) { return t == ItemRenderType.INVENTORY; }
+            @Override public boolean shouldUseRenderHelper(ItemRenderType t, ItemStack s, ItemRendererHelper h) { return false; }
+            @Override public void renderItem(ItemRenderType t, ItemStack s, Object... data) {
+                if (mode.equals("vertices")) Tessellator.instance.startDrawingQuads();
+                throw new IllegalStateException("probe renderer");
+            }
+        });
+    }
+
+    static Iterator<Boolean> steps(int count, java.util.function.IntConsumer body, Runnable done) {
+        return new Iterator<Boolean>() {
+            int i = 0;
+            @Override public boolean hasNext() { if (i == count) { done.run(); i++; } return i < count; }
+            @Override public Boolean next() { body.accept(i++); return true; }
+        };
+    }
+
+    /** Every item NEI lists: name, key, tooltip, and the icon draw DisplayIcons makes, with the GL state checked after each. */
+    static Iterator<Boolean> items(int stride) {
+        List<ItemStack> all = new ArrayList<>(ItemList.items);
+        Minecraft mc = Minecraft.getMinecraft();
+        Framebuffer own = new Framebuffer(48, 48, true);
+        RenderItem renderer = new RenderItem();
+        TreeMap<Long, String> slow = new TreeMap<>();
+        int[] n = new int[4];
+        long[] spent = new long[1];
+        say("  NEI lists " + all.size() + " items");
+        return steps(all.size() / stride, i -> {
+            ItemStack s = all.get(i * stride);
+            long b = System.nanoTime();
+            try {
+                DisplaySnapshot.key(s);
+                DisplaySnapshot.Detail d = DisplaySnapshot.detail(s, null, null);
+                if (d.tooltip.isEmpty()) { n[1]++; if (n[1] < 20) say("  no tooltip " + id(s) + " name=" + d.name); }
+            } catch (Throwable t) { say("  DETAIL THREW " + id(s) + " " + t); }
+            long took = System.nanoTime() - b;
+            spent[0] += took; n[0]++;
+            slow.put(took, id(s));
+            if (slow.size() > 12) slow.pollFirstEntry();
+            int model = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH), attrib = GL11.glGetInteger(GL11.GL_ATTRIB_STACK_DEPTH);
+            int previous = GL11.glGetInteger(0x8ca6);
+            GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
+            GL11.glPushMatrix();
+            int inner = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH), project = GL11.glGetInteger(GL11.GL_PROJECTION_STACK_DEPTH), innerAttrib = GL11.glGetInteger(GL11.GL_ATTRIB_STACK_DEPTH);
+            Throwable thrown = null;
+            own.bindFramebuffer(true);
+            try {
+                GL11.glEnable(GL11.GL_DEPTH_TEST);
+                GL11.glEnable(GL11.GL_TEXTURE_2D);
+                GL11.glEnable(GL11.GL_ALPHA_TEST);
+                RenderHelper.enableGUIStandardItemLighting();
+                renderer.renderItemAndEffectIntoGUI(mc.fontRenderer, mc.getTextureManager(), s.copy(), 0, 0);
+            } catch (Throwable t) { thrown = t; }
+            boolean open = drawing();
+            int m2 = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH), p2 = GL11.glGetInteger(GL11.GL_PROJECTION_STACK_DEPTH), a2 = GL11.glGetInteger(GL11.GL_ATTRIB_STACK_DEPTH);
+            if (thrown != null || open || m2 != inner || p2 != project || a2 != innerAttrib) {
+                n[2]++;
+                Throwable cause = thrown; while (cause != null && cause.getCause() != null) cause = cause.getCause();
+                if (n[2] < 200) say("  ICON BAD " + id(s) + " threw=" + cause + (cause != null && cause.getStackTrace().length > 0 ? " at " + cause.getStackTrace()[0] : "") + " vertices open=" + open + " modelview+" + (m2 - inner) + " projection+" + (p2 - project) + " attrib+" + (a2 - innerAttrib));
+            }
+            repair(inner, innerAttrib);
+            net.minecraft.client.renderer.OpenGlHelper.func_153171_g(net.minecraft.client.renderer.OpenGlHelper.field_153198_e, previous);
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+        }, () -> {
+            own.deleteFramebuffer();
+            say("  items checked=" + n[0] + " without tooltip=" + n[1] + " icon problems=" + n[2] + " mean detail us=" + spent[0] / 1000 / Math.max(1, n[0]));
+            slow.descendingMap().forEach((t, name) -> say("  slow detail ms=" + t / 1e6 + " " + name));
+            say("  " + gl());
+        });
+    }
+
+    /** One recipe of every handler reachable from a sample of items, through the released picture path. */
+    static Iterator<Boolean> pics(int samples) {
+        List<ItemStack> all = new ArrayList<>(ItemList.items);
+        Set<String> seen = new HashSet<>();
+        RecipePicture.Output real = RecipePicture.output;
+        RecipePicture.output = (id, w, h, rgba) -> null;
+        int[] n = new int[4];
+        TreeMap<Long, String> slow = new TreeMap<>(), slowPage = new TreeMap<>();
+        List<Long> each = new ArrayList<>(), pages = new ArrayList<>();
+        return steps(samples, i -> {
+            ItemStack s = all.get((int) ((long) i * 7919 % all.size()));
+            List<IRecipeHandler> found = new ArrayList<>();
+            try { found.addAll(GuiCraftingRecipe.getCraftingHandlers("item", s.copy())); found.addAll(GuiUsageRecipe.getUsageHandlers("item", s.copy())); } catch (Throwable t) { say("  search threw " + id(s) + " " + t); }
+            for (IRecipeHandler h : found) {
+                String name = h.getClass().getName() + " (" + StackGuard.read(null, h::getRecipeName, "?") + ")";
+                if (!seen.add(name)) continue;
+                for (int r = 0; r < Math.min(3, h.numRecipes()); r++) {
+                    String before = gl();
+                    long b = System.nanoTime();
+                    DisplaySnapshot.Picture p = null;
+                    try { p = RecipePicture.capture(RecipeHandlerRef.of(h, r)); } catch (Throwable t) { say("  CAPTURE THREW " + name + " " + t); }
+                    long took = System.nanoTime() - b;
+                    each.add(took); slow.put(took, name + " #" + r); if (slow.size() > 10) slow.pollFirstEntry();
+                    n[0]++;
+                    if (p == null) { n[1]++; say("  no picture: " + name + " #" + r + " for " + id(s)); }
+                    b = System.nanoTime();
+                    try { DisplaySnapshot.nei(RecipeHandlerRef.of(h, r), Collections.emptyList(), (GuiContainer) Minecraft.getMinecraft().currentScreen); } catch (Throwable t) { say("  PAGE THREW " + name + " " + t); }
+                    took = System.nanoTime() - b; pages.add(took); slowPage.put(took, name + " #" + r); if (slowPage.size() > 10) slowPage.pollFirstEntry();
+                    if (!gl().equals(before)) { n[2]++; say("  GL STATE " + name + " before " + before + " after " + gl()); }
+                }
+            }
+        }, () -> {
+            RecipePicture.output = real;
+            RecipePicture.reset(false);
+            Collections.sort(each); Collections.sort(pages);
+            say("  handlers=" + seen.size() + " recipes=" + n[0] + " no picture=" + n[1] + " gl changes=" + n[2]);
+            if (!each.isEmpty()) say(String.format("  first picture ms p50=%.2f p95=%.2f max=%.2f; page without picture ms p50=%.2f p95=%.2f max=%.2f", each.get(each.size() / 2) / 1e6, each.get(each.size() * 95 / 100) / 1e6, each.get(each.size() - 1) / 1e6, pages.get(pages.size() / 2) / 1e6, pages.get(pages.size() * 95 / 100) / 1e6, pages.get(pages.size() - 1) / 1e6));
+            slow.descendingMap().forEach((t, name) -> say("  slow picture ms=" + t / 1e6 + " " + name));
+            slowPage.descendingMap().forEach((t, name) -> say("  slow page ms=" + t / 1e6 + " " + name));
+        });
+    }
+
+    static List<BookmarkItem> saved;
+
+    static void group(int size, boolean broken) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (!(mc.currentScreen instanceof GuiContainer)) { say("needs inventory"); return; }
+        GuiContainer gui = (GuiContainer) mc.currentScreen;
+        List<ItemStack> all = ItemList.items;
+        List<BookmarkItem> items = new ArrayList<>();
+        Set<Recipe.RecipeId> ids = new HashSet<>();
+        Map<String, Integer> machines = new TreeMap<>();
+        long b = System.nanoTime();
+        for (int i = 0; ids.size() < size && i < 6000; i++) {
+            ItemStack s = all.get((int) ((long) i * 7919 % all.size()));
+            for (ICraftingHandler h : GuiCraftingRecipe.getCraftingHandlers("item", s.copy())) {
+                if (!h.getClass().getName().startsWith("gregtech.") || h.numRecipes() == 0 || ids.size() >= size) continue;
+                Recipe recipe = Recipe.of(h, 0);
+                if (recipe == null || recipe.getResult() == null || recipe.getIngredients().isEmpty()) continue;
+                Recipe.RecipeId id = recipe.getRecipeId();
+                if (ids.contains(id) || RecipeHandlerRef.of(id) == null) continue;
+                ids.add(id);
+                machines.merge(h.getRecipeName(), 1, Integer::sum);
+                if (broken && ids.size() == 1) {
+                    // The same recipe after a pack update changed one ingredient: NEI no longer finds it.
+                    List<ItemStack> other = id.getIngredients();
+                    other.add(new ItemStack((Item) Item.itemRegistry.getObject("minecraft:dragon_egg")));
+                    id = Recipe.RecipeId.of(id.getResult(), id.getHandleName(), other);
+                    long t = System.nanoTime(); Object ref = RecipeHandlerRef.of(id);
+                    say("  broken recipe for " + StackGuard.name(recipe.getResult()) + " in " + h.getRecipeName() + " found=" + (ref != null) + " one failed search ms=" + (System.nanoTime() - t) / 1e6);
+                }
+                for (Recipe.RecipeIngredient in : recipe.getIngredients()) items.add(BookmarkItem.of(-1, in.getItemStack(), in.getAmount(), id, BookmarkItem.BookmarkItemType.INGREDIENT).copyWithAmount((long) in.getAmount() * 8));
+                for (Recipe.RecipeIngredient out : recipe.getResults()) items.add(BookmarkItem.of(-1, out.getItemStack(), out.getAmount(), id, BookmarkItem.BookmarkItemType.RESULT).copyWithAmount((long) out.getAmount() * 8));
+            }
+        }
+        say("  group of " + ids.size() + " recipes, " + items.size() + " rows, built in ms " + (System.nanoTime() - b) / 1000000 + " " + machines);
+        mc.displayGuiScreen(new WorklistScreen(gui, new WorklistPlan(9000, items)));
+    }
+}

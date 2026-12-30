@@ -64,6 +64,10 @@ public class WorklistScreen extends WorklistGui {
 
     private static final int QUANTITY_ROW = 20;
     private final List<Quantity> quantities = new ArrayList<>();
+    // What the text rows add to the plan's own, as the picture and its totals show it.
+    private final List<Quantity> byproducts = new ArrayList<>();
+    private final List<String> machineLines = new ArrayList<>();
+    private codechicken.nei.recipe.Recipe.RecipeId described;
     private RecipePicture picture;
     private codechicken.nei.recipe.Recipe.RecipeId pictured;
     // Where the picture and its totals were last laid out, in GUI pixels.
@@ -119,13 +123,18 @@ public class WorklistScreen extends WorklistGui {
     }
 
     DisplaySnapshot displaySnapshot(boolean missingOnly) {
+        return displaySnapshot(missingOnly, null);
+    }
+
+    private DisplaySnapshot displaySnapshot(boolean missingOnly, DisplaySnapshot.Parts kept) {
         DisplaySnapshot page = DisplaySnapshot.worklist(
             (tab == 0 ? "Machines" : tab == 1 ? "Crafting" : "All") + (readyOnly ? " · Ready only" : ""),
             steps,
             selected,
             plan.missingMaterials,
             showMissing || missingOnly,
-            rootContainer());
+            rootContainer(),
+            kept);
         page.chances(steps);
         return page;
     }
@@ -138,18 +147,43 @@ public class WorklistScreen extends WorklistGui {
     // Recipes the player chose here, by click, Enter or an upstream row. A restored position is not a choice.
     private int choices;
     private List<WorklistPlan.Step> displayedGroup;
+    // What the pages of this view asked NEI. A stock change keeps it. Another recipe or the list asks again.
+    private DisplaySnapshot.Parts parts = new DisplaySnapshot.Parts();
+    // The page being put together, one part each tick, and the stack copies it has asked for so far.
+    private DisplaySnapshot building;
+    private DisplayIcons.Capture capture;
+    private long buildNanos, buildWorst;
+    private int buildTicks;
+    /**
+     * Nanoseconds of one tick that describing a page's recipes may take. What is left waits for the next tick, so
+     * a group of dozens of recipes does not hold one tick for the whole page.
+     */
+    static long slice = 3_000_000;
+    private static final boolean PROFILE = Boolean.getBoolean("machineworklist.profileDisplay");
+    /**
+     * Test switch, read when a page is finished so that a test can turn it on in a running game: builds the
+     * page a second time from nothing and logs whether the two are equal.
+     */
+    private static final String CHECK = "machineworklist.checkDisplayPage";
 
+    /** A finished page for the display, or null: nothing new, or the new page needs more ticks. */
     DisplaySnapshot newSelection(DisplayLink link) {
-        if (error != null) return null;
+        if (error != null) {
+            capture = null;
+            building = null;
+            return null;
+        }
         if (selected == null) {
             boolean left = displayed != null;
             displayed = null;
-            if (!left && displayedGroup == allSteps) return null;
+            if (!left && displayedGroup == allSteps) return advance();
+            begin(!left && displayedGroup != null);
             displayedGroup = allSteps;
-            return DisplayIcons.capture(this);
+            return advance();
         }
-        if (selected == displayed) return null;
+        if (selected == displayed) return advance();
         displayedGroup = allSteps;
+        boolean same = displayed != null && StackGuard.read(null, () -> selected.id.equals(displayed.id), false);
         if (displayed == null || !StackGuard.read(null, () -> selected.id.equals(displayed.id), true)) {
             try {
                 link.history(DisplaySnapshot.history(selected, rootContainer()));
@@ -159,24 +193,111 @@ public class WorklistScreen extends WorklistGui {
             }
         }
         displayed = selected;
-        return DisplayIcons.capture(this);
+        begin(same);
+        return advance();
     }
 
+    /** A page for the display is under way and needs more ticks, also after this screen has closed. */
+    boolean buildingSelection() {
+        return capture != null;
+    }
+
+    /** Starts a page over. Only a recalculation of the view already shown keeps what NEI answered for it. */
+    private void begin(boolean stockOnly) {
+        if (!stockOnly) parts = new DisplaySnapshot.Parts();
+        capture = new DisplayIcons.Capture();
+        building = null;
+        buildNanos = buildWorst = buildTicks = 0;
+    }
+
+    /** One tick's part of the page under way. Returns the page once its last recipe is described. */
+    private DisplaySnapshot advance() {
+        if (capture == null) return null;
+        long began = System.nanoTime();
+        try {
+            DisplaySnapshot page = DisplayIcons.capture(capture, () -> part(began + slice));
+            long spent = System.nanoTime() - began;
+            buildNanos += spent;
+            buildWorst = Math.max(buildWorst, spent);
+            buildTicks++;
+            if (page == null) return null;
+            parts.finished();
+            if (PROFILE) System.out.println(
+                "[Worklist page parts] ticks=" + buildTicks
+                    + " ns="
+                    + buildNanos
+                    + " worstNs="
+                    + buildWorst
+                    + " tooltipsKept="
+                    + parts.lastKept
+                    + " tooltipsAsked="
+                    + parts.lastAsked);
+            if (Boolean.getBoolean(CHECK)) check(page);
+            capture = null;
+            building = null;
+            return page;
+        } catch (Throwable unsupportedProvider) {
+            StackGuard.failed(null, unsupportedProvider);
+            // An optional NEI tooltip or recipe provider must not break the game tick.
+            capture = null;
+            building = null;
+            return null;
+        }
+    }
+
+    private void check(DisplaySnapshot page) {
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        String built = gson.toJson(page), whole = gson.toJson(selectionSnapshot());
+        int at = 0;
+        while (at < built.length() && at < whole.length() && built.charAt(at) == whole.charAt(at)) at++;
+        System.out.println(
+            "[Worklist page check] same=" + built.equals(whole)
+                + " bytes="
+                + built.length()
+                + " tooltipsKept="
+                + parts.lastKept
+                + " tooltipsAsked="
+                + parts.lastAsked
+                + (built.equals(whole) ? ""
+                    : " differs at " + at
+                        + ": "
+                        + built.substring(Math.max(0, at - 120), Math.min(built.length(), at + 80))
+                        + " <> "
+                        + whole.substring(Math.max(0, at - 120), Math.min(whole.length(), at + 80))));
+    }
+
+    private DisplaySnapshot part(long until) {
+        if (building == null) building = page(parts, true);
+        return building.work(until) ? building : null;
+    }
+
+    /** The whole page in one go, asking NEI everything again: what the parts of a page must add up to. */
     DisplaySnapshot selectionSnapshot() {
+        return page(null, false);
+    }
+
+    /**
+     * The page for the display. {@code later} leaves the group's entries, the shortages and each listed recipe
+     * as jobs for {@link DisplaySnapshot#work}, in the order they are otherwise done here.
+     */
+    private DisplaySnapshot page(DisplaySnapshot.Parts kept, boolean later) {
         String title = plan.groupId == -1 ? "Example: 8 crafting tables" : "NEI group " + plan.groupId;
-        DisplaySnapshot page = selected == null
-            ? DisplaySnapshot.worklist(title, allSteps, null, plan.missingMaterials, false, rootContainer())
-            : displaySnapshot(false);
+        List<WorklistPlan.Step> all = allSteps;
+        WorklistPlan.Step chosen = selected;
+        DisplaySnapshot page = chosen != null ? displaySnapshot(false, kept)
+            : later ? DisplaySnapshot.listLater(title, all, plan.missingMaterials, rootContainer(), kept)
+                : DisplaySnapshot.worklist(title, all, null, plan.missingMaterials, false, rootContainer(), kept);
         page.groupVisit = groupVisit;
         page.groupTitle = title;
         page.selection = choices;
-        if (selected == null) {
-            page.detail(allSteps, null, this::dependencyLabel, rootContainer());
-            return page;
+        if (chosen != null) {
+            if (later) page.includePlanLater(chosen, all, plan.missingMaterials, rootContainer());
+            else page.includePlan(chosen, all, plan.missingMaterials, rootContainer());
         }
-        page.includePlan(selected, allSteps, plan.missingMaterials, rootContainer());
-        page.detail(allSteps, selected, this::dependencyLabel, rootContainer());
-        for (var id : selected.dependencies) page.upstream.add(dependencyLabel(id));
+        if (later) page.detailLater(all, chosen, this::dependencyLabel, rootContainer());
+        else page.detail(all, chosen, this::dependencyLabel, rootContainer());
+        if (chosen == null) return page;
+        for (var id : chosen.dependencies) page.upstream.add(dependencyLabel(id));
         if (crafting != null) {
             page.batches = crafting.batches;
             page.blockers = new ArrayList<>(crafting.reasons);
@@ -202,15 +323,21 @@ public class WorklistScreen extends WorklistGui {
             BookmarkItem item = plan.missingMaterials.get(i);
             int y = TOP + (i - missingScroll) * 32;
             icon(item.itemStack, left + 8, y + 4);
-            // A fluid's share of the chosen cell gets a line of its own: the pane is too narrow for both.
-            String cells = item.factor == 0 ? "" : cells(item, item.amount);
+            // A fluid's amount gets a line of its own, as on the display: the pane is too narrow for both.
+            boolean liquid = item.factor != 0 && liquid(item);
+            int room = width - left - 48;
             line(
-                (item.factor == 0 ? "Reusable: " : "") + plain(item, item.amount),
+                liquid ? itemName(item.itemStack) : (item.factor == 0 ? "Reusable: " : "") + plain(item, item.amount),
                 left + 30,
-                y + (cells.isEmpty() ? 8 : 3),
-                width - left - 48,
+                y + (liquid ? 3 : 8),
+                room,
                 0xe9bd72);
-            if (!cells.isEmpty()) line(cells, left + 30, y + 14, width - left - 48, 0xa9b7cb);
+            if (liquid) {
+                String amount = FluidCells.amount(item.amount);
+                // Never cut an amount short. The litres alone always fit.
+                if (fontRendererObj.getStringWidth(amount) > room) amount = FluidCells.litres(item.amount);
+                line(amount, left + 30, y + 14, room, 0xa9b7cb);
+            }
         }
         line(
             "" + plan.missingMaterials.size() + " inputs / scroll this pane",
@@ -360,8 +487,16 @@ public class WorklistScreen extends WorklistGui {
     /** The picture already shows one run. These rows are only the totals for every remaining run. */
     private void quantify() {
         quantities.clear();
+        byproducts.clear();
         if (selected == null) return;
         RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(selected.id), null);
+        if (!selected.id.equals(described)) {
+            described = selected.id;
+            machineLines.clear();
+            String power = ref == null ? null : DisplaySnapshot.power(ref);
+            if (power != null) machineLines.add(power.replace(" · ", ", ") + " per run");
+            if (ref != null) machineLines.addAll(DisplaySnapshot.requirements(ref));
+        }
         java.util.Map<String, DisplaySnapshot.Yield> odds = ref == null ? java.util.Collections.emptyMap()
             : StackGuard.read(null, () -> DisplaySnapshot.yields(ref), java.util.Collections.emptyMap());
         quantities.add(
@@ -393,7 +528,8 @@ public class WorklistScreen extends WorklistGui {
                     new Quantity(
                         input,
                         "In: " + quantity(input, input.amount)
-                            + (shortfall > 0 ? " / short " + shortfall + (liquid(input) ? " mB" : "") : ""),
+                            + (shortfall > 0 ? " / short " + (liquid(input) ? FluidCells.litres(shortfall) : shortfall)
+                                : ""),
                         color));
             }
         }
@@ -408,8 +544,8 @@ public class WorklistScreen extends WorklistGui {
                             output.amount,
                             chance.chance(),
                             chance.each(),
-                            unit(output),
-                            !cells(output, output.amount).isEmpty()),
+                            itemName(output.itemStack),
+                            liquid(output)),
                     0x67dbc4));
         }
         // The group tracks the outputs it was saved for. A run still makes the handler's other outputs.
@@ -422,14 +558,14 @@ public class WorklistScreen extends WorklistGui {
                 ItemStack whole = extra.liquid ? FluidCells.sized(extra.stack, total) : extra.stack;
                 BookmarkItem item = StackGuard.read(whole, () -> BookmarkItem.of(0, whole), null);
                 if (item == null) continue;
-                String name = (extra.liquid ? " mB " : " x ") + itemName(extra.stack);
-                String cells = extra.liquid ? FluidCells.text(total) : "";
-                quantities.add(
-                    new Quantity(
-                        item,
-                        extra.chance() >= 10000 ? "Out: " + total + name + (cells.isEmpty() ? "" : " (" + cells + ")")
-                            : chanced(total, extra.chance(), extra.each(), name, extra.liquid),
-                        0x67dbc4));
+                String name = itemName(extra.stack);
+                Quantity row = new Quantity(
+                    item,
+                    extra.chance() < 10000 ? chanced(total, extra.chance(), extra.each(), name, extra.liquid)
+                        : "Out: " + (extra.liquid ? FluidCells.row(total, name) : total + " x " + name),
+                    0x67dbc4);
+                quantities.add(row);
+                byproducts.add(row);
             }
         if (!selected.unresolvedInputs.isEmpty()) quantities.add(
             new Quantity(
@@ -447,15 +583,22 @@ public class WorklistScreen extends WorklistGui {
 
     /**
      * {@code each} is ten-thousandths of an item per run for an item in several slots, where the chance is only
-     * the mean of the slots: six Flint slots give "3.88 per run", not "64.66% per run".
+     * the mean of the slots: six Flint slots give "3.88 per run", not "64.66% per run". A fluid reads as on the
+     * display: "about 2,304 L Molten Plastic (7.2% of 32 kL, 50% per run)".
      */
     static String chanced(long total, int chance, long each, String name, boolean liquid) {
-        // In two parts, so a very large total cannot overflow.
-        String cells = liquid ? FluidCells.text(total / 10000 * chance + total % 10000 * chance / 10000) : "";
+        if (liquid) {
+            // In two parts, so a very large total cannot overflow.
+            long portion = total / 10000 * chance + total % 10000 * chance / 10000;
+            String row = FluidCells.row(portion, name),
+                run = (each > 0 ? FluidCells.litres(each / 10000) : percent(chance)) + " per run)";
+            return "Out: about "
+                + (row.endsWith(")") ? row.substring(0, row.length() - 1) + ", " + run : row + " (" + run);
+        }
         return "Out: about " + expected(total, chance)
+            + " x "
             + name
             + " ("
-            + (cells.isEmpty() ? "" : cells + ", ")
             + (each > 0 ? decimal(each / 10000.0) : percent(chance))
             + " per run)";
     }
@@ -593,8 +736,8 @@ public class WorklistScreen extends WorklistGui {
                     long missing = counts.get(entry.getKey()) - available;
                     if (missing > 0) {
                         explanations.add(
-                            "Need " + missing
-                                + (liquid(input) ? " mB more " : " more ")
+                            "Need " + (liquid(input) ? FluidCells.litres(missing) : missing)
+                                + " more "
                                 + itemName(input.itemStack)
                                 + (input.factor == 0 ? " (reusable tool)." : " for one machine run."));
                         named = true;
@@ -725,7 +868,9 @@ public class WorklistScreen extends WorklistGui {
 
     private int rowCount() {
         if (machine()) return quantities.size();
-        if (selected != null) return explanations.size() + selected.outputs.size()
+        if (selected != null) return explanations.size() + machineLines.size()
+            + selected.outputs.size()
+            + byproducts.size()
             + selected.inputs.size()
             + selected.dependencies.size()
             + selected.notes.size();
@@ -757,22 +902,23 @@ public class WorklistScreen extends WorklistGui {
     }
 
     private String plain(BookmarkItem item, long count) {
-        return count + unit(item);
+        return (liquid(item) ? FluidCells.litres(count) + " " : count + " x ") + itemName(item.itemStack);
     }
 
-    /** A fluid total in the chosen cell, such as "2 x 32 kL + 12,000 L". Empty for an item. */
-    private String cells(BookmarkItem item, long count) {
-        return StackGuard.read(item.itemStack, () -> StackInfo.getFluid(item.itemStack), null) == null ? ""
-            : FluidCells.text(count);
-    }
-
+    /** A total, with a fluid counted in the chosen cell. */
     private String quantity(BookmarkItem item, long count) {
-        String cells = cells(item, count);
-        return plain(item, count) + (cells.isEmpty() ? "" : " (" + cells + ")");
+        return liquid(item) ? FluidCells.row(count, itemName(item.itemStack)) : plain(item, count);
     }
 
-    private String unit(BookmarkItem item) {
-        return (liquid(item) ? " mB " : " x ") + itemName(item.itemStack);
+    /** Text rows, top to bottom: explanations, machine, outputs, by-products, inputs, upstream, notes. */
+    private BookmarkItem detailItem(int index) {
+        index -= explanations.size() + machineLines.size();
+        if (index < 0) return null;
+        if (index < selected.outputs.size()) return selected.outputs.get(index);
+        index -= selected.outputs.size();
+        if (index < byproducts.size()) return byproducts.get(index).item;
+        index -= byproducts.size();
+        return index < selected.inputs.size() ? selected.inputs.get(index) : null;
     }
 
     static boolean liquid(BookmarkItem item) {
@@ -941,12 +1087,8 @@ public class WorklistScreen extends WorklistGui {
         int index = scroll + (y - TOP) / rowHeight();
         if (index >= rowCount()) return null;
         BookmarkItem item = null;
-        if (selected != null) {
-            index -= explanations.size();
-            if (index >= 0 && index < selected.outputs.size()) item = selected.outputs.get(index);
-            else if (index >= selected.outputs.size() && index < selected.outputs.size() + selected.inputs.size())
-                item = selected.inputs.get(index - selected.outputs.size());
-        } else if (showMissing) item = plan.missingMaterials.get(index);
+        if (selected != null) item = detailItem(index);
+        else if (showMissing) item = plan.missingMaterials.get(index);
         else if (x < 38) item = steps.get(index).outputs.get(0);
         return item;
     }
@@ -980,6 +1122,21 @@ public class WorklistScreen extends WorklistGui {
             return;
         }
         index -= explanations.size();
+        if (index < machineLines.size()) {
+            line(machineLines.get(index), 18, y + 9, listRight() - 40, 0xffffff);
+            return;
+        }
+        index -= machineLines.size();
+        if (index >= selected.outputs.size()) {
+            int extra = index - selected.outputs.size();
+            if (extra < byproducts.size()) {
+                Quantity row = byproducts.get(extra);
+                icon(row.item.itemStack, 18, y + 5);
+                line(row.text, 40, y + 9, listRight() - 60, row.color);
+                return;
+            }
+            index -= byproducts.size();
+        }
         if (index < selected.outputs.size()) drawMaterial(selected.outputs.get(index), "Produces: ", y, 0x67dbc4);
         else if (index < selected.outputs.size() + selected.inputs.size()) {
             BookmarkItem item = selected.inputs.get(index - selected.outputs.size());
@@ -1295,7 +1452,8 @@ public class WorklistScreen extends WorklistGui {
 
     private void openDependency(int row) {
         if (selected == null) return;
-        int index = row - explanations.size() - selected.outputs.size() - selected.inputs.size();
+        int index = row - explanations
+            .size() - machineLines.size() - selected.outputs.size() - byproducts.size() - selected.inputs.size();
         if (index < 0 || index >= selected.dependencies.size()) return;
         WorklistPlan.Step next = dependency(selected.dependencies.get(index));
         if (next != null) {
@@ -1312,12 +1470,8 @@ public class WorklistScreen extends WorklistGui {
         int index = keyboardRow < 0 ? scroll : keyboardRow;
         BookmarkItem item = null;
         if (machine()) item = index < quantities.size() ? quantities.get(index).item : null;
-        else if (selected != null) {
-            index -= explanations.size();
-            if (index >= 0 && index < selected.outputs.size()) item = selected.outputs.get(index);
-            else if (index >= selected.outputs.size() && index < selected.outputs.size() + selected.inputs.size())
-                item = selected.inputs.get(index - selected.outputs.size());
-        } else if (showMissing && index < plan.missingMaterials.size()) item = plan.missingMaterials.get(index);
+        else if (selected != null) item = detailItem(index);
+        else if (showMissing && index < plan.missingMaterials.size()) item = plan.missingMaterials.get(index);
         else if (!showMissing && index < steps.size()) item = steps.get(index).outputs.get(0);
         if (item != null)
             mc.displayGuiScreen(new InformationScreen(this, "Item information", itemInformation(item.itemStack)));

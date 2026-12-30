@@ -365,6 +365,94 @@ public class DisplayLinkTest {
         }
     }
 
+    @Test(timeout = 15000)
+    public void iconsGoOutAsTheyAreDrawnAndAnUnchangedPageIsNotSentAgain() throws Exception {
+        Path endpoint = directory.getRoot()
+            .toPath()
+            .resolve("display");
+        DisplayLink link = new DisplayLink(endpoint, () -> true);
+        try (ServerSocket listener = listen()) {
+            announce(endpoint, listener, "first");
+            link.start();
+            try (Socket client = listener.accept()) {
+                client.setSoTimeout(4000);
+                BufferedReader in = reader(client);
+                PrintWriter out = new PrintWriter(client.getOutputStream(), true);
+                assertEquals("1 first", in.readLine());
+                out.println("ok");
+                while (!link.connected()) Thread.sleep(5);
+                // A dozen icons drawn within a few frames. One a round took 1.2 seconds, and a second icon
+                // drawn in the same round replaced the first.
+                for (int i = 0; i < 12; i++) {
+                    assertTrue(link.iconReady());
+                    link.icon("icon" + i, new byte[] { (byte) i });
+                }
+                long began = System.nanoTime();
+                for (int i = 0; i < 12; i++) {
+                    String line = in.readLine();
+                    assertTrue(line, line.startsWith("icon [\"icon" + i + "\","));
+                    out.println("ok");
+                }
+                long millis = (System.nanoTime() - began) / 1_000_000;
+                assertTrue("12 icons took " + millis + " ms", millis < 600);
+                // No more are drawn than the worker can hold while the display is not reading.
+                for (int i = 0; i < DisplayLink.ICONS_WAITING + 1; i++) {
+                    // The worker takes the first one and then waits for the display's answer.
+                    while (!link.iconReady()) Thread.sleep(5);
+                    link.icon("held" + i, new byte[1]);
+                }
+                assertFalse(link.iconReady());
+                for (int i = 0; i < DisplayLink.ICONS_WAITING + 1; i++) {
+                    assertTrue(
+                        in.readLine()
+                            .startsWith("icon [\"held" + i + "\""));
+                    out.println("ok");
+                }
+                // A page goes out once. A recalculation that gives the same page is not sent again.
+                link.update(Collections.singletonMap("x", 1), Collections.singletonMap("runs", 4));
+                assertEquals("live {\"x\":1}", in.readLine());
+                out.println("ok");
+                assertEquals("worklist {\"runs\":4}", in.readLine());
+                out.println("ok");
+                link.update(
+                    Collections.singletonMap("x", 2),
+                    new java.util.HashMap<>(Collections.singletonMap("runs", 4)));
+                assertEquals("live {\"x\":2}", in.readLine());
+                out.println("ok");
+                link.update(Collections.singletonMap("x", 3), Collections.singletonMap("runs", 3));
+                assertEquals("live {\"x\":3}", in.readLine());
+                out.println("ok");
+                assertEquals("worklist {\"runs\":3}", in.readLine());
+                out.println("ok");
+                // The same page as two pages ago is a change again.
+                link.update(Collections.singletonMap("x", 4), Collections.singletonMap("runs", 4));
+                assertEquals("live {\"x\":4}", in.readLine());
+                out.println("ok");
+                assertEquals("worklist {\"runs\":4}", in.readLine());
+                out.println("ok");
+            }
+        } finally {
+            link.close();
+        }
+    }
+
+    @Test
+    public void aSlowPictureOrIconIsFollowedByALongerPause() {
+        // Pictures: every other tick as before while they are quick, then a tick for each 5 ms, up to a second.
+        assertEquals(1, DisplaySnapshot.Illustrator.idle(0));
+        assertEquals(1, DisplaySnapshot.Illustrator.idle(9_900_000));
+        assertEquals(2, DisplaySnapshot.Illustrator.idle(10_000_000));
+        assertEquals(8, DisplaySnapshot.Illustrator.idle(43_000_000));
+        assertEquals(20, DisplaySnapshot.Illustrator.idle(616_000_000));
+        // Icons: within the frame's budget the next frame draws again. A slow one waits eight times what it took
+        // over the budget, and never longer than the tenth of a second that used to separate any two icons.
+        assertEquals(0, DisplayIcons.rest(300_000));
+        assertEquals(0, DisplayIcons.rest(DisplayIcons.FRAME_BUDGET));
+        assertEquals(8_000_000, DisplayIcons.rest(2_000_000));
+        assertEquals(40_000_000, DisplayIcons.rest(6_000_000));
+        assertEquals(100_000_000, DisplayIcons.rest(30_000_000));
+    }
+
     @Test
     public void translucentIconPixelsAreSentWithStraightColour() {
         // Oxygen: teal at a quarter, blended onto a transparent buffer. Beside it an opaque and an empty pixel.

@@ -16,7 +16,7 @@ import net.minecraft.item.ItemStack;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
-/** Render a single new icon per frame in a private buffer, never read the player's screen. */
+/** Render new icons in a private buffer, a frame's budget at a time, never read the player's screen. */
 final class DisplayIcons {
 
     private static final int SIZE = 48;
@@ -43,25 +43,64 @@ final class DisplayIcons {
         later.clear();
     }
 
-    static DisplaySnapshot capture(WorklistScreen screen) {
-        capturing = new LinkedHashMap<>();
-        listing = new java.util.HashSet<>();
+    /** The stack copies and pictures one page has asked for while it is put together, which can take ticks. */
+    static final class Capture {
+
+        private final Map<String, ItemStack> stacks = new LinkedHashMap<>();
+        private final Set<String> listed = new java.util.HashSet<>();
+        private final java.util.List<RecipePicture> pictures = new java.util.ArrayList<>();
+    }
+
+    /**
+     * Runs one part of a page's capture; null from {@code part} means more parts follow. The copies of a
+     * finished page replace the last page's, for a replay after a reconnect. Until then the last page's stay.
+     */
+    static DisplaySnapshot capture(Capture page, java.util.function.Supplier<DisplaySnapshot> part) {
+        capturing = page.stacks;
+        listing = page.listed;
         boolean kept = false;
-        RecipePicture.begin();
+        RecipePicture.begin(page.pictures);
         try {
-            DisplaySnapshot page = screen.selectionSnapshot();
-            selection = capturing;
-            listed = listing;
-            kept = true;
-            return page;
-        } catch (Throwable unsupportedProvider) {
-            StackGuard.failed(null, unsupportedProvider);
-            // An optional NEI tooltip or recipe provider must not break the game tick.
-            return null;
+            DisplaySnapshot finished = part.get();
+            if (finished != null) {
+                giveWay(page.stacks.keySet());
+                selection = page.stacks;
+                listed = page.listed;
+                kept = true;
+                capturing = null;
+                listing = null;
+                // A reconnect while the page was put together emptied the lines, and a full line refused
+                // what came last. Whatever of this page is neither sent nor waiting is asked for again.
+                page.stacks.forEach((key, stack) -> {
+                    if (sent.contains(key) || pending.containsKey(key) || later.containsKey(key)) return;
+                    background = page.listed.contains(key);
+                    try {
+                        request(key, stack);
+                    } finally {
+                        background = false;
+                    }
+                });
+            }
+            return finished;
         } finally {
             capturing = null;
             listing = null;
             RecipePicture.end(kept);
+        }
+    }
+
+    /**
+     * Another page is on show. Icons still waiting for the last page that this one does not use go behind every
+     * icon of this page, those of its listed recipes too, instead of holding them up for many seconds.
+     */
+    private static void giveWay(Set<String> wanted) {
+        java.util.List<String> stale = new java.util.ArrayList<>();
+        for (String key : selection.keySet())
+            if (!wanted.contains(key) && (pending.containsKey(key) || later.containsKey(key))) stale.add(key);
+        for (String key : stale) {
+            ItemStack first = pending.remove(key), second = later.remove(key);
+            // A full line drops it. The page that wanted it asks again if it is shown again.
+            if (later.size() < 512) later.put(key, first == null ? second : first);
         }
     }
 
@@ -159,6 +198,35 @@ final class DisplayIcons {
                 rgba[c] = (byte) Math.min(255, ((rgba[c] & 0xff) * 255 + alpha / 2) / alpha);
         }
         return rgba;
+    }
+
+    /** Nanoseconds of one frame that drawing icons may take while each is quick. One icon is always drawn. */
+    static final long FRAME_BUDGET = 1_000_000;
+    /** The most icons one frame draws, however quick they are. */
+    static final int FRAME_ICONS = 8;
+    private static long resume;
+
+    /**
+     * Nanoseconds from the start of a frame's icons to the next frame that may draw any. Icons that fit the
+     * budget go on in the next frame. Slower ones, as with software OpenGL, leave eight times what they took
+     * over the budget, so they stay near an eighth of the time, and never wait longer than the tenth of a
+     * second that used to lie between any two icons.
+     */
+    static long rest(long spent) {
+        return Math.min(100_000_000L, Math.max(0, spent - FRAME_BUDGET) * 8);
+    }
+
+    /** Draws the icons this frame has time for and returns how many. */
+    static int frame(DisplayLink link) {
+        long start = System.nanoTime();
+        if (start - resume < 0) return 0;
+        int drawn = 0;
+        while (drawn < FRAME_ICONS && render(link)) {
+            drawn++;
+            if (System.nanoTime() - start >= FRAME_BUDGET) break;
+        }
+        if (drawn > 0) resume = start + rest(System.nanoTime() - start);
+        return drawn;
     }
 
     static boolean render(DisplayLink link) {

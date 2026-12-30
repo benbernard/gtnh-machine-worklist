@@ -1,0 +1,26 @@
+beta.33 mod (wire-before.log)
+  whole log: 52 icon messages, 23 of them fluids, 6 of them oxygen
+  group 80 pages name 21 fluid icons; icon messages for them: 21, 259145 bytes
+    Biomass: 2
+    Butadiene: 2
+    Ethanol: 2
+    Molten Obsidian: 3
+    Oxygen: 6
+    Styrene: 2
+    Sulfur Dioxide: 2
+    Water: 2
+beta.34 texts (wire-after.log)
+  whole log: 37 icon messages, 9 of them fluids, 1 of them oxygen
+  group 80 pages name 8 fluid icons; icon messages for them: 8, 98722 bytes
+    Biomass: 1
+    Butadiene: 1
+    Ethanol: 1
+    Molten Obsidian: 1
+    Oxygen: 1
+    Styrene: 1
+    Sulfur Dioxide: 1
+    Water: 1
+beta.33 mod: page of 2 recipes: n=4 first=1.5 ms, later median=1.8 ms, max later=2.0 ms
+beta.33 mod: page of 5 recipes: n=5 first=47.0 ms, later median=5.0 ms, max later=9.7 ms
+beta.34 texts: page of 2 recipes: n=2 first=2.1 ms, later median=2.2 ms, max later=2.2 ms
+beta.34 texts: page of 5 recipes: n=9 first=44.8 ms, later median=4.3 ms, max later=6.6 ms

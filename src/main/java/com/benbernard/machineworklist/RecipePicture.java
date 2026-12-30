@@ -432,7 +432,12 @@ final class RecipePicture {
     }
 
     static void begin() {
-        capturing = new ArrayList<>();
+        begin(new ArrayList<>());
+    }
+
+    /** Continues a capture that takes several ticks: the pictures drawn for it so far are in {@code drawn}. */
+    static void begin(List<RecipePicture> drawn) {
+        capturing = drawn;
     }
 
     static void end(boolean keep) {

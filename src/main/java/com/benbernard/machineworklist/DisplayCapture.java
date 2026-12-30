@@ -39,7 +39,7 @@ public final class DisplayCapture {
     private static List<List<?>> priorGroups = new ArrayList<>();
     private static DisplaySnapshot chain, worklist;
     private static DisplaySnapshot.Illustrator illustrator;
-    private static int sampled;
+    private static int idle;
     private static ItemStack hovered, lastStack;
     private static boolean drawn, active;
     private static int linked;
@@ -87,6 +87,7 @@ public final class DisplayCapture {
         int dimension, block, sky, combined;
         String facing, dimensionName;
         ArmorReadout.Piece[] armor;
+        BaubleReadout.Worn[] baubles;
         FluidCells.Cell cell;
 
         Live(Minecraft mc) {
@@ -95,7 +96,10 @@ public final class DisplayCapture {
             gui = mc.currentScreen != null;
             waila = joined && !gui ? target : null;
             tooltip = joined ? chain != null ? chain : last : null;
-            if (!joined) return;
+            if (!joined) {
+                BaubleReadout.watch(null);
+                return;
+            }
             cell = FluidCells.cell();
             int x = MathHelper.floor_double(player.posX);
             int z = MathHelper.floor_double(player.posZ);
@@ -116,6 +120,7 @@ public final class DisplayCapture {
                 StackGuard.failed(null, failure);
             }
             armor = StackGuard.read(null, () -> ArmorReadout.sample(player.inventory.armorInventory), null);
+            baubles = StackGuard.read(null, () -> BaubleReadout.sample(player), null);
         }
     }
 
@@ -153,6 +158,22 @@ public final class DisplayCapture {
         }
     }
 
+    /**
+     * The screen whose page for the display is under way. A large group's page takes several ticks, and the
+     * player may leave the Worklist before its last piece: the page is finished all the same, or the display
+     * would keep the page before it.
+     */
+    private static WorklistScreen unfinished;
+
+    /** This tick's piece of the page: from the screen on show, else from one that closed with its page under way. */
+    static DisplaySnapshot page(WorklistScreen shown, DisplayLink link) {
+        WorklistScreen source = shown != null ? shown : unfinished;
+        if (source == null) return null;
+        DisplaySnapshot page = StackGuard.read(null, () -> source.newSelection(link), null);
+        unfinished = source.buildingSelection() ? source : null;
+        return page;
+    }
+
     private static void sample() {
         boolean online = link.connected();
         int session = link.session();
@@ -160,11 +181,16 @@ public final class DisplayCapture {
         // It holds nothing of what was sent before, although the link never looked down from here.
         boolean again = online && active && session != linked;
         linked = session;
-        if (!online && !active && (world == null || world == Minecraft.getMinecraft().theWorld)) return;
+        if (!online && !active && (world == null || world == Minecraft.getMinecraft().theWorld)) {
+            // A display that connects later needs to know how old each worn bauble's level is.
+            if (ClientConfig.displayLink) BaubleReadout.watch(Minecraft.getMinecraft().thePlayer);
+            return;
+        }
         Minecraft mc = Minecraft.getMinecraft();
         boolean changed = world != mc.theWorld;
         if (changed) {
             worklist = null;
+            unfinished = null;
             illustrator = null;
             chain = null;
             last = null;
@@ -179,11 +205,12 @@ public final class DisplayCapture {
             visit.clear();
             DisplayIcons.reset();
             ArmorReadout.reset();
+            BaubleReadout.reset();
             RecipePicture.reset(changed);
             if (online && !changed) RecipePicture.restore();
             if (online || changed) DisplayIcons.restore(changed);
             if (online && world != null) DisplayIcons.requestCell();
-            if (online && lastStack != null) DisplayIcons.request(last.key, lastStack);
+            if (online && lastStack != null) DisplayIcons.request(last.key, FluidCells.plain(lastStack));
             // A new receiver has none of the group's pictures. They are drawn again a few ticks apart.
             illustrator = online && worklist != null ? new DisplaySnapshot.Illustrator(worklist) : null;
             priorGroups.clear();
@@ -193,9 +220,11 @@ public final class DisplayCapture {
         }
         active = online;
         if (active) {
-            if (world != null && mc.currentScreen instanceof WorklistScreen screen) {
+            WorklistScreen shown = mc.currentScreen instanceof WorklistScreen screen ? screen : null;
+            if (world == null) unfinished = null;
+            else if (shown != null || unfinished != null) {
                 long began = PROFILE ? System.nanoTime() : 0;
-                DisplaySnapshot selection = StackGuard.read(null, () -> screen.newSelection(link), null);
+                DisplaySnapshot selection = page(shown, link);
                 if (selection != null) {
                     worklist = selection;
                     illustrator = new DisplaySnapshot.Illustrator(selection);
@@ -204,9 +233,12 @@ public final class DisplayCapture {
                             .size() + " items=" + selection.items.size() + " ns=" + (System.nanoTime() - began));
                 }
             }
-            // Every other tick, so a large group's pictures never land in consecutive frames.
-            if (illustrator != null && (++sampled & 1) == 0) {
+            // Every other tick at most, so a large group's pictures never land in consecutive frames, and
+            // fewer after a picture that took long.
+            if (idle > 0) idle--;
+            else if (illustrator != null) {
                 DisplaySnapshot.Illustrator current = illustrator;
+                long before = System.nanoTime();
                 try {
                     DisplaySnapshot drawn = DisplayIcons.extend(current::step);
                     if (drawn != null) worklist = drawn;
@@ -215,6 +247,10 @@ public final class DisplayCapture {
                     StackGuard.failed(null, failure);
                     illustrator = null;
                 }
+                long spent = System.nanoTime() - before;
+                idle = DisplaySnapshot.Illustrator.idle(spent);
+                if (PROFILE && spent > 1_000_000)
+                    System.out.println("[Worklist picture step] ns=" + spent + " idleTicks=" + idle);
             }
             if (world != null) DisplayIcons.requestCell();
             link.update(new Live(mc), worklist);
@@ -238,9 +274,10 @@ public final class DisplayCapture {
             finishRecipe();
             if (!drawn) target = null;
             long iconStart = PROFILE ? System.nanoTime() : 0;
-            if (StackGuard.read(null, () -> DisplayIcons.render(link), false) && PROFILE) {
+            int icons = StackGuard.read(null, () -> DisplayIcons.frame(link), 0);
+            if (icons > 0 && PROFILE) {
                 iconNanos += System.nanoTime() - iconStart;
-                iconCount++;
+                iconCount += icons;
             }
         }
         if (PROFILE) renderNanos += System.nanoTime() - before;
@@ -340,7 +377,7 @@ public final class DisplayCapture {
         if (previous != null && Objects.equals(previous.key, key) && previous.lines.equals(lines)) return previous;
         DisplaySnapshot.Detail item = null;
         if (stack != null) {
-            DisplayIcons.request(key, stack);
+            DisplayIcons.request(key, FluidCells.plain(stack));
             item = waila
                 ? previous != null && key.equals(previous.key) ? previous.item
                     : DisplaySnapshot.detail(stack, null, null)
@@ -381,6 +418,30 @@ public final class DisplayCapture {
 
     public static void recipeText(String line) {
         if (recording && !drawingSlot && line != null && !line.isEmpty()) text.add(line);
+    }
+
+    /** What a piece of handler code writes with the game's font. Client thread. */
+    static List<String> listen(Runnable drawing) {
+        List<String> before = text, heard = new ArrayList<>();
+        boolean was = recording, slot = drawingSlot, saved = false;
+        text = heard;
+        recording = true;
+        drawingSlot = false;
+        try {
+            try {
+                org.lwjgl.opengl.GL11.glPushAttrib(org.lwjgl.opengl.GL11.GL_ALL_ATTRIB_BITS);
+                saved = true;
+            } catch (Throwable headless) {
+                // A test without OpenGL.
+            }
+            drawing.run();
+        } finally {
+            if (saved) org.lwjgl.opengl.GL11.glPopAttrib();
+            text = before;
+            recording = was;
+            drawingSlot = slot;
+        }
+        return heard;
     }
 
     public static void endWidget() {

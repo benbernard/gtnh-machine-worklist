@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiTextField;
 import org.lwjgl.input.Mouse;
 
 import codechicken.nei.bookmark.BookmarkItem;
-import codechicken.nei.recipe.StackInfo;
 import codechicken.nei.recipe.chain.RecipeChainMath;
 
 /** Editable manual output stock, including recipes removed from the remaining queue. */
@@ -61,6 +60,10 @@ final class ProgressScreen extends WorklistGui {
         return outputs.get(index);
     }
 
+    private String count(long amount) {
+        return WorklistScreen.liquid(output()) ? FluidCells.litres(amount) : Long.toString(amount);
+    }
+
     private void recalculate() {
         remaining = 0;
         visible = 0;
@@ -89,8 +92,7 @@ final class ProgressScreen extends WorklistGui {
         if (outputs.isEmpty()) {
             drawString(fontRendererObj, "No recipe outputs in this group.", 12, 42, 0xffffff);
         } else {
-            String unit = StackGuard.read(output().itemStack, () -> StackInfo.getFluid(output().itemStack), null)
-                == null ? "items" : "mB";
+            boolean liquid = WorklistScreen.liquid(output());
             drawString(
                 fontRendererObj,
                 fontRendererObj.trimStringToWidth(
@@ -101,24 +103,26 @@ final class ProgressScreen extends WorklistGui {
                 0xffffff);
             drawString(
                 fontRendererObj,
-                remaining + " " + unit + " remaining / " + output().factor + " per batch",
+                (liquid ? FluidCells.litres(remaining) : remaining + " items") + " remaining / "
+                    + count(output().factor)
+                    + " per batch",
                 12,
                 92,
                 0x67dbc4);
             quantity.drawTextBox();
             drawString(
                 fontRendererObj,
-                "Recorded: " + plan.completed(output())
+                "Recorded: " + count(plan.completed(output()))
                     + " / Inventory: "
-                    + visible
+                    + count(visible)
                     + " / Credited: "
-                    + Math.max(visible, plan.completed(output())),
+                    + count(Math.max(visible, plan.completed(output()))),
                 12,
                 107,
                 0xa9b7cb);
             drawString(
                 fontRendererObj,
-                "Total still available, including inventory (" + unit + "):",
+                "Total still available, including inventory (" + (liquid ? "L" : "items") + "):",
                 12,
                 120,
                 0xffffff);
@@ -169,9 +173,9 @@ final class ProgressScreen extends WorklistGui {
             if (button.id != 4) plan.setCompleted(output(), amount);
             quantity.setText(Long.toString(amount));
             recalculate();
-            saved = "Saved " + amount + ". Credited stock: " + Math.max(visible, amount) + ".";
+            saved = "Saved " + count(amount) + ". Credited stock: " + count(Math.max(visible, amount)) + ".";
         } catch (NumberFormatException exception) {
-            error = "Enter a non-negative whole quantity (items or mB).";
+            error = "Enter a non-negative whole quantity (items or L).";
         } catch (Throwable exception) {
             StackGuard.failed(null, exception);
             error = "Could not update progress: " + StackGuard.message(exception);

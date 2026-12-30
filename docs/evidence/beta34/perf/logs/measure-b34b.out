@@ -1,0 +1,11 @@
+ 08:31:09 up 7 days,  9:57,  8 users,  load average: 4.79, 4.81, 5.14
+08:31:09 open first
+08:32:06 open second
+08:33:04 churn 16
+08:33:39 churn 32
+08:34:15 churn 64
+08:34:52 churn 64 with an item the group needs
+08:35:05 recipe open, churn
+08:35:18 S7
+08:35:51 done
+ 08:35:51 up 7 days, 10:02,  8 users,  load average: 5.89, 5.48, 5.34
