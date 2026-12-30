@@ -48,7 +48,7 @@ compact JSON after an operation and one space. The app never sends game actions.
 
 | Operation | Body and meaning |
 | --- | --- |
-| `live` | Complete state. Booleans `joined`, `gui`. While joined, integer feet coordinates `x y z`, `dimension`, `dimensionName`, cardinal `facing`, `block sky combined` in 0–15. Optional `waila` and `tooltip` subjects. Missing WAILA means no visible target. Last tooltip persists until replaced or the world changes. |
+| `live` | Complete state. Booleans `joined`, `gui`. While joined, `dimension`, `dimensionName`, cardinal `facing`, `block sky combined` in 0–15 and `armor`. Optional `waila` and `tooltip` subjects. Missing WAILA means no visible target. Last tooltip persists until replaced or the world changes. Coordinates were sent as `x y z` until beta.30. |
 | `control` | A JSON string selected by a Left Alt chord. `worklist` and `calculator` select pages. `view` flips recipes between the machine picture and text and comes from its own key (Insert by default). The calculator accepts single digits, `.`, `+`, `-`, `*`, `/`, `(`, `)`, `=`, `erase` or `clear`. No raw typing. Uses the bounded history queue in order. |
 | `history` | A one-run recipe snapshot or the JSON string `"older"`, `"newer"` or `"newest"`. Ignored by older receivers. |
 | `worklist` | Last Worklist detail opened in this world, independent of the pin. An empty object clears it. Older receivers acknowledge and ignore it. |
@@ -171,6 +171,40 @@ recipes share one entry. Browsing older entries holds the selection as new
 ones arrive, stopping at the oldest retained entry if it ages out. The newest
 position resumes following. Left Alt with Right, Left or Home sends older,
 newer or newest from Minecraft without focusing the panel.
+
+### Worn armor
+
+`armor` is an array of four entries: helmet, chestplate, leggings, boots. An
+empty slot is `null`. A worn piece has `key`, the name of its icon, and usually
+`percent`, a whole number from 0 to 100, with `kind` saying what it measures.
+A receiver that does not know `armor` ignores it.
+
+| `kind` | Source, in this order | Covers in GTNH 2.8.4 |
+| --- | --- | --- |
+| `energy` | IndustrialCraft `IElectricItem` with a capacity above zero, read through `ElectricItem.manager` | Nano and quantum suits, batpacks, lappacks, the electric jetpack, night vision goggles, GraviSuite, Advanced Solar helmets, Electro-Magic Tools, Thaumic Boots' electric boots and any GregTech electric item, which answers through the same manager |
+| `energy` | CoFH `IEnergyContainerItem` with a capacity above zero | Draconic Evolution armor and Ender IO dark steel armor with an Empowered upgrade |
+| `fuel` | Forge `IFluidContainerItem` with a capacity above zero | IndustrialCraft's jetpack and CF pack |
+| `durability` | A damageable stack: maximum damage less damage | Vanilla, Thaumcraft, Botania and other ordinary armor |
+| `durability` | `showDurabilityBar` with `getDurabilityForDisplay`, for a piece that is not damageable | Armor that draws its own bar for a store with no shared interface |
+
+Charge comes before wear, so an electric piece that also carries a wear bar
+reads its EU. A piece with none of these, or one marked `Unbreakable`, has no
+`percent`. Only a full store reads 100 and only an empty one reads 0. The two
+energy interfaces are found by name, so neither mod is needed.
+
+The icon name is built from the item, its subtype and what the renderer draws:
+the texture and tint of each pass and the enchantment glint. Charge and wear
+therefore keep one icon, while a dyed or enchanted piece gets its own.
+
+The client reads the four stacks when a slot holds another stack object, which
+is how every server update arrives, and otherwise every ten ticks for charge
+spent in place. Between readings each tick reuses the same array. The sender
+already skips an unchanged `live` line, so armor is sent when a percentage or
+a worn piece changes. A piece whose reading throws is sent with its icon alone
+and reported once in the log for that item. The icon of a piece is sent again
+when it is put on, because the display keeps fewer icons than the game
+remembers sending. Baubles and Adventure Backpack's back slot are
+not armor slots and are not read.
 
 ## Capture boundaries
 

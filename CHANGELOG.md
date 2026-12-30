@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.31
+
+- Send the armor you are wearing to Minecraft Sync for the Edge's top bar: helmet, chestplate, leggings and boots, each as its item icon with a percentage. An electric piece shows its EU charge, including IndustrialCraft, GregTech and GraviSuite items. An RF piece shows its charge, an IndustrialCraft jetpack its fuel, and other armor the durability left. An unbreakable piece is its icon alone.
+- Stop sending the player's coordinates. The top bar no longer shows them.
+- Read armor when a slot changes and otherwise twice a second, and send it only when a percentage or a worn piece changes. An item that cannot be read is shown as its icon alone and logged once.
+
 ## 0.1.0-beta.30
 
 - Show a Worklist recipe as the machine interface NEI draws for it: slots, item and fluid icons, per-run counts and the handler's own tier, power and duration notes. This works for GregTech machines and multiblocks, the crafting table, furnaces and other NEI handlers. Totals for the remaining runs sit with the picture, with "about" for chance outputs. An input the plan cannot supply is amber and ends with its shortfall. They list every output of the recipe, including by-products the group never bookmarked. The frame widens to hold footer lines that GregTech writes past its own page, such as an Electric Blast Furnace's heat capacity. **V** or the button switches to the earlier text rows.

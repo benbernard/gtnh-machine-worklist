@@ -81,8 +81,9 @@ public final class DisplayCapture {
         final boolean joined, gui;
         final Subject waila;
         final Object tooltip;
-        int x, y, z, dimension, block, sky, combined;
+        int dimension, block, sky, combined;
         String facing, dimensionName;
+        ArmorReadout.Piece[] armor;
 
         Live(Minecraft mc) {
             EntityClientPlayerMP player = mc.thePlayer;
@@ -91,9 +92,8 @@ public final class DisplayCapture {
             waila = joined && !gui ? target : null;
             tooltip = joined ? chain != null ? chain : last : null;
             if (!joined) return;
-            x = MathHelper.floor_double(player.posX);
-            y = MathHelper.floor_double(player.boundingBox.minY);
-            z = MathHelper.floor_double(player.posZ);
+            int x = MathHelper.floor_double(player.posX);
+            int z = MathHelper.floor_double(player.posZ);
             dimension = player.dimension;
             dimensionName = StackGuard
                 .read(null, () -> mc.theWorld.provider.getDimensionName(), String.valueOf(dimension));
@@ -110,6 +110,7 @@ public final class DisplayCapture {
             } catch (Throwable failure) {
                 StackGuard.failed(null, failure);
             }
+            armor = StackGuard.read(null, () -> ArmorReadout.sample(player.inventory.armorInventory), null);
         }
     }
 
@@ -166,6 +167,7 @@ public final class DisplayCapture {
             recipeScreen = null;
             visit.clear();
             DisplayIcons.reset();
+            ArmorReadout.reset();
             RecipePicture.reset(changed);
             if (online && !changed) RecipePicture.restore();
             if (online || changed) DisplayIcons.restore(changed);

@@ -71,6 +71,11 @@ final class DisplayIcons {
         }
     }
 
+    /** The display keeps fewer icons than this list has names, so a name sent long ago may be gone there. */
+    static void forget(String key) {
+        sent.remove(key);
+    }
+
     static void request(String key, ItemStack stack) {
         if (failed) return;
         boolean remember = capturing != null && capturing.size() < 512;
