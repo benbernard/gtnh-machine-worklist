@@ -330,6 +330,12 @@ when it is put on, because the display keeps fewer icons than the game
 remembers sending. Adventure Backpack's back slot is not an armor slot and is
 not read.
 
+### Carried ammunition
+
+`equipment` contains `key`, `name` and `count` for each Tinkers’ Construct
+ammunition stack in the main inventory, sampled twice a second. Worn
+ammunition is reported in `baubles` instead.
+
 ### Worn baubles
 
 `baubles` is an array with one entry for each occupied Baubles slot, in slot
@@ -344,7 +350,8 @@ sends none: the display then shows no baubles.
 | `key` | The name of the icon, built as for armor. |
 | `name` | The item's display name, at most 80 characters. Absent when the item cannot give one. |
 | `percent`, `kind` | As for armor, from the same reading in the same order. A bauble with nothing to run out has neither. |
-| `age` | Whole minutes since the server last sent this stack to the client. Present only with `percent`, and absent while the level is known to be current. |
+| `count` | Remaining Tinkers’ Construct ammunition, from its `IAmmo` interface. |
+| `age` | Whole minutes since the server last sent this stack to the client. Present only with a level or count, and absent while the reading is known to be current. |
 
 Baubles is found by name through `baubles.api.BaublesApi.getBaubles` and
 `baubles.api.expanded.BaubleExpandedSlots.getSlotType`, so the mod is not

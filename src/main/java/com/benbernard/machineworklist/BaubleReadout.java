@@ -27,11 +27,11 @@ final class BaubleReadout {
 
         final int slot;
         final String type, key, name;
-        final Integer percent;
+        final Integer percent, count;
         final String kind;
         final Integer age;
 
-        Worn(int slot, String type, ArmorReadout.Piece piece, String name, Integer age) {
+        Worn(int slot, String type, ArmorReadout.Piece piece, String name, Integer age, Integer count) {
             this.slot = slot;
             this.type = type;
             this.key = piece.key;
@@ -39,6 +39,7 @@ final class BaubleReadout {
             this.percent = piece.percent;
             this.kind = piece.kind;
             this.age = age;
+            this.count = count;
         }
     }
 
@@ -167,15 +168,15 @@ final class BaubleReadout {
 
     private static Worn read(int slot, ItemStack stack, long now) {
         ArmorReadout.Piece piece = ArmorReadout.read(stack);
-        String name = ArmorReadout.guarded(stack, stack::getDisplayName, null);
-        if (name != null && name.length() > 80) name = name.substring(0, 80);
-        Integer age = piece.percent == null || open ? null
+        String name = EquipmentReadout.name(stack);
+        Integer count = EquipmentReadout.count(stack);
+        Integer age = (piece.percent == null && count == null) || open ? null
             : (int) Math.max(0, Math.min((now - told[slot]) / MINUTE, 99_999));
         // A bauble put on again may have been off long enough for the display to drop its icon.
         if (!piece.key.equals(keys[slot])) DisplayIcons.forget(piece.key);
         keys[slot] = piece.key;
         DisplayIcons.request(piece.key, stack);
-        return new Worn(slot, Access.type(slot), piece, name, age);
+        return new Worn(slot, Access.type(slot), piece, name, age, count);
     }
 
     /** Baubles by name: the mod is not needed to build or to run. A pack without it costs one failed lookup. */

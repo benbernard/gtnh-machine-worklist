@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-beta.35
+
+- The companion display's top bar shows worn equipment levels and Tinkers' ammunition counts beside armor. The separate Baubles row is gone. Light shows the combined reading. Requires the matching Minecraft Sync update.
+
 ## 0.1.0-beta.34
 
 Eight ideas from the beta.33 review, chosen by the player. The Edge parts need the matching Minecraft Sync update.
