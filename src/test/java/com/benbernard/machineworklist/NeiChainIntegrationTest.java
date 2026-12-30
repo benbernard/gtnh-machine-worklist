@@ -57,6 +57,10 @@ public class NeiChainIntegrationTest {
             "armorBrokenPieceIsItsIconAlone",
             "armorIconNameIgnoresChargeAndWearButFollowsTheLook",
             "armorSampleReadsOnChangeAndTwiceASecond",
+            "baublesAbsentNothingIsReadOrLogged",
+            "baublesOccupiedSlotsGoOutWithTypeNameAndLevel",
+            "baublesLevelCarriesItsAgeUntilTheServerSendsTheStackAgain",
+            "baublesIconsAreAskedForLikeArmorAndAChangedBaublesIsOneWarning",
             "recipeCompletionCreditsInventoryAndResets",
             "typedBookmarkCraftsScaleOnlyTheSelectedRecipe",
             "inactiveBookmarkEditorLeavesKeysToNei",
@@ -214,6 +218,22 @@ public class NeiChainIntegrationTest {
 
     public void armorSampleReadsOnChangeAndTwiceASecond() {
         ArmorReadoutProbe.sampleReadsOnChangeAndTwiceASecond();
+    }
+
+    public void baublesAbsentNothingIsReadOrLogged() {
+        BaubleReadoutProbe.withoutBaublesNothingIsReadOrLogged();
+    }
+
+    public void baublesOccupiedSlotsGoOutWithTypeNameAndLevel() {
+        BaubleReadoutProbe.occupiedSlotsGoOutWithTypeNameAndLevel();
+    }
+
+    public void baublesLevelCarriesItsAgeUntilTheServerSendsTheStackAgain() {
+        BaubleReadoutProbe.levelCarriesItsAgeUntilTheServerSendsTheStackAgain();
+    }
+
+    public void baublesIconsAreAskedForLikeArmorAndAChangedBaublesIsOneWarning() {
+        BaubleReadoutProbe.iconsAreAskedForLikeArmorAndAChangedBaublesIsOneWarning();
     }
 
     public void auditAcknowledgmentBeforeDelayedSlots() throws Exception {

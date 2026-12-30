@@ -71,7 +71,7 @@ final class ArmorReadout {
     }
 
     /** StackGuard names a stack with its damage, which wear changes. Armor is named by its item alone. */
-    private static <T> T guarded(ItemStack stack, Supplier<T> reading, T fallback) {
+    static <T> T guarded(ItemStack stack, Supplier<T> reading, T fallback) {
         try {
             return reading.get();
         } catch (Throwable failure) {
