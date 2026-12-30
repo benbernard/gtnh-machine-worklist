@@ -106,6 +106,16 @@ Back button or Esc, sends the queue page at once with the same `selection`,
 and the display returns to the list. A message without `selection` keeps the
 list in view, as before.
 
+After a reconnect the game replays the page it last sent, with the same
+`groupVisit` and `selection`. From beta.34 the display takes the first page of
+a visit it has not seen as follows: `selection` above zero with `outputs` is a
+recipe the player chose, so the display opens it. Zero, or a queue page, is
+the list. No field was added for this. A recipe opened on the display itself
+is not in the page and is not restored.
+
+The display returns to the group list with the opened entry where it was. It
+finds the entry by its `id`, or by `recipeId` for one chosen in the game.
+
 Each of the first 64 `operations` has an `id`, a name-based UUID of the NEI
 recipe id that is the same in every snapshot, and `recipe`: that operation's
 own `recipe` page with `runs`, `ready`, `available`, `crafting`, `inputs`,
