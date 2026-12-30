@@ -8,7 +8,8 @@ Eight ideas from the beta.33 review, chosen by the player. The Edge parts need t
 - Show what a GregTech recipe asks for, such as **Heat Capacity: 1,200 K (Cupronickel)** or **Needs Cleanroom**, in the text view in the game and on the Edge, under the machine line.
 - List by-products and the machine's tier, power and time in the game's text view (**V**).
 - Give each fluid one icon on the Edge, without a number in it. The amount is in the row. A group with six oxygen amounts sends one oxygen icon, not six.
-BAUBLES
+- Show worn baubles on the Edge, in a row under the top bar: an icon for each, and a percentage for one with a charge, mana or durability. Tap one for its name and slot.
+- Say how old a bauble's level is. The server tells the game a bauble's charge only at login, when the slot changes and while the Baubles inventory is open, so a NanoBooster can read **87% · 12 min ago**. Open the Baubles inventory to bring it up to date. Botania's mana items stay current on their own. A client-only mod cannot ask the server for more.
 - Keep the game smooth while a large group is on the Edge and stock changes. A group of 64 recipes cost the display link about 17 ms on every recalculation in the test client; it now costs about 2 ms, and a change that alters nothing on the page sends nothing.
 - Open a large group without one long tick. The page for the Edge is put together over several ticks and appears when it is whole, a fraction of a second later.
 - Send a large group's icons faster than ten a second, within about a millisecond of each frame, and send the icons of the group on show first.
