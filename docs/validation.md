@@ -2,6 +2,110 @@
 
 ## Second display
 
+### Beta.32 fluid cells and the group list, December 30, 2026
+
+The disposable GTNH 2.8.4 client of beta.30 and beta.31 (311 mods, Xvfb,
+software OpenGL, a creative single-player world) ran with the display
+renderer on a simulated 2560×720 screen. Its NEI bookmarks were replaced,
+with the game stopped, by a copy of the bookmarks file a player saved on
+December 29 while reporting the fault. Nothing was written on that
+player's computer. No physical Edge was used.
+
+**The reported fault.** NEI group 56 of that file makes 128 BrainTech
+Aerospace Advanced Reinforced Duct Tape FAL-84 through an Assembler, an
+Extruder, a second Assembler and an Autoclave. The Autoclave runs 768
+times at 36 L of Molten Polyethylene, 27,648 L in all. Under released
+beta.31 with the Sync code then live:
+
+| Where | Beta.31 | Beta.32 |
+| --- | --- | --- |
+| Group Missing list on the display | [`27,648 L`, and Refined Glue's total split as `(38,400` and `L)`](evidence/cells-and-nei-click/before-edge-g56-list.png) | [`27,648 L · 86% of 32 kL`, and `(38,400 L)` whole on its own line](evidence/cells-and-nei-click/after-edge-g56-list.png) |
+| Overall missing inputs in the game | [`27648 mB Molten Polyethylene`, `38400 mB Refined Glue`](evidence/cells-and-nei-click/before-game-g56-list.png) | [the same amounts with `86% of 32 kL` and `1 x 32 kL + 6,400 L` under them](evidence/cells-and-nei-click/after-game-g56-list.png) |
+| History pane, one run | `36 L` | `36 L · 888 runs per 32 kL` |
+
+So a group total under one cell had no cell reading at all, the game's own
+lists never had one, and a total of one cell or more could lose the end of
+its litres in the narrow column. Groups 50 and 55 of the same file showed
+the same for Styrene, Butadiene, Oxygen and Refined Glue
+([before](evidence/cells-and-nei-click/before-edge-g50-list.png), [after](evidence/cells-and-nei-click/after-edge-g50-list.png),
+[before](evidence/cells-and-nei-click/before-edge-g55-list.png), [after](evidence/cells-and-nei-click/after-edge-g55-list.png);
+in the game [before](evidence/cells-and-nei-click/before-game-g55-list.png) and
+[after](evidence/cells-and-nei-click/after-game-g55-list.png)). Groups [46](evidence/cells-and-nei-click/after-edge-g46-list.png)
+and [49](evidence/cells-and-nei-click/after-edge-g49-list.png), the largest, were opened too.
+A test group needing 108,000 L showed `(76,000` and `L)` on two lines
+[before](evidence/cells-and-nei-click/before-edge-test-group-list.png), beside the game's plain
+[`76000 mB`](evidence/cells-and-nei-click/before-game-test-group-list.png).
+
+The other reading of the report, that fluid already held in cells is not
+counted, did not reproduce. With 17,500 L in a Large Aluminium Fluid Cell,
+5,000 L in a Large Steel Fluid Cell and one 144 L molten cell in the
+inventory, the test group needing 108,000 L listed 85,356 L missing
+([game](evidence/cells-and-nei-click/after-game-test-group-stock.png),
+[display](evidence/cells-and-nei-click/after-edge-test-group-stock.png)): 108,000 less 22,644. A
+full 32,000 L cell was counted the same way on beta.31. The saved storage
+snapshot copied from the player held no fluid, so remembered storage was
+not exercised with cells.
+
+**The opened recipe.** In the game, a recipe opened from group 56 lists
+`27648 mB Molten Polyethylene (86% of 32 kL)` in its
+[machine view](evidence/cells-and-nei-click/after-game-g56-recipe-machine.png) and its
+[text view](evidence/cells-and-nei-click/after-game-g56-recipe-text.png). Tapping the amount on the
+display opens [its detail](evidence/cells-and-nei-click/after-edge-popup.png): 192 × 144 L, and 86%
+of one 32 kL cell.
+
+**Choosing a recipe.** On beta.31 a click on a list entry in the game left
+the display [on the group list](evidence/cells-and-nei-click/before-edge-g56-after-game-click.png)
+with a Recipe button. On beta.32 the same click shows the recipe, as the
+[machine picture](evidence/cells-and-nei-click/after-edge-g56-game-click-machine.png) or
+[text rows](evidence/cells-and-nei-click/after-edge-g56-game-click-text.png), and at 720×2560
+[in portrait](evidence/cells-and-nei-click/after-edge-g56-game-click-portrait.png). A second entry
+chosen in the game replaced the first. The game's own screens were
+unchanged by this.
+
+Back on the list, a tap on Raw Carbon Mesh on the display opened that
+recipe there, headed Opened here, in the
+[machine view](evidence/cells-and-nei-click/after-edge-g56-display-tap-machine.png) and the
+[text view](evidence/cells-and-nei-click/after-edge-g56-display-tap-text.png), while the game
+[stayed on the Autoclave](evidence/cells-and-nei-click/after-game-g56-after-display-tap.png).
+Choosing an entry in the game afterwards replaced the display's choice.
+
+**Cell size.** Mods → GTNH Machine Worklist → Config lists
+[Fluid cell size at 32000](evidence/cells-and-nei-click/cell-config-default.png). Cycled to
+[8000](evidence/cells-and-nei-click/cell-config-steel.png) and closed, with no restart, the
+[display](evidence/cells-and-nei-click/cell-steel-edge-g56-list.png) and the
+[game](evidence/cells-and-nei-click/cell-steel-game-g56-list.png) both read `3 × 8 kL + 3,648 L`
+for the same 27,648 L, and the calculator showed the
+[Large Steel Fluid Cell and its icon](evidence/cells-and-nei-click/cell-steel-edge-calculator.png).
+Set back to 32000, the calculator returned to the
+[Large Aluminium Fluid Cell](evidence/cells-and-nei-click/cell-aluminium-edge-calculator.png). The
+other seven sizes were not chosen in the client. Their capacities and
+names are checked against GregTech 5.09.51.482 in the unit tests.
+
+**A fault found during this check.** After groups 46, 49, 50 and 55 had
+been opened, a recipe opened from group 56 came up as text rows on the
+display. The display had dropped its picture past its limit of 64 while
+the game still counted it as sent. The pictures of a group's other
+recipes, new in this release, reach that limit quickly, but beta.30 and
+beta.31 could do the same after 64 different recipes. The display now
+keeps every picture a page names and the newest 320 of the rest, and the
+game counts on the newest 256. Repeated in the same order with the fix,
+the display held 67 pictures and the recipe opened as its
+[machine picture](evidence/cells-and-nei-click/after-edge-g56-game-click-machine.png). The largest
+group in the file has 17 recipes. A group past the 64 that are described
+was covered by unit tests only.
+
+**Cost.** Over the 89 ten-second intervals of the last session
+(`tick-timing.txt`) the display hook took a median 9.5 µs per client
+tick, against 9.4 µs in beta.31, at a median 24 FPS under software
+rendering. The busiest interval, opening the larger groups, averaged
+0.59 ms per tick. The 104 machine pictures drawn in that session took a
+median 2.0 ms each, one every second tick. The first took 49 ms. The log
+had no Worklist warning or error.
+
+Not tested here: a physical Edge, the Windows and macOS builds of Sync
+(the renderer ran on Linux, which needed two DejaVu oblique fonts added
+for the detail pop-up), and a Sync from before beta.32 with this mod.
+
 ### Beta.31 worn armor, December 30, 2026
 
 The same disposable GTNH 2.8.4 client as beta.30 (311 mods, Xvfb, software
