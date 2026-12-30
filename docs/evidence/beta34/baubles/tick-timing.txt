@@ -1,0 +1,221 @@
+Cost of the display link's tick with baubles worn, from the game's own
+profileDisplay lines (one line per 200 client ticks; ns/tick is the average
+time of the whole display tick, not of the bauble reading alone).
+
+Test client: GTNH 2.8.4 under Xvfb on alice, single player, creative, three
+armor pieces worn, simulated display connected, about 23 fps throughout.
+
+Builds
+  A  first build of this branch, sha256 caae2a42...: any slot that got another
+     stack object made all slots be read again.
+  B  released 0.1.0-beta.33, sha256 a5799820...: no bauble code.
+  C  build of commit ba53466, sha256 4174129a...: only the slot that changed
+     is read again; all slots every ten ticks.
+
+build  worn                                                      lines  median ns/tick  lowest  highest  median fps
+A      no baubles                                                    8          25,708  21,878   32,057        22.3   (08:54:05 to 08:55:15 UTC)
+A      1 bauble (cloaking device)                                   15          21,383  20,726   24,630        24.0   (09:03:07 to 09:05:27 UTC)
+A      4 baubles                                                    10          36,632  33,429   40,517        23.9   (09:07:33 to 09:09:03 UTC)
+A      20 baubles                                                   19          70,392  67,725   74,350        23.7   (09:09:58 to 09:12:58 UTC)
+B      20 baubles worn, released beta.33 jar (reads none)           12          16,114  12,037   22,103        23.3   (09:17:53 to 09:19:43 UTC)
+C      20 baubles                                                    9          34,713  33,184   36,588        24.3   (09:24:37 to 09:25:57 UTC)
+C      20 baubles, after the Baubles screen was opened and closed     6          39,527  32,640   46,469        22.2   (09:26:07 to 09:26:57 UTC)
+C      no baubles                                                   10           8,944   8,722    9,473        24.2   (09:28:22 to 09:29:52 UTC)
+
+Reading
+  Twenty baubles: 70,392 ns a tick before the change, 34,713 after. A client
+  tick has 50,000,000 ns, so the whole display tick with twenty baubles is
+  0.07 % of a tick.
+  With build C in one game process, twenty baubles cost about 26,000 ns a tick
+  more than none (34,713 against 8,944). Where those go was not measured. The
+  Band of Mana is sent again by Botania nearly every tick, so its slot is read
+  nearly every tick and the live line with twenty entries is written out
+  again each time.
+  The figure without baubles differs between game processes (25,708 in A,
+  8,944 in C, and 16,114 for beta.33 with no bauble code at all). I did not
+  find out why, so compare only within one build, and treat a difference
+  under about 10,000 ns between builds as not shown.
+  The first lines after joining a world are higher in every run (chunks and
+  icons arriving) and are left out of the windows above. Every line is below.
+
+All lines (UTC time of the log line)
+08:52:34 ns/tick=5619 renderNs/frame=5414 fps=29.89870918569149
+08:52:44 ns/tick=10521 renderNs/frame=3166 fps=29.895782625861596
+08:52:54 ns/tick=10126 renderNs/frame=2448 fps=29.908166538524377
+08:53:04 ns/tick=6757 renderNs/frame=2107 fps=29.99972645949417
+08:53:14 ns/tick=5350 renderNs/frame=3996 fps=29.58195159872576
+08:53:34 ns/tick=50505 renderNs/frame=372088 fps=12.735218964663664
+08:53:45 ns/tick=53322 renderNs/frame=49960 fps=12.371706477258305
+08:53:55 ns/tick=34279 renderNs/frame=47598 fps=19.97955473964294
+08:54:05 ns/tick=32057 renderNs/frame=33418 fps=20.51410689075453
+08:54:15 ns/tick=27414 renderNs/frame=26838 fps=20.219933731207117
+08:54:25 ns/tick=28012 renderNs/frame=29713 fps=20.439129007862192
+08:54:35 ns/tick=25553 renderNs/frame=27677 fps=22.863916272512736
+08:54:45 ns/tick=25863 renderNs/frame=26402 fps=23.43437103498673
+08:54:55 ns/tick=23501 renderNs/frame=26234 fps=23.482843885128126
+08:55:05 ns/tick=25282 renderNs/frame=26188 fps=21.658028615967105
+08:55:15 ns/tick=21878 renderNs/frame=26788 fps=23.702579366832374
+08:55:25 ns/tick=8662 renderNs/frame=3451 fps=27.545537255720685
+08:55:35 ns/tick=5415 renderNs/frame=4227 fps=29.999634961441824
+08:55:45 ns/tick=5765 renderNs/frame=4561 fps=29.933648995548687
+08:56:00 ns/tick=32729 renderNs/frame=195352 fps=16.215239556507075
+08:56:11 ns/tick=23007 renderNs/frame=28283 fps=22.560022991608104
+08:56:21 ns/tick=22833 renderNs/frame=25116 fps=22.61951857484414
+08:56:31 ns/tick=23684 renderNs/frame=19911 fps=23.203410861950907
+08:56:41 ns/tick=23176 renderNs/frame=19838 fps=23.632746725791307
+08:56:51 ns/tick=23002 renderNs/frame=19587 fps=23.171615910833598
+08:57:01 ns/tick=23953 renderNs/frame=19282 fps=22.78064708398467
+08:57:11 ns/tick=23728 renderNs/frame=24933 fps=21.067317560300104
+08:57:21 ns/tick=22985 renderNs/frame=7893 fps=21.84656293187896
+08:57:31 ns/tick=24329 renderNs/frame=7761 fps=21.027029766132305
+08:57:41 ns/tick=22110 renderNs/frame=9978 fps=23.379633944759597
+08:57:51 ns/tick=4491 renderNs/frame=1291 fps=30.09857030512878
+09:00:05 ns/tick=14114 renderNs/frame=13692 fps=29.904288275532835
+09:00:15 ns/tick=17358 renderNs/frame=6024 fps=29.87932529069456
+09:00:25 ns/tick=14443 renderNs/frame=3866 fps=29.075198361519252
+09:00:35 ns/tick=12612 renderNs/frame=3967 fps=29.881938403195274
+09:00:45 ns/tick=5339 renderNs/frame=4476 fps=29.759813549898322
+09:00:55 ns/tick=5007 renderNs/frame=4518 fps=29.82860311167281
+09:01:17 ns/tick=84684 renderNs/frame=769467 fps=7.552847555229425
+09:01:27 ns/tick=36703 renderNs/frame=46194 fps=21.242130558109306
+09:01:37 ns/tick=35140 renderNs/frame=35425 fps=21.130030913658825
+09:01:47 ns/tick=39748 renderNs/frame=26614 fps=22.667381532090566
+09:01:57 ns/tick=26634 renderNs/frame=26613 fps=22.923482979488355
+09:02:07 ns/tick=27656 renderNs/frame=30048 fps=23.092429214050217
+09:02:17 ns/tick=25272 renderNs/frame=26411 fps=22.740971580725628
+09:02:27 ns/tick=21952 renderNs/frame=28262 fps=21.925876050650285
+09:02:37 ns/tick=29855 renderNs/frame=23211 fps=20.36223294482326
+09:02:47 ns/tick=47781 renderNs/frame=2132 fps=18.08366787279656
+09:02:57 ns/tick=34771 renderNs/frame=13798 fps=20.041478573565673
+09:03:07 ns/tick=23891 renderNs/frame=20416 fps=22.685336339239402
+09:03:17 ns/tick=24630 renderNs/frame=20900 fps=22.621599711925978
+09:03:27 ns/tick=23352 renderNs/frame=20480 fps=22.151338082269433
+09:03:37 ns/tick=22707 renderNs/frame=20618 fps=23.50188481355903
+09:03:47 ns/tick=22707 renderNs/frame=20001 fps=23.580311652901607
+09:03:57 ns/tick=23791 renderNs/frame=19512 fps=23.707709038118697
+09:04:07 ns/tick=21511 renderNs/frame=19791 fps=23.966654424369768
+09:04:17 ns/tick=21129 renderNs/frame=19479 fps=24.621978183427192
+09:04:27 ns/tick=20818 renderNs/frame=19488 fps=24.99054641866031
+09:04:37 ns/tick=20726 renderNs/frame=19516 fps=24.684422058657976
+09:04:47 ns/tick=20942 renderNs/frame=18985 fps=24.29186982453485
+09:04:57 ns/tick=21030 renderNs/frame=18128 fps=23.978059337182252
+09:05:07 ns/tick=21182 renderNs/frame=18345 fps=23.92564442683399
+09:05:17 ns/tick=21179 renderNs/frame=18230 fps=24.073535567544614
+09:05:27 ns/tick=21383 renderNs/frame=18353 fps=24.087406711146684
+09:05:37 ns/tick=18812 renderNs/frame=5199 fps=21.706016499700606
+09:05:47 ns/tick=16561 renderNs/frame=538 fps=23.07360704691692
+09:05:57 ns/tick=15852 renderNs/frame=500 fps=23.316499918835913
+09:06:07 ns/tick=12590 renderNs/frame=48580 fps=24.064218051436995
+09:06:17 ns/tick=10625 renderNs/frame=3375 fps=26.36467821500937
+09:06:27 ns/tick=4621 renderNs/frame=2766 fps=29.999220119274327
+09:06:37 ns/tick=3574 renderNs/frame=3096 fps=29.973063118256434
+09:06:53 ns/tick=55533 renderNs/frame=198822 fps=16.509257786666574
+09:07:03 ns/tick=64528 renderNs/frame=19365 fps=24.126030424687542
+09:07:13 ns/tick=55174 renderNs/frame=19344 fps=24.129930107006334
+09:07:23 ns/tick=51793 renderNs/frame=23462 fps=23.307461011943932
+09:07:33 ns/tick=40517 renderNs/frame=19620 fps=23.52200059289014
+09:07:43 ns/tick=40009 renderNs/frame=19197 fps=23.999696742231936
+09:07:53 ns/tick=40133 renderNs/frame=18839 fps=23.863370363643796
+09:08:03 ns/tick=38201 renderNs/frame=18837 fps=23.698298338948113
+09:08:13 ns/tick=35659 renderNs/frame=18504 fps=25.15304846085155
+09:08:23 ns/tick=35007 renderNs/frame=18552 fps=24.721219557692223
+09:08:33 ns/tick=33696 renderNs/frame=19448 fps=26.001276028221852
+09:08:43 ns/tick=33429 renderNs/frame=18443 fps=25.920597911947393
+09:08:53 ns/tick=35572 renderNs/frame=16939 fps=23.518428704419254
+09:09:03 ns/tick=37606 renderNs/frame=137409 fps=21.138759522129547
+09:09:13 ns/tick=7481 renderNs/frame=1588 fps=27.85688816452415
+09:09:23 ns/tick=3749 renderNs/frame=1067 fps=29.999344673315417
+09:09:33 ns/tick=3651 renderNs/frame=1053 fps=29.959889033228333
+09:09:48 ns/tick=66677 renderNs/frame=406214 fps=17.032874649335515
+09:09:58 ns/tick=71599 renderNs/frame=18645 fps=23.122498230125515
+09:10:08 ns/tick=71686 renderNs/frame=18564 fps=22.655473521383385
+09:10:18 ns/tick=72843 renderNs/frame=18220 fps=23.302763698453532
+09:10:28 ns/tick=70978 renderNs/frame=18353 fps=23.714009330837502
+09:10:38 ns/tick=70392 renderNs/frame=18399 fps=23.823485401555526
+09:10:48 ns/tick=68084 renderNs/frame=18667 fps=21.8386616002879
+09:10:58 ns/tick=67725 renderNs/frame=18513 fps=22.23576381580129
+09:11:08 ns/tick=69390 renderNs/frame=18515 fps=23.47405553486065
+09:11:18 ns/tick=68033 renderNs/frame=18184 fps=22.93419610879086
+09:11:28 ns/tick=71405 renderNs/frame=330834 fps=23.638131970779323
+09:11:38 ns/tick=74350 renderNs/frame=152579 fps=23.702882728005363
+09:11:48 ns/tick=70650 renderNs/frame=199239 fps=23.744274997902085
+09:11:58 ns/tick=71184 renderNs/frame=28000 fps=23.78860203151361
+09:12:08 ns/tick=71049 renderNs/frame=27499 fps=24.30064196220904
+09:12:18 ns/tick=70093 renderNs/frame=27976 fps=24.247048597268886
+09:12:28 ns/tick=69462 renderNs/frame=24126 fps=24.355701936997516
+09:12:38 ns/tick=69569 renderNs/frame=18685 fps=23.948135577689765
+09:12:48 ns/tick=68526 renderNs/frame=19613 fps=23.724752390039814
+09:12:58 ns/tick=68325 renderNs/frame=18742 fps=23.793505339058754
+09:13:08 ns/tick=61308 renderNs/frame=55167 fps=18.127908093957018
+09:13:18 ns/tick=25180 renderNs/frame=5546 fps=25.451591276503805
+09:13:28 ns/tick=5329 renderNs/frame=1065 fps=29.999530861336485
+09:14:08 ns/tick=5337 renderNs/frame=1028 fps=30.0010861923257
+09:16:30 ns/tick=10573 renderNs/frame=14133 fps=29.781189525009296
+09:16:40 ns/tick=10971 renderNs/frame=5961 fps=29.89680910160586
+09:16:50 ns/tick=10737 renderNs/frame=4339 fps=29.7718682014968
+09:17:00 ns/tick=9308 renderNs/frame=4135 fps=29.903558496547888
+09:17:10 ns/tick=3473 renderNs/frame=4058 fps=29.430756031805146
+09:17:32 ns/tick=81519 renderNs/frame=384970 fps=10.435403417559918
+09:17:42 ns/tick=29881 renderNs/frame=46535 fps=18.03834897384615
+09:17:53 ns/tick=21529 renderNs/frame=41194 fps=22.143467687413825
+09:18:03 ns/tick=22103 renderNs/frame=29904 fps=22.090649684081026
+09:18:13 ns/tick=17509 renderNs/frame=26431 fps=23.07330092826125
+09:18:23 ns/tick=16120 renderNs/frame=26280 fps=22.88773649215608
+09:18:33 ns/tick=15398 renderNs/frame=26506 fps=22.91898440672097
+09:18:43 ns/tick=16109 renderNs/frame=25665 fps=23.577780231534238
+09:18:53 ns/tick=19008 renderNs/frame=26131 fps=23.242497426845805
+09:19:03 ns/tick=16214 renderNs/frame=19281 fps=23.385927791456442
+09:19:13 ns/tick=14225 renderNs/frame=17885 fps=24.541056142834712
+09:19:23 ns/tick=15225 renderNs/frame=17610 fps=24.527659402463055
+09:19:33 ns/tick=14735 renderNs/frame=17750 fps=24.52849074710407
+09:19:43 ns/tick=12037 renderNs/frame=11398 fps=24.16515294326258
+09:19:53 ns/tick=3386 renderNs/frame=2098 fps=29.954682155451515
+09:21:55 ns/tick=14628 renderNs/frame=13648 fps=29.802388806474728
+09:22:05 ns/tick=15931 renderNs/frame=5455 fps=29.9030745174999
+09:22:15 ns/tick=16168 renderNs/frame=3911 fps=29.797883709602118
+09:22:25 ns/tick=14989 renderNs/frame=3833 fps=29.93324274288029
+09:22:35 ns/tick=4670 renderNs/frame=3742 fps=29.57634776216062
+09:22:56 ns/tick=68633 renderNs/frame=413165 fps=12.72694812755519
+09:23:07 ns/tick=88336 renderNs/frame=1363388 fps=12.894935212617218
+09:23:17 ns/tick=62141 renderNs/frame=45349 fps=20.713869512261258
+09:23:27 ns/tick=57845 renderNs/frame=32635 fps=20.38592648391516
+09:23:37 ns/tick=59555 renderNs/frame=27521 fps=21.391889526067242
+09:23:47 ns/tick=53492 renderNs/frame=26785 fps=22.392391381141408
+09:23:57 ns/tick=49691 renderNs/frame=26427 fps=22.973031817813574
+09:24:07 ns/tick=50823 renderNs/frame=26296 fps=23.455737718785635
+09:24:17 ns/tick=50361 renderNs/frame=26100 fps=23.394792994435903
+09:24:27 ns/tick=48363 renderNs/frame=23856 fps=23.820186463462843
+09:24:37 ns/tick=35806 renderNs/frame=18801 fps=24.5158091838081
+09:24:47 ns/tick=36157 renderNs/frame=19174 fps=24.715391468020545
+09:24:57 ns/tick=36588 renderNs/frame=19294 fps=24.207650706967684
+09:25:07 ns/tick=35294 renderNs/frame=19289 fps=23.780373741272356
+09:25:17 ns/tick=33960 renderNs/frame=19047 fps=24.379186026138324
+09:25:27 ns/tick=33887 renderNs/frame=19031 fps=24.306983272328527
+09:25:37 ns/tick=34131 renderNs/frame=19048 fps=24.277738778661373
+09:25:47 ns/tick=33184 renderNs/frame=18823 fps=25.093518881074324
+09:25:57 ns/tick=34713 renderNs/frame=19128 fps=23.96901220890073
+09:26:07 ns/tick=46469 renderNs/frame=17502 fps=19.17387881858721
+09:26:17 ns/tick=41131 renderNs/frame=28862 fps=22.14219429667916
+09:26:27 ns/tick=39769 renderNs/frame=28919 fps=22.246773558873507
+09:26:37 ns/tick=39285 renderNs/frame=27889 fps=22.114142602333114
+09:26:47 ns/tick=32640 renderNs/frame=27493 fps=22.19261496351859
+09:26:57 ns/tick=32830 renderNs/frame=27289 fps=22.607312706054703
+09:27:07 ns/tick=19172 renderNs/frame=7380 fps=24.439698538732568
+09:27:17 ns/tick=5389 renderNs/frame=1474 fps=30.04604177321619
+09:27:27 ns/tick=5314 renderNs/frame=1466 fps=29.929184959860812
+09:27:42 ns/tick=17468 renderNs/frame=140299 fps=17.47145603651072
+09:27:52 ns/tick=15138 renderNs/frame=18996 fps=23.398552550932237
+09:28:02 ns/tick=10182 renderNs/frame=16916 fps=23.585366434994008
+09:28:12 ns/tick=10062 renderNs/frame=17279 fps=23.275101702015327
+09:28:22 ns/tick=9473 renderNs/frame=17163 fps=23.689879328734595
+09:28:32 ns/tick=8850 renderNs/frame=17015 fps=24.153014300755842
+09:28:42 ns/tick=8938 renderNs/frame=16998 fps=24.15855608883212
+09:28:52 ns/tick=9099 renderNs/frame=17614 fps=23.86720774427545
+09:29:02 ns/tick=9238 renderNs/frame=17087 fps=24.029459100640594
+09:29:12 ns/tick=8950 renderNs/frame=17119 fps=23.825819056104773
+09:29:22 ns/tick=8963 renderNs/frame=17299 fps=24.642415792682538
+09:29:32 ns/tick=8741 renderNs/frame=17213 fps=25.33411321707876
+09:29:42 ns/tick=8722 renderNs/frame=17283 fps=25.10668962221512
+09:29:52 ns/tick=8925 renderNs/frame=17110 fps=25.148583600556314
+09:30:02 ns/tick=7883 renderNs/frame=11743 fps=25.774833267219087
+09:30:12 ns/tick=3094 renderNs/frame=1347 fps=29.247879556828124

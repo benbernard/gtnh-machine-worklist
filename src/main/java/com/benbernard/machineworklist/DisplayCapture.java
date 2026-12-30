@@ -87,6 +87,7 @@ public final class DisplayCapture {
         int dimension, block, sky, combined;
         String facing, dimensionName;
         ArmorReadout.Piece[] armor;
+        BaubleReadout.Worn[] baubles;
         FluidCells.Cell cell;
 
         Live(Minecraft mc) {
@@ -95,7 +96,10 @@ public final class DisplayCapture {
             gui = mc.currentScreen != null;
             waila = joined && !gui ? target : null;
             tooltip = joined ? chain != null ? chain : last : null;
-            if (!joined) return;
+            if (!joined) {
+                BaubleReadout.watch(null);
+                return;
+            }
             cell = FluidCells.cell();
             int x = MathHelper.floor_double(player.posX);
             int z = MathHelper.floor_double(player.posZ);
@@ -116,6 +120,7 @@ public final class DisplayCapture {
                 StackGuard.failed(null, failure);
             }
             armor = StackGuard.read(null, () -> ArmorReadout.sample(player.inventory.armorInventory), null);
+            baubles = StackGuard.read(null, () -> BaubleReadout.sample(player), null);
         }
     }
 
@@ -160,7 +165,11 @@ public final class DisplayCapture {
         // It holds nothing of what was sent before, although the link never looked down from here.
         boolean again = online && active && session != linked;
         linked = session;
-        if (!online && !active && (world == null || world == Minecraft.getMinecraft().theWorld)) return;
+        if (!online && !active && (world == null || world == Minecraft.getMinecraft().theWorld)) {
+            // A display that connects later needs to know how old each worn bauble's level is.
+            if (ClientConfig.displayLink) BaubleReadout.watch(Minecraft.getMinecraft().thePlayer);
+            return;
+        }
         Minecraft mc = Minecraft.getMinecraft();
         boolean changed = world != mc.theWorld;
         if (changed) {
@@ -179,6 +188,7 @@ public final class DisplayCapture {
             visit.clear();
             DisplayIcons.reset();
             ArmorReadout.reset();
+            BaubleReadout.reset();
             RecipePicture.reset(changed);
             if (online && !changed) RecipePicture.restore();
             if (online || changed) DisplayIcons.restore(changed);

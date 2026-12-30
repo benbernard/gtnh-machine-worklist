@@ -1,0 +1,98 @@
+caae2a42bc443b3421e8d69c19e9353e86c1cbec1c4aa51292338eac3f8b45fd  ~/gtnh-b34-baubles/build/mod/build/libs/machineworklist-NO-GIT-TAG-SET.jar
+08:54:52 started with none / mixed, entered
+08:55:00 none ok
+08:55:38 closed; on disk:
+baubles one 1
+08:56:57 entered one
+08:57:03 one-login ok
+08:58:06 stopped; saved truth was 47.96% (client showed 90%); bound Baubles key to K
+caae2a42bc443b3421e8d69c19e9353e86c1cbec1c4aa51292338eac3f8b45fd  ~/gtnh-b34-baubles/build/mod/build/libs/machineworklist-NO-GIT-TAG-SET.jar
+09:02:27 started with one / mixed, entered
+09:02:34 one-after-login ok
+09:02:40 one-screen-open ok
+09:02:52 one-screen-open-10s-later ok
+09:02:57 one-closed ok
+09:05:29 one-old ok
+09:05:35 one-reopened ok
+one-after-login [{"slot": 1, "type": "ring", "key": "armor:miscutils:personalCloakingDevice-0.0@0#9fd301de", "name": "\u00a79Personal Cloaking Device\u00a77", "percent": 90, "kind": "energy", "age": 1}] gui False
+one-screen-open [{"slot": 1, "type": "ring", "key": "armor:miscutils:personalCloakingDevice-0.0@0#9fd301de", "name": "\u00a79Personal Cloaking Device\u00a77", "percent": 54, "kind": "energy"}] gui True
+one-screen-open-10s-later [{"slot": 1, "type": "ring", "key": "armor:miscutils:personalCloakingDevice-0.0@0#9fd301de", "name": "\u00a79Personal Cloaking Device\u00a77", "percent": 50, "kind": "energy"}] gui True
+one-closed [{"slot": 1, "type": "ring", "key": "armor:miscutils:personalCloakingDevice-0.0@0#9fd301de", "name": "\u00a79Personal Cloaking Device\u00a77", "percent": 49, "kind": "energy", "age": 0}] gui False
+one-old [{"slot": 1, "type": "ring", "key": "armor:miscutils:personalCloakingDevice-0.0@0#9fd301de", "name": "\u00a79Personal Cloaking Device\u00a77", "percent": 49, "kind": "energy", "age": 2}] gui False
+one-reopened [{"slot": 1, "type": "ring", "key": "armor:miscutils:personalCloakingDevice-0.0@0#9fd301de", "name": "\u00a79Personal Cloaking Device\u00a77", "percent": 0, "kind": "energy"}] gui True
+09:06:03 one-reopened-hover ok
+09:06:31 closed; on disk:
+slot  1 miscutils:personalCloakingDevice-0.0 
+baubles mixed 4
+09:07:51 entered mixed
+09:07:55 mixed ok
+09:08:50 mixed-tap ok
+09:08:58 mixed-screen-open ok
+09:09:27 closed; on disk:
+slot  0 Thaumcraft:ItemAmuletRunic 
+slot  1 miscutils:personalHealingDevice charge 870,000,000 of 1,000,000,000 EU = 87.00%
+slot  2 Botania:manaRing mana 250,000 of 500,000 = 50.00%
+slot  3 Botania:travelBelt 
+baubles twenty 20
+09:10:46 entered twenty
+09:10:51 twenty ok
+09:11:19 twenty-pinned ok
+09:11:21 twenty-calculator ok
+09:11:35 twenty-released-display ok
+09:11:48 twenty-reconnected ok
+09:13:06 twenty-screen-open ok
+09:13:29 closed twenty; on disk:
+slot  0 Thaumcraft:ItemAmuletRunic 
+slot  1 miscutils:personalHealingDevice charge 870,000,000 of 1,000,000,000 EU = 87.00%
+slot  2 Botania:manaRing mana 250,416 of 500,000 = 50.08%
+slot  3 Botania:miningRing 
+slot  4 Botania:magnetRing 
+slot  5 miscutils:personalCloakingDevice-0.0 
+slot  6 Botania:travelBelt 
+slot  7 Botania:auraRing 
+slot  8 Botania:swapRing 
+slot  9 Botania:holyCloak 
+slot 10 Botania:icePendant 
+slot 11 Botania:manaRingGreater mana 1,900,000 of 2,000,000 = 95.00%
+slot 12 Botania:lavaPendant 
+slot 13 Botania:knockbackBelt 
+slot 14 Botania:pixieRing 
+slot 15 Botania:reachRing 
+slot 16 Botania:waterRing 
+slot 17 Botania:itemFinder 
+slot 18 Botania:monocle 
+slot 19 Thaumcraft:ItemRingRunic 
+a5799820e9bd413df1eace3aad6dcde47e0d62d21b01d32c601d9d37ef928de8  ~/gtnh-b34-baubles/machineworklist-0.1.0-beta.33.jar
+09:18:47 started with twenty / mixed, entered
+09:18:54 beta33-mod-new-display ok
+09:19:57 beta.33 run closed
+4174129a41d82e1541fe49ff95cf7ac6b43a2edf292eff2856b584142eb41dc9  ~/gtnh-b34-baubles/build/mod/build/libs/machineworklist-NO-GIT-TAG-SET.jar
+09:24:14 started with twenty / mixed, entered
+09:25:55 twenty-final ok
+09:26:02 twenty-final-screen-open ok
+09:27:23 closed; on disk:
+slot  0 Thaumcraft:ItemAmuletRunic 
+slot  1 miscutils:personalHealingDevice charge 870,000,000 of 1,000,000,000 EU = 87.00%
+slot  2 Botania:manaRing mana 250,464 of 500,000 = 50.09%
+slot  3 Botania:miningRing 
+slot  4 Botania:magnetRing 
+slot  5 miscutils:personalCloakingDevice-0.0 
+slot  6 Botania:travelBelt 
+slot  7 Botania:auraRing 
+slot  8 Botania:swapRing 
+slot  9 Botania:holyCloak 
+slot 10 Botania:icePendant 
+slot 11 Botania:manaRingGreater mana 1,900,000 of 2,000,000 = 95.00%
+slot 12 Botania:lavaPendant 
+slot 13 Botania:knockbackBelt 
+slot 14 Botania:pixieRing 
+slot 15 Botania:reachRing 
+slot 16 Botania:waterRing 
+slot 17 Botania:itemFinder 
+slot 18 Botania:monocle 
+slot 19 Thaumcraft:ItemRingRunic 
+baubles none 0
+09:28:42 entered none
+09:29:58 none-final ok
+09:30:18 closed none-final
+09:30:19 released

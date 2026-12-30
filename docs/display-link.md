@@ -53,7 +53,7 @@ compact JSON after an operation and one space. The app never sends game actions.
 
 | Operation | Body and meaning |
 | --- | --- |
-| `live` | Complete state. Booleans `joined`, `gui`. While joined, `dimension`, `dimensionName`, cardinal `facing`, `block sky combined` in 0–15 and `armor`. Optional `waila` and `tooltip` subjects. Missing WAILA means no visible target. Last tooltip persists until replaced or the world changes. Coordinates were sent as `x y z` until beta.30. |
+| `live` | Complete state. Booleans `joined`, `gui`. While joined, `dimension`, `dimensionName`, cardinal `facing`, `block sky combined` in 0–15, `armor` and, from beta.34 with Baubles installed, `baubles`. Optional `waila` and `tooltip` subjects. Missing WAILA means no visible target. Last tooltip persists until replaced or the world changes. Coordinates were sent as `x y z` until beta.30. |
 | `control` | A JSON string selected by a Left Alt chord. `worklist` and `calculator` select pages. `view` flips recipes between the machine picture and text and comes from its own key (Insert by default). The calculator accepts single digits, `.`, `+`, `-`, `*`, `/`, `(`, `)`, `=`, `erase` or `clear`. No raw typing. Uses the bounded history queue in order. |
 | `history` | A one-run recipe snapshot or the JSON string `"older"`, `"newer"` or `"newest"`. Ignored by older receivers. |
 | `worklist` | Last Worklist detail opened in this world, independent of the pin. An empty object clears it. Older receivers acknowledge and ignore it. |
@@ -327,8 +327,65 @@ already skips an unchanged `live` line, so armor is sent when a percentage or
 a worn piece changes. A piece whose reading throws is sent with its icon alone
 and reported once in the log for that item. The icon of a piece is sent again
 when it is put on, because the display keeps fewer icons than the game
-remembers sending. Baubles and Adventure Backpack's back slot are
-not armor slots and are not read.
+remembers sending. Adventure Backpack's back slot is not an armor slot and is
+not read.
+
+### Worn baubles
+
+`baubles` is an array with one entry for each occupied Baubles slot, in slot
+order. It is empty with nothing worn and absent when Baubles is not installed.
+A receiver that does not know `baubles` ignores it, and a game before beta.34
+sends none: the display then shows no baubles.
+
+| Field | Meaning |
+| --- | --- |
+| `slot` | The slot's index in the Baubles inventory, from 0. Baubles Expanded has 20; up to 32 are read. |
+| `type` | The slot's type as Baubles Expanded names it, such as `ring`, `amulet` or `belt`. Absent when Baubles gives none. |
+| `key` | The name of the icon, built as for armor. |
+| `name` | The item's display name, at most 80 characters. Absent when the item cannot give one. |
+| `percent`, `kind` | As for armor, from the same reading in the same order. A bauble with nothing to run out has neither. |
+| `age` | Whole minutes since the server last sent this stack to the client. Present only with `percent`, and absent while the level is known to be current. |
+
+Baubles is found by name through `baubles.api.BaublesApi.getBaubles` and
+`baubles.api.expanded.BaubleExpandedSlots.getSlotType`, so the mod is not
+needed. Without it the lookup fails once, quietly, and nothing more is done on
+any tick. An entry point that throws is reported once and not called again.
+
+**Why a level has an age.** The server sends armor to the client whenever a
+worn stack changes. Baubles does not: `PacketSyncBauble` carries a slot at
+login and when the slot is set, and nothing carries a change made inside a
+worn stack. The GT++ Personal Healing NanoBooster, Personal Cloaking Device
+and charge packs spend their charge in `onWornTick` on the server alone, so
+the client's copy keeps the charge it had when it arrived. No other packet in
+GTNH 2.8.4 carries it, and a client-only mod cannot ask: the request that
+opens the Baubles screen is a Baubles packet, which a vanilla client would
+never send.
+
+Botania is the exception, for its own items. Whenever mana moves in or out of
+a worn mana item it sends that slot again with the same `PacketSyncBauble`, so
+the level of a Band of Mana stays current and its age stays at zero. In the
+test world that was nearly every tick.
+
+The client does learn the true level at one more moment. The Baubles
+inventory screen has an ordinary container whose slots are the client's
+bauble inventory, so the server sends every slot when the screen opens and
+each changed slot on the tick it changes, as for a chest. Each of these
+messages, like the login and slot packets, puts another stack object in the
+slot. The mod therefore notes the time whenever a slot holds another stack
+object, and sends the minutes since then as `age`. While a container with a
+slot of the bauble inventory is open, the level is current and `age` is left
+out; it counts from zero again when that screen closes. The slots are watched
+on every tick, with no item code, also while no display is connected, so a
+display that connects later gets the true age. An item that spends charge on
+both sides changes the client's copy in place: its level follows at the next
+reading and its age still counts from the server's last message.
+
+One slot's stack is read when that slot holds another stack object. All
+are read when the Baubles screen opens or closes, and otherwise every ten
+ticks. In single player the
+integrated server holds the true stacks in the same process; they are not
+read, because that would be code on the server thread or a read across
+threads, and it would not help on a remote server.
 
 ## Capture boundaries
 
