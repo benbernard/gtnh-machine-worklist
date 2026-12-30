@@ -226,7 +226,8 @@ final class DisplayLink implements Runnable {
                 if (!page.equals(sentPage)) {
                     // A page the display would refuse is replaced by an empty one, so the last group does not stay.
                     exchange(out, response, fits(page) ? page : "worklist {}");
-                    sentPage = page;
+                    // Only a line that was sent is kept for comparison, so never more than the line limit.
+                    sentPage = fits(page) ? page : null;
                 }
             }
             if (pin != null) {
