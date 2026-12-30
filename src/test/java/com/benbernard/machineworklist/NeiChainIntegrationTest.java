@@ -1687,6 +1687,12 @@ public class NeiChainIntegrationTest {
         assertEquals(5000, dust.chance);
         assertEquals("0.5", WorklistScreen.expected(2, 2500));
         assertEquals("13", WorklistScreen.expected(100, 1250));
+        // Exact halves round up, as on the display. As doubles these two land just under and read 0.4.
+        assertEquals("0.5", WorklistScreen.expected(3, 1500));
+        assertEquals("0.5", WorklistScreen.expected(1500, 3));
+        assertEquals("10", WorklistScreen.expected(995, 100));
+        assertEquals("0", WorklistScreen.expected(1, 499));
+        assertEquals("100", WorklistScreen.expected(398, 2500));
         assertEquals("25%", WorklistScreen.percent(2500));
         // A chanced fluid is counted in cells by the amount to expect. An item has no cells.
         FluidCells.choose("32000");

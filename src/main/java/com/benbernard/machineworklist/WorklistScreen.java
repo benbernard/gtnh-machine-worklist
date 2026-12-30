@@ -442,11 +442,17 @@ public class WorklistScreen extends WorklistGui {
             + " per run)";
     }
 
+    /**
+     * One decimal below ten, whole numbers above, halves away from zero. Whole-number arithmetic, as the display
+     * uses: a double lands just under some exact halves, and the two screens then showed 0.4 and 0.5.
+     */
     static String expected(long amount, int chance) {
-        double value = amount * (chance / 10000.0);
-        if (value >= 10) return Long.toString(Math.round(value));
-        String text = String.format(java.util.Locale.ROOT, "%.1f", value);
-        return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+        if (amount < 0 || amount > Long.MAX_VALUE / 10000 - 1)
+            return Long.toString(Math.round(amount * (chance / 10000.0)));
+        long parts = amount * chance;
+        if (parts >= 100_000) return Long.toString((parts + 5000) / 10000);
+        long tenths = (parts + 500) / 1000;
+        return tenths % 10 == 0 ? Long.toString(tenths / 10) : tenths / 10 + "." + tenths % 10;
     }
 
     static String percent(int chance) {

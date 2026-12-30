@@ -3,6 +3,9 @@ package com.benbernard.machineworklist;
 import java.util.Locale;
 
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
+
+import codechicken.nei.recipe.StackInfo;
 
 /**
  * The fluid cell the player carries liquids in, one size at a time. Sizes and names are GregTech 5.09.51.482's large
@@ -36,6 +39,22 @@ final class FluidCells {
             this.litres = litres;
             this.name = name;
         }
+    }
+
+    /**
+     * A fluid's stack carries its own amount, which its icon and its details show. The stack for an amount other than
+     * the bookmarked one, such as what is still missing or one run of it, must carry that amount.
+     */
+    static ItemStack sized(ItemStack stack, long amount) {
+        if (stack == null || amount <= 0 || amount > Integer.MAX_VALUE) return stack;
+        return StackGuard.read(stack, () -> {
+            FluidStack fluid = StackInfo.getFluid(stack);
+            if (fluid == null || fluid.amount == amount || StackInfo.isFluidContainer(stack)) return stack;
+            ItemStack copy = StackInfo.withAmount(stack, amount);
+            FluidStack held = copy == null ? null : StackInfo.getFluid(copy);
+            // Only a stack NEI rebuilt as the same fluid with this amount replaces the original.
+            return held != null && held.amount == amount && held.isFluidEqual(fluid) ? copy : stack;
+        }, stack);
     }
 
     static String[] choices() {

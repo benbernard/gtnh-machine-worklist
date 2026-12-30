@@ -609,12 +609,18 @@ public final class WorklistPlan {
             if (existing == null) shortages.put(key, input.copyWithAmount(missing));
             else existing.amount = Math.addExact(existing.amount, missing);
         }
+        // A fluid's icon and details show the amount its stack holds: what is missing, not the whole need.
+        for (BookmarkItem shortage : shortages.values())
+            shortage.itemStack = FluidCells.sized(shortage.itemStack, shortage.amount);
         return new ArrayList<>(shortages.values());
     }
 
     private static void recordUnresolvedInput(BookmarkItem input, long missing, Map<RecipeId, Step> steps) {
         Step step = steps.get(input.recipeId);
-        if (step != null) step.unresolvedInputs.add(input.copyWithAmount(missing));
+        if (step == null) return;
+        BookmarkItem unresolved = input.copyWithAmount(missing);
+        unresolved.itemStack = FluidCells.sized(unresolved.itemStack, missing);
+        step.unresolvedInputs.add(unresolved);
     }
 
     static boolean matchesInput(BookmarkItem requirement, BookmarkItem supply) {

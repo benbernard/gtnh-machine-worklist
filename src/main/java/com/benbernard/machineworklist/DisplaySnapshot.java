@@ -232,14 +232,10 @@ final class DisplaySnapshot {
         boolean perRun) {
         for (BookmarkItem item : materials) {
             boolean reusable = item.factor == 0 || (step != null && step.reusableInputs.contains(item));
-            rows.add(
-                row(
-                    item.itemStack,
-                    perRun ? item.factor : item.amount,
-                    liquid(item.itemStack) != null,
-                    reusable,
-                    gui,
-                    null));
+            long amount = perRun ? item.factor : item.amount;
+            // The bookmark's fluid stack holds the whole need. One run of it is described by its own stack.
+            ItemStack stack = FluidCells.sized(item.itemStack, amount);
+            rows.add(row(stack, amount, liquid(stack) != null, reusable, gui, null));
         }
     }
 
