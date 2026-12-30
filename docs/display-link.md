@@ -45,7 +45,10 @@ frame or timeout. Both sides ignore files or greetings for other major versions
 before exchanging game state. Additive fields and unknown operations may be
 ignored in v1. Lines use UTF-8, LF and at most 4 MiB including LF. The game
 never sends a longer line: an over-long group page goes as an empty one, and an
-over-long pin, history page or picture is left out and logged once. Data is
+over-long pin, history page, picture or live frame is left out and logged once.
+After an `Error` on the link thread, such as no memory for a page, the game
+stays away for 30 seconds, then twice as long each time up to five minutes
+while the same Error returns. Data is
 compact JSON after an operation and one space. The app never sends game actions.
 
 | Operation | Body and meaning |

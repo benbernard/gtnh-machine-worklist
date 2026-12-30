@@ -40,7 +40,9 @@ The link faults were reproduced outside the game, with the released
   in 4 of 12 drops at a 300 ms stall and in 9 of 12 at one second, so
   icons and pictures were not sent again. The link now counts connections.
 - An `Error` on the link thread ended the display until the game was
-  restarted. The thread now reports it once and reconnects.
+  restarted. The thread now reports it once, stays away for 30 seconds,
+  doubling to five minutes while the Error returns, and reconnects
+  (`DisplayLinkTest.anErrorFromAPageKeepsTheLinkAwayLongerEachTimeItReturns`).
 - A group page over 4 MiB was refused by the display and sent again: 65
   connections in 30 seconds. It is now replaced by an empty page.
 

@@ -14,7 +14,9 @@ Fixes from a review of the display link and of fourteen recipes compared with Gr
 - Title a recipe's history page by the product it was planned for, not by the handler's first output slot.
 - Name the unit of a fluid in the group picker, in **short** amounts and in the text view's **Need … more** line.
 - Send icons and pictures again when Minecraft Sync restarts while the game is stalled. The display could stay without icons until the world was left.
-- Keep the display link alive after an out-of-memory or stack error in one page, and never send a page longer than Sync accepts. Such a page made the link reconnect twice a second.
+- Keep the display link alive after an out-of-memory or stack error in one page. It stays away for 30 seconds, and longer each time the error returns, so a page that cannot be sent does not cost the game again and again.
+- Never send a page longer than Sync accepts. Such a page made the link reconnect twice a second.
+- Show a chanced product's expected count in a group list pinned with End, as in the followed list.
 
 ## 0.1.0-beta.32
 

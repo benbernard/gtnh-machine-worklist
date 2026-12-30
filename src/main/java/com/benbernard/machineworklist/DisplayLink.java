@@ -96,6 +96,11 @@ final class DisplayLink implements Runnable {
     private volatile int session;
     /** The display closes a connection on a longer line, so sending one would only repeat the reconnect. */
     static final int LINE_LIMIT = 4 * 1024 * 1024;
+    /**
+     * Milliseconds to stay away after an Error, doubling to five minutes while it repeats. The page that caused
+     * it is still the one to show, and running out of memory three times a second would stall the game.
+     */
+    static volatile int errorRest = 30_000;
 
     DisplayLink(Path endpoint, BooleanSupplier enabled) {
         this.endpoint = endpoint;
@@ -132,7 +137,9 @@ final class DisplayLink implements Runnable {
     @Override
     public void run() {
         int delay = 250;
+        int rest = 0;
         while (!closed) {
+            boolean failed = false;
             try {
                 if (enabled.getAsBoolean() && Files.isRegularFile(endpoint)) {
                     String[] parts = new String(Files.readAllBytes(endpoint), StandardCharsets.UTF_8).trim()
@@ -163,6 +170,8 @@ final class DisplayLink implements Runnable {
                 // An Error, such as no memory for one very large page. Without this the thread ended and the
                 // display stayed dark until the game was restarted.
                 StackGuard.failedOnce("display link", broken);
+                failed = true;
+                rest = Math.min(300_000, rest == 0 ? errorRest : rest * 2);
             } finally {
                 connected = false;
                 live.set(null);
@@ -171,8 +180,10 @@ final class DisplayLink implements Runnable {
                 pictures.clear();
                 pendingIcon.set(null);
             }
+            // A pass that ended any other way shows the Error is over.
+            if (!failed) rest = 0;
             try {
-                Thread.sleep(delay);
+                Thread.sleep(Math.max(delay, rest));
             } catch (InterruptedException stop) {
                 return;
             }
@@ -199,7 +210,8 @@ final class DisplayLink implements Runnable {
             }
             String json = next == null ? null : gson.toJson(next.live);
             if (json != null && !json.equals(previous)) {
-                exchange(out, response, "live " + json);
+                // Only a hovered chain of thousands of items could be this long. The display keeps the last frame.
+                if (fits("live " + json)) exchange(out, response, "live " + json);
                 previous = json;
                 heartbeat = System.nanoTime();
             }

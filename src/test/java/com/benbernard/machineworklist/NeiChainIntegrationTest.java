@@ -1732,6 +1732,12 @@ public class NeiChainIntegrationTest {
         DisplaySnapshot list = DisplaySnapshot
             .worklist("Machines", Collections.singletonList(step), null, plan.missingMaterials, false, null);
         assertEquals(10000, list.operations.get(0).outputs.get(1).chance);
+        // A list pinned with End has no recipe pages to copy from, and reads the handler itself.
+        list.chances(Collections.singletonList(step));
+        assertEquals(10000, list.operations.get(0).outputs.get(0).chance);
+        assertEquals(2500, list.operations.get(0).outputs.get(1).chance);
+        list = DisplaySnapshot
+            .worklist("Machines", Collections.singletonList(step), null, plan.missingMaterials, false, null);
         list.detail(Collections.singletonList(step), null, unused -> "", null);
         assertEquals(10000, list.operations.get(0).outputs.get(0).chance);
         assertEquals(2500, list.operations.get(0).outputs.get(1).chance);

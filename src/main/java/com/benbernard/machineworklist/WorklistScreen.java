@@ -119,13 +119,15 @@ public class WorklistScreen extends WorklistGui {
     }
 
     DisplaySnapshot displaySnapshot(boolean missingOnly) {
-        return DisplaySnapshot.worklist(
+        DisplaySnapshot page = DisplaySnapshot.worklist(
             (tab == 0 ? "Machines" : tab == 1 ? "Crafting" : "All") + (readyOnly ? " · Ready only" : ""),
             steps,
             selected,
             plan.missingMaterials,
             showMissing || missingOnly,
             rootContainer());
+        page.chances(steps);
+        return page;
     }
 
     // refresh replaces the step when stock changes. Leaving detail by any key or button sends the queue.

@@ -295,14 +295,33 @@ final class DisplaySnapshot {
             if (extra.each() > 0) row.each = extra.each();
             outputs.add(row);
         }
-        Map<String, Yield> yields = StackGuard.read(null, () -> yields(ref), java.util.Collections.emptyMap());
-        for (Row total : outputs) {
+        chance(outputs, StackGuard.read(null, () -> yields(ref), java.util.Collections.emptyMap()));
+        return ref;
+    }
+
+    private static void chance(List<Row> rows, Map<String, Yield> yields) {
+        for (Row total : rows) {
             Yield found = yields.get(total.key);
             if (found == null) continue;
             total.chance = found.chance();
             if (found.each() > 0) total.each = found.each();
         }
-        return ref;
+    }
+
+    /**
+     * Chances for a list that is pinned as it stands. The followed list gets them from its recipes' own pages in
+     * {@link #detail}; a pin has none to copy from.
+     */
+    void chances(List<WorklistPlan.Step> steps) {
+        for (int i = 0; i < operations.size() && i < steps.size() && i < DETAILED; i++) {
+            WorklistPlan.Step step = steps.get(i);
+            List<Row> listed = operations.get(i).outputs;
+            if (step.recipeAvailable) StackGuard.read(null, () -> {
+                RecipeHandlerRef ref = RecipeHandlerRef.of(step.id);
+                if (ref != null) chance(listed, yields(ref));
+                return null;
+            }, null);
+        }
     }
 
     Long groupVisit;
