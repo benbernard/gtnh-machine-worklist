@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.1.0-beta.36
+## 0.1.0-beta.37
 
 - A companion display button captures Minecraft’s game view, saves it in the normal screenshots folder, and lets Minecraft Sync put the image on the clipboard.
+- Preserve the display link’s original heartbeat cadence. The beta.36 candidate was withdrawn after a tagged check caught a heartbeat arriving ahead of a Worklist update.
 
 ## 0.1.0-beta.35
 
