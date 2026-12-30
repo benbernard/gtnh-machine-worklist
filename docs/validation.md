@@ -2,6 +2,39 @@
 
 ## Second display
 
+### Beta.34, December 30, 2026
+
+Eight ideas from the beta.33 review, built on four branches and merged. Each
+part has unit tests and captures from the disposable GTNH 2.8.4 client used
+since beta.30 (311 mods, Xvfb, software OpenGL), with the display renderer
+on a simulated 2560×720 screen. No physical Edge was used and nothing ran
+on a player's computer. The merged build passes 171 tests; the display
+suite passes with the Linux fonts and with fonts 15% narrower, which stand
+in for Windows and macOS.
+
+| Part | Evidence | What was shown |
+| --- | --- | --- |
+| Litres in the game, requirements and by-products as text, whole long words, one icon per fluid | [`evidence/beta34/texts`](evidence/beta34/texts/README.md) | Before and after in game and display for groups 80 and 83: the picker, the queue, the Blast Furnace and Cutting Machine in both text views, the narrow pin. Group 80 sends 8 fluid icons where it sent 21. |
+| Worn baubles with the age of each level | [`evidence/beta34/baubles`](evidence/beta34/baubles/README.md) | None, one, several and twenty baubles beside the armor, wide and upright. A Personal Cloaking Device read 49% `2 min ago` while it was empty, and 0% once the Baubles inventory was opened. |
+| Large groups | [`evidence/beta34/perf`](evidence/beta34/perf/README.md), [`timings.md`](evidence/beta34/perf/timings.md) | Beta.33 against this release, same script and world: display work in a tick when stock changes 16.8 ms to 2.1 ms (p95, 64 recipes); longest tick of the page build 40.6 ms to 7.1 ms; a page that did not change is not sent. In the running game 37 of 37 reused pages equalled a full rebuild. |
+| The chosen recipe after a Sync restart, exact stacks, the list position | [`evidence/beta34/display`](evidence/beta34/display/README.md) | The display before and after a restart of Sync, the calculator at 128 items, and a long group scrolled, opened and returned to. |
+| All parts together | [`evidence/beta34/merged`](evidence/beta34/merged) | The merged jar and display code in one session: baubles and armor above a group with fluids, a recipe in both text views, the display after a Sync restart. |
+
+Known and left as they are:
+
+- Nothing was measured on a real GPU. The icon budget (1 ms a frame, eight
+  icons at most) and the picture pause are reasoned, not measured there.
+  Icon and picture times in `timings.md` are software OpenGL.
+- The game's own recalculation of a 64-recipe group, about 16 ms every tenth
+  tick while stock changes, is plan code and was not part of this work. It
+  is now the larger cost.
+- A worn bauble's level cannot be kept current by a client-only mod. It is
+  marked with its age instead. Not run: a remote server, the original
+  Baubles without Expanded, an RF bauble.
+- Requirement lines other than heat and cleanroom were tested with a
+  stand-in, not with a real recipe.
+- A changed page is still sent whole.
+
 ### Beta.33 hardening pass, December 30, 2026
 
 Four reviewers went through beta.32 and the Sync display code live with it:
