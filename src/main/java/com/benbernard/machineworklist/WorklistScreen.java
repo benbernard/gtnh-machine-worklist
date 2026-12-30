@@ -119,13 +119,18 @@ public class WorklistScreen extends WorklistGui {
     }
 
     DisplaySnapshot displaySnapshot(boolean missingOnly) {
+        return displaySnapshot(missingOnly, null);
+    }
+
+    private DisplaySnapshot displaySnapshot(boolean missingOnly, DisplaySnapshot.Parts kept) {
         DisplaySnapshot page = DisplaySnapshot.worklist(
             (tab == 0 ? "Machines" : tab == 1 ? "Crafting" : "All") + (readyOnly ? " · Ready only" : ""),
             steps,
             selected,
             plan.missingMaterials,
             showMissing || missingOnly,
-            rootContainer());
+            rootContainer(),
+            kept);
         page.chances(steps);
         return page;
     }
@@ -138,18 +143,43 @@ public class WorklistScreen extends WorklistGui {
     // Recipes the player chose here, by click, Enter or an upstream row. A restored position is not a choice.
     private int choices;
     private List<WorklistPlan.Step> displayedGroup;
+    // What the pages of this view asked NEI. A stock change keeps it. Another recipe or the list asks again.
+    private DisplaySnapshot.Parts parts = new DisplaySnapshot.Parts();
+    // The page being put together, one part each tick, and the stack copies it has asked for so far.
+    private DisplaySnapshot building;
+    private DisplayIcons.Capture capture;
+    private long buildNanos, buildWorst;
+    private int buildTicks;
+    /**
+     * Nanoseconds of one tick that describing a page's recipes may take. What is left waits for the next tick, so
+     * a group of dozens of recipes does not hold one tick for the whole page.
+     */
+    static long slice = 3_000_000;
+    private static final boolean PROFILE = Boolean.getBoolean("machineworklist.profileDisplay");
+    /**
+     * Test switch, read when a page is finished so that a test can turn it on in a running game: builds the
+     * page a second time from nothing and logs whether the two are equal.
+     */
+    private static final String CHECK = "machineworklist.checkDisplayPage";
 
+    /** A finished page for the display, or null: nothing new, or the new page needs more ticks. */
     DisplaySnapshot newSelection(DisplayLink link) {
-        if (error != null) return null;
+        if (error != null) {
+            capture = null;
+            building = null;
+            return null;
+        }
         if (selected == null) {
             boolean left = displayed != null;
             displayed = null;
-            if (!left && displayedGroup == allSteps) return null;
+            if (!left && displayedGroup == allSteps) return advance();
+            begin(!left && displayedGroup != null);
             displayedGroup = allSteps;
-            return DisplayIcons.capture(this);
+            return advance();
         }
-        if (selected == displayed) return null;
+        if (selected == displayed) return advance();
         displayedGroup = allSteps;
+        boolean same = displayed != null && StackGuard.read(null, () -> selected.id.equals(displayed.id), false);
         if (displayed == null || !StackGuard.read(null, () -> selected.id.equals(displayed.id), true)) {
             try {
                 link.history(DisplaySnapshot.history(selected, rootContainer()));
@@ -159,24 +189,106 @@ public class WorklistScreen extends WorklistGui {
             }
         }
         displayed = selected;
-        return DisplayIcons.capture(this);
+        begin(same);
+        return advance();
     }
 
+    /** Starts a page over. Only a recalculation of the view already shown keeps what NEI answered for it. */
+    private void begin(boolean stockOnly) {
+        if (!stockOnly) parts = new DisplaySnapshot.Parts();
+        capture = new DisplayIcons.Capture();
+        building = null;
+        buildNanos = buildWorst = buildTicks = 0;
+    }
+
+    /** One tick's part of the page under way. Returns the page once its last recipe is described. */
+    private DisplaySnapshot advance() {
+        if (capture == null) return null;
+        long began = System.nanoTime();
+        try {
+            DisplaySnapshot page = DisplayIcons.capture(capture, () -> part(began + slice));
+            long spent = System.nanoTime() - began;
+            buildNanos += spent;
+            buildWorst = Math.max(buildWorst, spent);
+            buildTicks++;
+            if (page == null) return null;
+            parts.finished();
+            if (PROFILE) System.out.println(
+                "[Worklist page parts] ticks=" + buildTicks
+                    + " ns="
+                    + buildNanos
+                    + " worstNs="
+                    + buildWorst
+                    + " tooltipsKept="
+                    + parts.lastKept
+                    + " tooltipsAsked="
+                    + parts.lastAsked);
+            if (Boolean.getBoolean(CHECK)) check(page);
+            capture = null;
+            building = null;
+            return page;
+        } catch (Throwable unsupportedProvider) {
+            StackGuard.failed(null, unsupportedProvider);
+            // An optional NEI tooltip or recipe provider must not break the game tick.
+            capture = null;
+            building = null;
+            return null;
+        }
+    }
+
+    private void check(DisplaySnapshot page) {
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        String built = gson.toJson(page), whole = gson.toJson(selectionSnapshot());
+        int at = 0;
+        while (at < built.length() && at < whole.length() && built.charAt(at) == whole.charAt(at)) at++;
+        System.out.println(
+            "[Worklist page check] same=" + built.equals(whole)
+                + " bytes="
+                + built.length()
+                + " tooltipsKept="
+                + parts.lastKept
+                + " tooltipsAsked="
+                + parts.lastAsked
+                + (built.equals(whole) ? ""
+                    : " differs at " + at
+                        + ": "
+                        + built.substring(Math.max(0, at - 120), Math.min(built.length(), at + 80))
+                        + " <> "
+                        + whole.substring(Math.max(0, at - 120), Math.min(whole.length(), at + 80))));
+    }
+
+    private DisplaySnapshot part(long until) {
+        if (building == null) building = page(parts, true);
+        return building.work(until) ? building : null;
+    }
+
+    /** The whole page in one go, asking NEI everything again: what the parts of a page must add up to. */
     DisplaySnapshot selectionSnapshot() {
+        return page(null, false);
+    }
+
+    /**
+     * The page for the display. {@code later} leaves the group's entries, the shortages and each listed recipe
+     * as jobs for {@link DisplaySnapshot#work}, in the order they are otherwise done here.
+     */
+    private DisplaySnapshot page(DisplaySnapshot.Parts kept, boolean later) {
         String title = plan.groupId == -1 ? "Example: 8 crafting tables" : "NEI group " + plan.groupId;
-        DisplaySnapshot page = selected == null
-            ? DisplaySnapshot.worklist(title, allSteps, null, plan.missingMaterials, false, rootContainer())
-            : displaySnapshot(false);
+        List<WorklistPlan.Step> all = allSteps;
+        WorklistPlan.Step chosen = selected;
+        DisplaySnapshot page = chosen != null ? displaySnapshot(false, kept)
+            : later ? DisplaySnapshot.listLater(title, all, plan.missingMaterials, rootContainer(), kept)
+                : DisplaySnapshot.worklist(title, all, null, plan.missingMaterials, false, rootContainer(), kept);
         page.groupVisit = groupVisit;
         page.groupTitle = title;
         page.selection = choices;
-        if (selected == null) {
-            page.detail(allSteps, null, this::dependencyLabel, rootContainer());
-            return page;
+        if (chosen != null) {
+            if (later) page.includePlanLater(chosen, all, plan.missingMaterials, rootContainer());
+            else page.includePlan(chosen, all, plan.missingMaterials, rootContainer());
         }
-        page.includePlan(selected, allSteps, plan.missingMaterials, rootContainer());
-        page.detail(allSteps, selected, this::dependencyLabel, rootContainer());
-        for (var id : selected.dependencies) page.upstream.add(dependencyLabel(id));
+        if (later) page.detailLater(all, chosen, this::dependencyLabel, rootContainer());
+        else page.detail(all, chosen, this::dependencyLabel, rootContainer());
+        if (chosen == null) return page;
+        for (var id : chosen.dependencies) page.upstream.add(dependencyLabel(id));
         if (crafting != null) {
             page.batches = crafting.batches;
             page.blockers = new ArrayList<>(crafting.reasons);

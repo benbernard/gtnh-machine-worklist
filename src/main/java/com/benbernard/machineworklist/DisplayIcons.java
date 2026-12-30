@@ -43,25 +43,51 @@ final class DisplayIcons {
         later.clear();
     }
 
-    static DisplaySnapshot capture(WorklistScreen screen) {
-        capturing = new LinkedHashMap<>();
-        listing = new java.util.HashSet<>();
+    /** The stack copies and pictures one page has asked for while it is put together, which can take ticks. */
+    static final class Capture {
+
+        private final Map<String, ItemStack> stacks = new LinkedHashMap<>();
+        private final Set<String> listed = new java.util.HashSet<>();
+        private final java.util.List<RecipePicture> pictures = new java.util.ArrayList<>();
+    }
+
+    /**
+     * Runs one part of a page's capture; null from {@code part} means more parts follow. The copies of a
+     * finished page replace the last page's, for a replay after a reconnect. Until then the last page's stay.
+     */
+    static DisplaySnapshot capture(Capture page, java.util.function.Supplier<DisplaySnapshot> part) {
+        capturing = page.stacks;
+        listing = page.listed;
         boolean kept = false;
-        RecipePicture.begin();
+        RecipePicture.begin(page.pictures);
         try {
-            DisplaySnapshot page = screen.selectionSnapshot();
-            selection = capturing;
-            listed = listing;
-            kept = true;
-            return page;
-        } catch (Throwable unsupportedProvider) {
-            StackGuard.failed(null, unsupportedProvider);
-            // An optional NEI tooltip or recipe provider must not break the game tick.
-            return null;
+            DisplaySnapshot finished = part.get();
+            if (finished != null) {
+                giveWay(page.stacks.keySet());
+                selection = page.stacks;
+                listed = page.listed;
+                kept = true;
+            }
+            return finished;
         } finally {
             capturing = null;
             listing = null;
             RecipePicture.end(kept);
+        }
+    }
+
+    /**
+     * Another page is on show. Icons still waiting for the last page that this one does not use go behind every
+     * icon of this page, those of its listed recipes too, instead of holding them up for many seconds.
+     */
+    private static void giveWay(Set<String> wanted) {
+        java.util.List<String> stale = new java.util.ArrayList<>();
+        for (String key : selection.keySet())
+            if (!wanted.contains(key) && (pending.containsKey(key) || later.containsKey(key))) stale.add(key);
+        for (String key : stale) {
+            ItemStack first = pending.remove(key), second = later.remove(key);
+            // A full line drops it. The page that wanted it asks again if it is shown again.
+            if (later.size() < 512) later.put(key, first == null ? second : first);
         }
     }
 

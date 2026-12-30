@@ -42,6 +42,98 @@ final class DisplaySnapshot {
         this.title = title;
     }
 
+    /**
+     * What the pages of one open group asked NEI and the handlers: item tooltips and each recipe's own facts. A
+     * stock change alters amounts and never these, so the next page of the same view takes them from here and is
+     * the page a full rebuild gives. Client thread only. It holds what the last finished page and the one being
+     * built used, and nothing older.
+     */
+    static final class Parts {
+
+        private Map<Asked, Detail> details = new java.util.HashMap<>(), earlier = java.util.Collections.emptyMap();
+        private final Map<Object, Known> recipes = new java.util.HashMap<>();
+        /** Tooltips taken from the last page and tooltips asked for: for the page under way, then the last one. */
+        private int kept, asked;
+        int lastKept, lastAsked;
+
+        /** A page is finished: what it did not use is dropped. */
+        void finished() {
+            earlier = details;
+            details = new java.util.HashMap<>();
+            lastKept = kept;
+            lastAsked = asked;
+            kept = asked = 0;
+        }
+
+        private Detail detail(Asked question, java.util.function.Supplier<Detail> answer) {
+            Detail found = details.get(question);
+            if (found != null) {
+                kept++;
+                return found;
+            }
+            found = earlier.get(question);
+            if (found == null) {
+                found = answer.get();
+                asked++;
+            } else kept++;
+            details.put(question, found);
+            return found;
+        }
+
+        private Known recipe(WorklistPlan.Step step) {
+            // A group has a fixed set of recipes, so this holds one entry for each at most.
+            return recipes.computeIfAbsent(step.id, unseen -> new Known());
+        }
+    }
+
+    /**
+     * A tooltip can depend on the stack's count, which NEI writes out for a large one, and on the handler page
+     * when the group was opened from NEI. The same question always has the same answer.
+     */
+    private static final class Asked {
+
+        private final String key;
+        private final int count, index;
+        private final Object handler;
+
+        Asked(String key, ItemStack stack, RecipeHandlerRef ref) {
+            this.key = key;
+            count = stack.stackSize;
+            handler = ref == null ? null : ref.handler;
+            index = ref == null ? -1 : ref.recipeIndex;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Asked that && key.equals(that.key)
+                && count == that.count
+                && handler == that.handler
+                && index == that.index;
+        }
+
+        @Override
+        public int hashCode() {
+            return key.hashCode() * 31 + count;
+        }
+    }
+
+    /** One recipe's facts that no stock changes: its identifier, power line, chances and untracked products. */
+    private static final class Known {
+
+        private String id, power;
+        private boolean rated;
+        private List<Coproduct> extras;
+        private int planned;
+        private Map<String, Yield> yields;
+    }
+
+    /** Set on a page, and found by its recipes through {@code owner}. Null asks everything again. */
+    private transient Parts parts;
+
+    private Parts parts() {
+        return owner == null ? parts : owner.parts;
+    }
+
     static final class Detail {
 
         final String name;
@@ -223,7 +315,11 @@ final class DisplaySnapshot {
         String key = key(stack);
         Map<String, Detail> known = owner == null ? items : owner.items;
         if (!known.containsKey(key)) {
-            known.put(key, detail(stack, gui, ref));
+            Parts kept = parts();
+            known.put(
+                key,
+                kept == null ? detail(stack, gui, ref)
+                    : kept.detail(new Asked(key, stack, ref), () -> detail(stack, gui, ref)));
             DisplayIcons.request(key, stack);
         }
         Row row = new Row(key, amount, fluid, reusable);
@@ -250,9 +346,15 @@ final class DisplaySnapshot {
 
     static DisplaySnapshot worklist(String tab, List<WorklistPlan.Step> steps, WorklistPlan.Step selected,
         List<BookmarkItem> shortages, boolean missingOnly, GuiContainer gui) {
+        return worklist(tab, steps, selected, shortages, missingOnly, gui, null);
+    }
+
+    static DisplaySnapshot worklist(String tab, List<WorklistPlan.Step> steps, WorklistPlan.Step selected,
+        List<BookmarkItem> shortages, boolean missingOnly, GuiContainer gui, Parts parts) {
         DisplaySnapshot page = new DisplaySnapshot(
             selected != null ? "recipe" : missingOnly ? "missing" : "queue",
             selected != null ? selected.machine : missingOnly ? "Overall missing inputs" : tab);
+        page.parts = parts;
         page.tab = tab;
         if (selected != null) {
             RecipeHandlerRef ref = page.fill(selected, gui);
@@ -268,6 +370,54 @@ final class DisplaySnapshot {
         return page;
     }
 
+    /** What is left to do on a page that is put together over several ticks, in the order a whole build works. */
+    private transient java.util.ArrayDeque<Runnable> todo;
+
+    private void later(Runnable job) {
+        if (todo == null) todo = new java.util.ArrayDeque<>();
+        todo.add(job);
+    }
+
+    /**
+     * Does what is left of the page: one job at the least, then more until {@link System#nanoTime} passes
+     * {@code until}. True once nothing is left. The page is not for sending before that.
+     */
+    boolean work(long until) {
+        for (boolean first = true; todo != null && !todo.isEmpty(); first = false) {
+            if (!first && System.nanoTime() - until >= 0) return false;
+            todo.poll()
+                .run();
+        }
+        return true;
+    }
+
+    /**
+     * The group list of {@link #worklist}, with each entry and the shortages left as jobs for {@link #work}: a
+     * group of dozens of recipes asks NEI about hundreds of items, too many for one tick.
+     */
+    static DisplaySnapshot listLater(String tab, List<WorklistPlan.Step> steps, List<BookmarkItem> shortages,
+        GuiContainer gui, Parts parts) {
+        DisplaySnapshot page = new DisplaySnapshot("queue", tab);
+        page.parts = parts;
+        page.tab = tab;
+        for (WorklistPlan.Step step : steps) page.later(() -> {
+            List<Row> outputs = new ArrayList<>();
+            page.materials(outputs, step.outputs, null, gui);
+            page.operations.add(new Operation(step, outputs));
+        });
+        page.materialsLater(page.missing, shortages, gui);
+        return page;
+    }
+
+    private void materialsLater(List<Row> rows, List<BookmarkItem> materials, GuiContainer gui) {
+        // The plan clears its list of shortages when it recalculates. This page is of the plan as it is now.
+        List<BookmarkItem> all = new ArrayList<>(materials);
+        for (int i = 0; i < all.size(); i += 8) {
+            List<BookmarkItem> some = all.subList(i, Math.min(all.size(), i + 8));
+            later(() -> materials(rows, some, null, gui));
+        }
+    }
+
     /** One step's totals for its remaining runs, with its notes and power line. Returns its handler page. */
     private RecipeHandlerRef fill(WorklistPlan.Step step, GuiContainer gui) {
         ready = step.readyRuns;
@@ -280,8 +430,27 @@ final class DisplaySnapshot {
         RecipeHandlerRef ref = step.recipeAvailable ? StackGuard.read(null, () -> RecipeHandlerRef.of(step.id), null)
             : null;
         if (ref == null) return null;
-        machine(ref);
-        for (Coproduct extra : StackGuard.read(null, () -> coproducts(ref, step.outputs), new ArrayList<Coproduct>())) {
+        Parts kept = parts();
+        Known known = kept == null ? null : kept.recipe(step);
+        if (known != null && known.rated) {
+            power = known.power;
+            if (power != null) lines.add(power);
+        } else {
+            machine(ref);
+            if (known != null) {
+                known.power = power;
+                known.rated = true;
+            }
+        }
+        List<Coproduct> extras = known != null && known.planned == step.outputs.size() ? known.extras : null;
+        if (extras == null) {
+            extras = StackGuard.read(null, () -> coproducts(ref, step.outputs), new ArrayList<Coproduct>());
+            if (known != null) {
+                known.extras = extras;
+                known.planned = step.outputs.size();
+            }
+        }
+        for (Coproduct extra : extras) {
             long total = extra.amount * step.runs;
             // The handler's fluid stack holds one run. The icon beside a total carries the total.
             Row row = row(
@@ -295,7 +464,12 @@ final class DisplaySnapshot {
             if (extra.each() > 0) row.each = extra.each();
             outputs.add(row);
         }
-        chance(outputs, StackGuard.read(null, () -> yields(ref), java.util.Collections.emptyMap()));
+        Map<String, Yield> yields = known == null ? null : known.yields;
+        if (yields == null) {
+            yields = StackGuard.read(null, () -> yields(ref), java.util.Collections.emptyMap());
+            if (known != null) known.yields = yields;
+        }
+        chance(outputs, yields);
         return ref;
     }
 
@@ -347,25 +521,46 @@ final class DisplaySnapshot {
      */
     void detail(List<WorklistPlan.Step> steps, WorklistPlan.Step selected,
         java.util.function.Function<codechicken.nei.recipe.Recipe.RecipeId, String> label, GuiContainer gui) {
-        for (int i = 0; i < operations.size() && i < steps.size() && i < DETAILED; i++) {
-            WorklistPlan.Step step = steps.get(i);
-            Operation operation = operations.get(i);
-            // The other recipes' icons wait behind those the page itself shows.
-            DisplayIcons.background = step != selected;
-            // One recipe that cannot describe itself stays a plain entry. The others still open.
-            try {
-                operation.recipe = describe(step, selected, label, gui, operation);
-            } finally {
-                DisplayIcons.background = false;
-            }
-            // The list row is the same product as on the recipe's own page, so it carries the same chance.
-            if (operation.recipe != null) for (Row listed : operation.outputs)
-                for (Row total : operation.recipe.outputs) if (total.key.equals(listed.key)) {
-                    listed.chance = total.chance;
-                    listed.each = total.each;
-                }
+        for (int i = 0; i < operations.size() && i < steps.size() && i < DETAILED; i++)
+            detail(i, steps, selected, label, gui);
+        if (selected != null) recipeId = StackGuard.read(null, () -> id(selected, parts), null);
+    }
+
+    /** The same as jobs for {@link #work}, one for each recipe, behind the jobs that list the recipes. */
+    void detailLater(List<WorklistPlan.Step> steps, WorklistPlan.Step selected,
+        java.util.function.Function<codechicken.nei.recipe.Recipe.RecipeId, String> label, GuiContainer gui) {
+        for (int i = 0; i < steps.size() && i < DETAILED; i++) {
+            int index = i;
+            later(() -> { if (index < operations.size()) detail(index, steps, selected, label, gui); });
         }
-        if (selected != null) recipeId = StackGuard.read(null, () -> id(selected), null);
+        if (selected != null) later(() -> recipeId = StackGuard.read(null, () -> id(selected, parts), null));
+    }
+
+    private void detail(int i, List<WorklistPlan.Step> steps, WorklistPlan.Step selected,
+        java.util.function.Function<codechicken.nei.recipe.Recipe.RecipeId, String> label, GuiContainer gui) {
+        WorklistPlan.Step step = steps.get(i);
+        Operation operation = operations.get(i);
+        // The other recipes' icons wait behind those the page itself shows.
+        DisplayIcons.background = step != selected;
+        // One recipe that cannot describe itself stays a plain entry. The others still open.
+        try {
+            operation.recipe = describe(step, selected, label, gui, operation);
+        } finally {
+            DisplayIcons.background = false;
+        }
+        // The list row is the same product as on the recipe's own page, so it carries the same chance.
+        if (operation.recipe != null) for (Row listed : operation.outputs)
+            for (Row total : operation.recipe.outputs) if (total.key.equals(listed.key)) {
+                listed.chance = total.chance;
+                listed.each = total.each;
+            }
+    }
+
+    private static String id(WorklistPlan.Step step, Parts kept) {
+        if (kept == null) return id(step);
+        Known known = kept.recipe(step);
+        if (known.id == null) known.id = id(step);
+        return known.id;
     }
 
     private DisplaySnapshot describe(WorklistPlan.Step step, WorklistPlan.Step selected,
@@ -384,7 +579,7 @@ final class DisplaySnapshot {
             if (step == selected) recipe.picture = picture;
             else if (recipe.ref != null && (recipe.picture = RecipePicture.ready(recipe.ref)) != null)
                 recipe.slots(recipe.ref, gui, new ArrayList<>(), new ArrayList<>());
-            operation.id = id(step);
+            operation.id = id(step, parts);
             return recipe;
         }, null);
     }
@@ -419,6 +614,7 @@ final class DisplaySnapshot {
         copy.subject = subject;
         copy.owner = owner;
         copy.ref = ref;
+        copy.parts = parts;
         return copy;
     }
 
@@ -520,6 +716,21 @@ final class DisplaySnapshot {
             operations.add(new Operation(operation, results));
         }
         materials(overall, shortages, null, gui);
+    }
+
+    /** The same, with the group's entries and shortages left as jobs for {@link #work}. */
+    void includePlanLater(WorklistPlan.Step step, List<WorklistPlan.Step> steps, List<BookmarkItem> shortages,
+        GuiContainer gui) {
+        available = step.recipeAvailable;
+        crafting = step.crafting;
+        upstream = new ArrayList<>();
+        overall = new ArrayList<>();
+        for (WorklistPlan.Step operation : steps) later(() -> {
+            List<Row> results = new ArrayList<>();
+            materials(results, operation.outputs, null, gui);
+            operations.add(new Operation(operation, results));
+        });
+        materialsLater(overall, shortages, gui);
     }
 
     private void machine(RecipeHandlerRef ref) {

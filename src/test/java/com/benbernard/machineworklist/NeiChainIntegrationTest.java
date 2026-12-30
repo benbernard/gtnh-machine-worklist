@@ -53,6 +53,9 @@ public class NeiChainIntegrationTest {
             "displayTotalsRespectOutputChances",
             "displayDescribesEveryGroupRecipeAndFollowsTheGamesChoice",
             "iconsOfListedRecipesWaitBehindThePagesOwnAndAFullQueueSaysSo",
+            "iconsOfTheLastPageGoBehindThoseOfThePageOnShow",
+            "displayPageAfterAStockChangeKeepsNeiAnswersAndEqualsAFreshPage",
+            "displayPageOfALargeGroupIsPutTogetherOverSeveralTicks",
             "armorReadsChargeFuelAndWearAsPercentages",
             "armorBrokenPieceIsItsIconAlone",
             "armorIconNameIgnoresChargeAndWearButFollowsTheLook",
@@ -195,6 +198,8 @@ public class NeiChainIntegrationTest {
 
     public static void executeFixture(String fixtureName) throws Exception {
         Bootstrap.func_151354_b();
+        // A page is finished in the call that starts it, unless a fixture asks for parts.
+        WorklistScreen.slice = 60_000_000_000L;
         NeiChainIntegrationTest fixture = new NeiChainIntegrationTest(fixtureName);
         NeiChainIntegrationTest.class.getMethod(fixtureName)
             .invoke(fixture);
@@ -1829,6 +1834,362 @@ public class NeiChainIntegrationTest {
             ((java.util.Map<String, ItemStack>) kept.get(null)).keySet()
                 .removeIf(key -> key.startsWith("test:"));
             DisplayIcons.reset();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public void iconsOfTheLastPageGoBehindThoseOfThePageOnShow() throws Exception {
+        java.lang.reflect.Field first = DisplayIcons.class.getDeclaredField("pending");
+        java.lang.reflect.Field second = DisplayIcons.class.getDeclaredField("later");
+        java.lang.reflect.Field kept = DisplayIcons.class.getDeclaredField("selection");
+        first.setAccessible(true);
+        second.setAccessible(true);
+        kept.setAccessible(true);
+        java.util.Map<String, ItemStack> pending = (java.util.Map<String, ItemStack>) first.get(null);
+        java.util.Map<String, ItemStack> later = (java.util.Map<String, ItemStack>) second.get(null);
+        ItemStack diamond = new ItemStack(Items.diamond);
+        DisplayIcons.reset();
+        try {
+            // A large group is opened: its own icons and those of its listed recipes are queued.
+            DisplaySnapshot large = DisplayIcons.capture(new DisplayIcons.Capture(), () -> {
+                DisplayIcons.request("test:a", diamond);
+                DisplayIcons.request("test:shared", diamond);
+                DisplayIcons.background = true;
+                DisplayIcons.request("test:listed-a", diamond);
+                DisplayIcons.request("test:listed-shared", diamond);
+                DisplayIcons.background = false;
+                return new DisplaySnapshot("queue", "large");
+            });
+            assertNotNull(large);
+            // A hovered stack is no page's icon and keeps its place.
+            DisplayIcons.request("test:hover", diamond);
+            assertEquals(Arrays.asList("test:a", "test:shared", "test:hover"), new ArrayList<>(pending.keySet()));
+            // A second group is opened a moment later. While its page is put together nothing moves.
+            DisplayIcons.Capture small = new DisplayIcons.Capture();
+            assertNull(DisplayIcons.capture(small, () -> {
+                DisplayIcons.request("test:b", diamond);
+                return null;
+            }));
+            assertEquals(
+                Arrays.asList("test:a", "test:shared", "test:hover", "test:b"),
+                new ArrayList<>(pending.keySet()));
+            assertTrue(((java.util.Map<String, ItemStack>) kept.get(null)).containsKey("test:a"));
+            DisplaySnapshot shown = DisplayIcons.capture(small, () -> {
+                DisplayIcons.request("test:shared", diamond);
+                DisplayIcons.background = true;
+                DisplayIcons.request("test:listed-b", diamond);
+                DisplayIcons.request("test:listed-shared", diamond);
+                DisplayIcons.background = false;
+                return new DisplaySnapshot("queue", "small");
+            });
+            assertNotNull(shown);
+            // The page on show comes first, then its listed recipes, and only then what the last page alone wanted.
+            assertEquals(Arrays.asList("test:shared", "test:hover", "test:b"), new ArrayList<>(pending.keySet()));
+            assertEquals(
+                Arrays.asList("test:listed-shared", "test:listed-b", "test:a", "test:listed-a"),
+                new ArrayList<>(later.keySet()));
+            // Nothing is lost: a replay after a reconnect asks for the page on show alone.
+            assertEquals(
+                new java.util.HashSet<>(Arrays.asList("test:b", "test:shared", "test:listed-b", "test:listed-shared")),
+                ((java.util.Map<String, ItemStack>) kept.get(null)).keySet());
+            // A full line of waiting icons drops what the last page alone wanted instead of growing.
+            DisplayIcons.capture(new DisplayIcons.Capture(), () -> {
+                for (int i = 0; i < 300; i++) DisplayIcons.request("test:old" + i, diamond);
+                DisplayIcons.background = true;
+                for (int i = 0; i < 400; i++) DisplayIcons.request("test:old-listed" + i, diamond);
+                DisplayIcons.background = false;
+                return new DisplaySnapshot("queue", "huge");
+            });
+            DisplayIcons.capture(new DisplayIcons.Capture(), () -> {
+                DisplayIcons.request("test:new", diamond);
+                return new DisplaySnapshot("queue", "next");
+            });
+            assertTrue(pending.containsKey("test:new"));
+            assertFalse(pending.containsKey("test:old0"));
+            assertEquals(512, later.size());
+        } finally {
+            DisplayIcons.background = false;
+            ((java.util.Map<String, ItemStack>) kept.get(null)).keySet()
+                .removeIf(key -> key.startsWith("test:"));
+            DisplayIcons.reset();
+        }
+    }
+
+    /** Three recipes: a press feeding a mixer, and a sifter with products the group does not track. */
+    private static WorklistPlan threeRecipes(String name) throws Exception {
+        List<BookmarkItem> entries = new ArrayList<>();
+        RecipeId press = recipe(entries, name + "-press", Items.gold_ingot, 1, 4, Items.gold_nugget, 9);
+        RecipeId mixer = recipe(
+            entries,
+            name + "-mixer",
+            Items.diamond,
+            1,
+            2,
+            new ItemStack(Items.gold_ingot, 2),
+            new ItemStack(Items.coal, 3));
+        RecipeId sifter = recipe(entries, name + "-sifter", Items.flint, 1, 6, new ItemStack(Items.clay_ball));
+        cacheHandler(press, new MachineRecipeHandler(new ItemStack(Items.gold_ingot)));
+        cacheHandler(mixer, new MachineRecipeHandler(new ItemStack(Items.diamond)));
+        cacheHandler(sifter, new MachineRecipeHandler(new ItemStack(Items.flint)) {
+
+            @Override
+            public codechicken.nei.PositionedStack getResultStack(int recipe) {
+                return null;
+            }
+
+            @Override
+            public List<codechicken.nei.PositionedStack> getIngredientStacks(int recipe) {
+                return Collections
+                    .singletonList(new codechicken.nei.PositionedStack(new ItemStack(Items.clay_ball), 10, 10));
+            }
+
+            @Override
+            public List<codechicken.nei.PositionedStack> getOtherStacks(int recipe) {
+                return Arrays.asList(
+                    new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                        new ItemStack(Items.flint),
+                        100,
+                        10,
+                        10000),
+                    new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                        new ItemStack(Items.redstone, 3),
+                        118,
+                        10,
+                        5000),
+                    new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                        new ItemStack(Items.quartz),
+                        100,
+                        28,
+                        10000),
+                    new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                        new ItemStack(Items.quartz),
+                        118,
+                        28,
+                        5000));
+            }
+        });
+        return new WorklistPlan(11, entries);
+    }
+
+    private static void show(WorklistScreen screen, List<WorklistPlan.Step> steps, RecipeId chosen) throws Exception {
+        for (String name : new String[] { "allSteps", "steps" }) {
+            java.lang.reflect.Field field = WorklistScreen.class.getDeclaredField(name);
+            field.setAccessible(true);
+            field.set(screen, steps);
+        }
+        java.lang.reflect.Field selected = WorklistScreen.class.getDeclaredField("selected");
+        selected.setAccessible(true);
+        WorklistPlan.Step step = null;
+        for (WorklistPlan.Step each : steps) if (each.id.equals(chosen)) step = each;
+        selected.set(screen, step);
+    }
+
+    /** Every field the display is sent, one by one, with the place of the first difference. */
+    private static void assertSamePage(String path, com.google.gson.JsonElement expected,
+        com.google.gson.JsonElement actual) {
+        if (expected.isJsonObject() && actual.isJsonObject()) {
+            List<String> names = new ArrayList<>(), others = new ArrayList<>();
+            for (Map.Entry<String, com.google.gson.JsonElement> entry : expected.getAsJsonObject()
+                .entrySet()) names.add(entry.getKey());
+            for (Map.Entry<String, com.google.gson.JsonElement> entry : actual.getAsJsonObject()
+                .entrySet()) others.add(entry.getKey());
+            // The order too: the display lists items in the order of this dictionary.
+            assertEquals(path + " fields", names, others);
+            for (String name : names) assertSamePage(
+                path + "." + name,
+                expected.getAsJsonObject()
+                    .get(name),
+                actual.getAsJsonObject()
+                    .get(name));
+        } else if (expected.isJsonArray() && actual.isJsonArray()) {
+            assertEquals(
+                path + " length",
+                expected.getAsJsonArray()
+                    .size(),
+                actual.getAsJsonArray()
+                    .size());
+            for (int i = 0; i < expected.getAsJsonArray()
+                .size(); i++)
+                assertSamePage(
+                    path + "[" + i + "]",
+                    expected.getAsJsonArray()
+                        .get(i),
+                    actual.getAsJsonArray()
+                        .get(i));
+        } else assertEquals(path, expected, actual);
+    }
+
+    private static long missing(DisplaySnapshot page, Item item) {
+        String key = DisplaySnapshot.key(new ItemStack(item));
+        for (DisplaySnapshot.Row row : page.missing) if (row.key.equals(key)) return row.amount;
+        return 0;
+    }
+
+    public void displayPageAfterAStockChangeKeepsNeiAnswersAndEqualsAFreshPage() throws Exception {
+        WorklistPlan plan = threeRecipes("kept");
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        java.lang.reflect.Field held = WorklistScreen.class.getDeclaredField("parts");
+        held.setAccessible(true);
+        RecipePicture.Painter original = RecipePicture.painter;
+        try (DesyncAuditProbe.Client client = new DesyncAuditProbe.Client()) {
+            RecipePicture.output = (id, width, height, rgba) -> null;
+            RecipePicture.painter = picture -> new byte[picture.width() * picture.scale()
+                * picture.height
+                * picture.scale()
+                * 4];
+            DisplayLink link = new DisplayLink(null, () -> true);
+            for (boolean recipe : new boolean[] { false, true }) {
+                WorklistScreen screen = new WorklistScreen(null, plan);
+                List<WorklistPlan.Step> steps = plan.calculate(stock());
+                assertEquals(3, steps.size());
+                RecipeId chosen = null;
+                if (recipe) for (WorklistPlan.Step step : steps) if (!step.dependencies.isEmpty()) chosen = step.id;
+                assertEquals(recipe, chosen != null);
+                show(screen, steps, chosen);
+                DisplaySnapshot opened = screen.newSelection(link);
+                assertNotNull(opened);
+                assertEquals(recipe ? "recipe" : "queue", opened.kind);
+                // Opening asks NEI about every item.
+                DisplaySnapshot.Parts parts = (DisplaySnapshot.Parts) held.get(screen);
+                assertTrue(parts.lastAsked >= opened.items.size());
+                assertEquals(0, parts.lastKept);
+                assertTrue(opened.items.size() >= 7);
+                // The other recipes' pictures arrive afterwards, as on a real group.
+                DisplaySnapshot.Illustrator artist = new DisplaySnapshot.Illustrator(opened);
+                while (!artist.done()) artist.step();
+
+                // The same stock counted again, as when an item no recipe uses is moved: nothing is asked.
+                // The pictures brought the items of their slots, which the next page has from then on.
+                show(screen, plan.calculate(stock()), chosen);
+                assertNotNull(screen.newSelection(link));
+                show(screen, plan.calculate(stock()), chosen);
+                DisplaySnapshot again = screen.newSelection(link);
+                assertNotNull(again);
+                assertSame(parts, held.get(screen));
+                assertEquals(0, parts.lastAsked);
+                assertTrue(parts.lastKept >= again.items.size());
+                for (String key : opened.items.keySet()) assertSame(opened.items.get(key), again.items.get(key));
+                DisplaySnapshot whole = screen.selectionSnapshot();
+                for (String key : opened.items.keySet()) assertTrue(opened.items.get(key) != whole.items.get(key));
+                assertSamePage("same stock", gson.toJsonTree(whole), gson.toJsonTree(again));
+                assertEquals(gson.toJson(whole), gson.toJson(again));
+                for (DisplaySnapshot.Operation entry : again.operations) assertNotNull(entry.recipe.picture);
+
+                // Stock arrives, runs out and comes back. Each page is the one a rebuild from nothing gives.
+                ItemStack[][] stocks = {
+                    // The press can run and the mixer has its coal.
+                    stock(new ItemStack(Items.gold_nugget, 36), new ItemStack(Items.coal, 6)),
+                    // Ingots in stock: the mixer becomes ready and the press has less to do.
+                    stock(new ItemStack(Items.gold_ingot, 2), new ItemStack(Items.coal, 6)),
+                    stock(new ItemStack(Items.gold_ingot, 4), new ItemStack(Items.coal, 6)),
+                    // Coal is used up elsewhere: a new shortage.
+                    stock(new ItemStack(Items.gold_ingot, 4), new ItemStack(Items.coal, 2)),
+                    // Clay for the sifter, whose untracked products scale with its runs.
+                    stock(new ItemStack(Items.clay_ball, 64), new ItemStack(Items.flint, 3)),
+                    // Everything runs out again.
+                    stock() };
+                String last = gson.toJson(again);
+                long coalBefore = missing(again, Items.coal);
+                List<Long> coal = new ArrayList<>();
+                List<Long> ready = new ArrayList<>();
+                for (int i = 0; i < stocks.length; i++) {
+                    List<WorklistPlan.Step> next = plan.calculate(stocks[i]);
+                    RecipeId keep = null;
+                    for (WorklistPlan.Step step : next) if (step.id.equals(chosen)) keep = chosen;
+                    if (recipe && keep == null) continue;
+                    show(screen, next, keep);
+                    DisplaySnapshot kept = screen.newSelection(link);
+                    assertNotNull("stock " + i, kept);
+                    // The tooltips were kept: only an item or a count the last page did not have is asked for.
+                    assertSame(parts, held.get(screen));
+                    assertTrue("stock " + i + " kept " + parts.lastKept, parts.lastKept > 0);
+                    DisplaySnapshot fresh = screen.selectionSnapshot();
+                    assertSamePage("stock " + i, gson.toJsonTree(fresh), gson.toJsonTree(kept));
+                    assertEquals(gson.toJson(fresh), gson.toJson(kept));
+                    assertNotEquals("stock " + i + " changes the page", last, gson.toJson(kept));
+                    last = gson.toJson(kept);
+                    coal.add(missing(recipe ? kept : kept, Items.coal));
+                    long sum = 0;
+                    for (DisplaySnapshot.Operation entry : kept.operations) sum += entry.ready;
+                    ready.add(sum);
+                }
+                if (!recipe) {
+                    // The amounts did follow the stock: coal is covered, short again, and all of it missing at last.
+                    assertEquals(6, coalBefore);
+                    assertEquals(Arrays.asList(0L, 0L, 0L, 4L, 6L, 6L), coal);
+                    assertEquals(0, (long) ready.get(5));
+                    assertTrue(ready.get(0) > 0 && ready.get(2) > 0 && ready.get(4) > 0);
+                }
+            }
+        } finally {
+            RecipePicture.painter = original;
+            RecipePicture.output = null;
+            RecipePicture.reset(true);
+        }
+    }
+
+    public void displayPageOfALargeGroupIsPutTogetherOverSeveralTicks() throws Exception {
+        WorklistPlan plan = threeRecipes("parts");
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        java.lang.reflect.Field kept = DisplayIcons.class.getDeclaredField("selection");
+        kept.setAccessible(true);
+        long usual = WorklistScreen.slice;
+        try (DesyncAuditProbe.Client client = new DesyncAuditProbe.Client()) {
+            // No time for a second job in a tick: every call lists one recipe, or describes one.
+            WorklistScreen.slice = 0;
+            DisplayLink link = new DisplayLink(null, () -> true);
+            WorklistScreen screen = new WorklistScreen(null, plan);
+            List<WorklistPlan.Step> steps = plan.calculate(stock());
+            assertEquals(3, steps.size());
+            show(screen, steps, null);
+            Object replay = kept.get(null);
+            DisplaySnapshot page = null;
+            int calls = 0;
+            while (page == null && calls++ < 30) {
+                // Until the page is whole, a reconnect replays the icons of the page the display has.
+                assertSame(replay, kept.get(null));
+                page = screen.newSelection(link);
+            }
+            // Three entries, the shortages, and three recipes described: a tick each.
+            assertEquals(7, calls);
+            assertTrue(replay != kept.get(null));
+            assertEquals(3, page.operations.size());
+            for (DisplaySnapshot.Operation entry : page.operations) assertNotNull(entry.recipe);
+            assertSamePage("in parts", gson.toJsonTree(screen.selectionSnapshot()), gson.toJsonTree(page));
+            assertNull(screen.newSelection(link));
+            assertNull(screen.newSelection(link));
+
+            // Stock changes while a page is under way: that page is given up and the new one started.
+            show(screen, plan.calculate(stock(new ItemStack(Items.coal, 6))), null);
+            assertNull(screen.newSelection(link));
+            assertNull(screen.newSelection(link));
+            show(screen, plan.calculate(stock(new ItemStack(Items.coal, 2))), null);
+            DisplaySnapshot changed = null;
+            calls = 0;
+            while (changed == null && calls++ < 30) changed = screen.newSelection(link);
+            assertEquals(7, calls);
+            assertEquals(4, missing(changed, Items.coal));
+            assertSamePage("after a change", gson.toJsonTree(screen.selectionSnapshot()), gson.toJsonTree(changed));
+            assertNull(screen.newSelection(link));
+
+            // A recipe is chosen: its page too arrives whole, a few ticks later.
+            RecipeId chosen = steps.get(0).id;
+            show(screen, plan.calculate(stock(new ItemStack(Items.coal, 2))), chosen);
+            DisplaySnapshot recipe = null;
+            calls = 0;
+            while (recipe == null && calls++ < 30) recipe = screen.newSelection(link);
+            // The same jobs and one more, which names the chosen recipe.
+            assertEquals(8, calls);
+            assertEquals("recipe", recipe.kind);
+            assertNotNull(recipe.recipeId);
+            assertSamePage("recipe", gson.toJsonTree(screen.selectionSnapshot()), gson.toJsonTree(recipe));
+
+            // With the usual share of a tick a small group still arrives in the call that starts it.
+            WorklistScreen.slice = 60_000_000_000L;
+            show(screen, plan.calculate(stock()), null);
+            assertNotNull(screen.newSelection(link));
+        } finally {
+            WorklistScreen.slice = usual;
         }
     }
 
