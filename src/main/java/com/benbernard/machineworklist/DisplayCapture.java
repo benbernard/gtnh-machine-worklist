@@ -25,6 +25,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.GL11;
 
 import codechicken.nei.recipe.GuiRecipe;
 import codechicken.nei.recipe.NEIRecipeWidget;
@@ -271,15 +272,19 @@ public final class DisplayCapture {
 
     private static final DateTimeFormatter SCREENSHOT_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss");
 
-    private static void screenshot(Minecraft mc, String id) {
+    private static void screenshot(Minecraft mc, DisplayLink.ScreenshotRequest request) {
+        String id = request.id;
         if (mc.theWorld == null || mc.thePlayer == null) {
-            link.screenshotResult(id, "failed");
+            link.screenshotResult(request, "failed");
             return;
         }
         String name = SCREENSHOT_DATE.format(LocalDateTime.now()) + "_edge_" + id + ".png";
         Path saved = mc.mcDataDir.toPath()
             .resolve("screenshots")
             .resolve(name);
+        int texture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+        int pack = GL11.glGetInteger(GL11.GL_PACK_ALIGNMENT);
+        int unpack = GL11.glGetInteger(GL11.GL_UNPACK_ALIGNMENT);
         try {
             if (!(ScreenShotHelper.saveScreenshot(
                 mc.mcDataDir,
@@ -288,14 +293,18 @@ public final class DisplayCapture {
                 mc.displayHeight,
                 mc.getFramebuffer()) instanceof ChatComponentTranslation result)
                 || !"screenshot.success".equals(result.getKey())) {
-                link.screenshotResult(id, "failed");
+                link.screenshotResult(request, "failed");
                 return;
             }
             Files.copy(saved, link.screenshotFile(id));
-            link.screenshotResult(id, "saved");
+            link.screenshotResult(request, "saved");
         } catch (IOException | RuntimeException failure) {
             StackGuard.failedOnce("Edge screenshot", failure);
-            link.screenshotResult(id, Files.isRegularFile(saved) ? "file-only" : "failed");
+            link.screenshotResult(request, Files.isRegularFile(saved) ? "file-only" : "failed");
+        } finally {
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
+            GL11.glPixelStorei(GL11.GL_PACK_ALIGNMENT, pack);
+            GL11.glPixelStorei(GL11.GL_UNPACK_ALIGNMENT, unpack);
         }
     }
 
@@ -312,7 +321,7 @@ public final class DisplayCapture {
             labels.clear();
             hover = null;
         } else {
-            String screenshot = link.takeScreenshotRequest();
+            DisplayLink.ScreenshotRequest screenshot = link.takeScreenshotRequest();
             if (screenshot != null) screenshot(Minecraft.getMinecraft(), screenshot);
             finishTooltip();
             finishRecipe();

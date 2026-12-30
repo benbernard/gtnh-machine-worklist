@@ -34,19 +34,48 @@ final class DisplayLink implements Runnable {
 
     private final AtomicReference<Update> live = new AtomicReference<>();
     private final AtomicReference<Object> action = new AtomicReference<>();
-    private final AtomicReference<String> screenshotRequest = new AtomicReference<>();
-    private final AtomicReference<String[]> screenshotResult = new AtomicReference<>();
 
-    String takeScreenshotRequest() {
-        return screenshotRequest.getAndSet(null);
+    static final class ScreenshotRequest {
+
+        final String id;
+        final int session;
+        final long expires = System.nanoTime() + 8_000_000_000L;
+
+        ScreenshotRequest(String id, int session) {
+            this.id = id;
+            this.session = session;
+        }
     }
 
-    void screenshotResult(String id, String status) {
-        screenshotResult.set(new String[] { id, status });
+    private final AtomicReference<ScreenshotRequest> screenshotRequest = new AtomicReference<>();
+    private final AtomicReference<String[]> screenshotResult = new AtomicReference<>();
+
+    ScreenshotRequest takeScreenshotRequest() {
+        ScreenshotRequest request = screenshotRequest.getAndSet(null);
+        return request != null && connected && request.session == session && System.nanoTime() < request.expires
+            ? request
+            : null;
+    }
+
+    void screenshotResult(ScreenshotRequest request, String status) {
+        String[] result = { request.id, status };
+        String[] replaced = screenshotResult.getAndSet(result);
+        clearScreenshot(replaced);
+        if ((!connected || request.session != session) && screenshotResult.compareAndSet(result, null))
+            clearScreenshot(result);
     }
 
     Path screenshotFile(String id) {
         return endpoint.resolveSibling("screenshot-" + id + ".png");
+    }
+
+    private void clearScreenshot(String[] result) {
+        if (result == null) return;
+        try {
+            Files.deleteIfExists(screenshotFile(result[0]));
+        } catch (IOException failure) {
+            StackGuard.failedOnce("temporary Edge screenshot", failure);
+        }
     }
 
     // Drawn icons on their way out. The worker sends each as soon as it is free, not one in a round.
@@ -195,7 +224,7 @@ final class DisplayLink implements Runnable {
                 live.set(null);
                 action.set(null);
                 screenshotRequest.set(null);
-                screenshotResult.set(null);
+                clearScreenshot(screenshotResult.getAndSet(null));
                 history.clear();
                 pictures.clear();
                 icons.clear();
@@ -258,7 +287,13 @@ final class DisplayLink implements Runnable {
                 if (fits(line)) exchange(out, response, line);
             }
             String[] result = screenshotResult.getAndSet(null);
-            if (result != null) exchange(out, response, "screenshot " + gson.toJson(result));
+            if (result != null) {
+                try {
+                    exchange(out, response, "screenshot " + gson.toJson(result));
+                } finally {
+                    clearScreenshot(result);
+                }
+            }
             if (System.nanoTime() - heartbeat > 2_000_000_000L) {
                 exchange(out, response, "ping");
                 heartbeat = System.nanoTime();
@@ -297,7 +332,7 @@ final class DisplayLink implements Runnable {
         String reply = response.readLine();
         if ("ok".equals(reply)) return;
         if ("ping".equals(message) && reply != null && reply.matches("ok screenshot [a-f0-9]{32}")) {
-            screenshotRequest.set(reply.substring("ok screenshot ".length()));
+            screenshotRequest.set(new ScreenshotRequest(reply.substring("ok screenshot ".length()), session));
             return;
         }
         throw new IOException("Display unavailable");

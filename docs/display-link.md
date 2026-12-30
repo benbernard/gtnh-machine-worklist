@@ -431,5 +431,6 @@ and saves it in the instance’s screenshots directory. It places one temporary
 copy next to the endpoint, named `screenshot-<id>.png`, and sends
 `screenshot ["<id>","saved"]`. If the clipboard copy could not be staged but
 the original was saved, it reports `file-only`. If capture failed it reports
-`failed`. Only the tray knows the pending id, and it handles the clipboard and
-removes the temporary copy. Ordinary replies remain `ok`.
+`failed`. The tray reads the temporary copy before replying and handles the clipboard.
+The game removes the temporary copy after the reply or a link failure.
+An expired request is discarded. Ordinary replies remain `ok`.
