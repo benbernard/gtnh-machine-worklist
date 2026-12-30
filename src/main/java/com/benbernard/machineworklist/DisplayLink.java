@@ -34,6 +34,21 @@ final class DisplayLink implements Runnable {
 
     private final AtomicReference<Update> live = new AtomicReference<>();
     private final AtomicReference<Object> action = new AtomicReference<>();
+    private final AtomicReference<String> screenshotRequest = new AtomicReference<>();
+    private final AtomicReference<String[]> screenshotResult = new AtomicReference<>();
+
+    String takeScreenshotRequest() {
+        return screenshotRequest.getAndSet(null);
+    }
+
+    void screenshotResult(String id, String status) {
+        screenshotResult.set(new String[] { id, status });
+    }
+
+    Path screenshotFile(String id) {
+        return endpoint.resolveSibling("screenshot-" + id + ".png");
+    }
+
     // Drawn icons on their way out. The worker sends each as soon as it is free, not one in a round.
     private final java.util.concurrent.LinkedBlockingDeque<Icon> icons = new java.util.concurrent.LinkedBlockingDeque<>();
     /** How many drawn icons may wait for the worker, about 9 KB each. More are not drawn until it has sent some. */
@@ -179,6 +194,8 @@ final class DisplayLink implements Runnable {
                 connected = false;
                 live.set(null);
                 action.set(null);
+                screenshotRequest.set(null);
+                screenshotResult.set(null);
                 history.clear();
                 pictures.clear();
                 icons.clear();
@@ -216,7 +233,6 @@ final class DisplayLink implements Runnable {
                 // Only a hovered chain of thousands of items could be this long. The display keeps the last frame.
                 if (fits("live " + json)) exchange(out, response, "live " + json);
                 previous = json;
-                heartbeat = System.nanoTime();
             }
             // The detached plan is shared by successive ticks. Serialize only on a new selection or reconnect.
             if (next != null && next.worklist != shown) {
@@ -241,6 +257,8 @@ final class DisplayLink implements Runnable {
                 String line = (control ? "control " : "history ") + gson.toJson(entry);
                 if (fits(line)) exchange(out, response, line);
             }
+            String[] result = screenshotResult.getAndSet(null);
+            if (result != null) exchange(out, response, "screenshot " + gson.toJson(result));
             if (System.nanoTime() - heartbeat > 2_000_000_000L) {
                 exchange(out, response, "ping");
                 heartbeat = System.nanoTime();
@@ -273,9 +291,15 @@ final class DisplayLink implements Runnable {
         return false;
     }
 
-    private static void exchange(OutputStream out, BufferedReader response, String message) throws IOException {
+    private void exchange(OutputStream out, BufferedReader response, String message) throws IOException {
         out.write((message + "\n").getBytes(StandardCharsets.UTF_8));
         out.flush();
-        if (!"ok".equals(response.readLine())) throw new IOException("Display unavailable");
+        String reply = response.readLine();
+        if ("ok".equals(reply)) return;
+        if ("ping".equals(message) && reply != null && reply.matches("ok screenshot [a-f0-9]{32}")) {
+            screenshotRequest.set(reply.substring("ok screenshot ".length()));
+            return;
+        }
+        throw new IOException("Display unavailable");
     }
 }
