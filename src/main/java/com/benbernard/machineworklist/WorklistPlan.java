@@ -673,7 +673,7 @@ public final class WorklistPlan {
                 if (chance > 0 && chance < 10000) notes.add(
                     "Chance output: " + StackGuard.name(stack.item)
                         + " ("
-                        + (chance / 100.0)
+                        + (chance % 100 == 0 ? Integer.toString(chance / 100) : Double.toString(chance / 100.0))
                         + "%). Counts assume successful outputs; repeats may be needed.");
             } catch (Throwable unavailable) {
                 notes.add("Output probability unavailable; check this recipe in NEI.");

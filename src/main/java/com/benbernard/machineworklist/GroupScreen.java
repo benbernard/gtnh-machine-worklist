@@ -63,7 +63,7 @@ final class GroupScreen extends WorklistGui {
             for (int i = 0; i < grid.size(); i++) {
                 BookmarkItem item = grid.getBookmarkItem(i);
                 if (item.groupId == id && item.type == BookmarkItem.BookmarkItemType.RESULT && item.amount > 0)
-                    names.add(item.amount + " x " + itemName(item.itemStack));
+                    names.add(item.amount + (WorklistScreen.liquid(item) ? " mB " : " x ") + itemName(item.itemStack));
             }
             groups.add(id);
             labels.add("Group " + id + ": " + (names.isEmpty() ? "Open planned recipes" : String.join(", ", names)));
