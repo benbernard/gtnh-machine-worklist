@@ -1,0 +1,4 @@
+client-released full repaint in text view, four panes: median 55.2 ms, max 58.5 ms
+client full repaint in text view, four panes: median 55.3 ms, max 61.7 ms
+client-released full repaint in text view, four panes: median 53.7 ms, max 58.5 ms
+client full repaint in text view, four panes: median 53.1 ms, max 58.0 ms

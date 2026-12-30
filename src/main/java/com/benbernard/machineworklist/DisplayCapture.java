@@ -183,7 +183,7 @@ public final class DisplayCapture {
             if (online && !changed) RecipePicture.restore();
             if (online || changed) DisplayIcons.restore(changed);
             if (online && world != null) DisplayIcons.requestCell();
-            if (online && lastStack != null) DisplayIcons.request(last.key, lastStack);
+            if (online && lastStack != null) DisplayIcons.request(last.key, FluidCells.plain(lastStack));
             // A new receiver has none of the group's pictures. They are drawn again a few ticks apart.
             illustrator = online && worklist != null ? new DisplaySnapshot.Illustrator(worklist) : null;
             priorGroups.clear();
@@ -348,7 +348,7 @@ public final class DisplayCapture {
         if (previous != null && Objects.equals(previous.key, key) && previous.lines.equals(lines)) return previous;
         DisplaySnapshot.Detail item = null;
         if (stack != null) {
-            DisplayIcons.request(key, stack);
+            DisplayIcons.request(key, FluidCells.plain(stack));
             item = waila
                 ? previous != null && key.equals(previous.key) ? previous.item
                     : DisplaySnapshot.detail(stack, null, null)
@@ -389,6 +389,30 @@ public final class DisplayCapture {
 
     public static void recipeText(String line) {
         if (recording && !drawingSlot && line != null && !line.isEmpty()) text.add(line);
+    }
+
+    /** What a piece of handler code writes with the game's font. Client thread. */
+    static List<String> listen(Runnable drawing) {
+        List<String> before = text, heard = new ArrayList<>();
+        boolean was = recording, slot = drawingSlot, saved = false;
+        text = heard;
+        recording = true;
+        drawingSlot = false;
+        try {
+            try {
+                org.lwjgl.opengl.GL11.glPushAttrib(org.lwjgl.opengl.GL11.GL_ALL_ATTRIB_BITS);
+                saved = true;
+            } catch (Throwable headless) {
+                // A test without OpenGL.
+            }
+            drawing.run();
+        } finally {
+            if (saved) org.lwjgl.opengl.GL11.glPopAttrib();
+            text = before;
+            recording = was;
+            drawingSlot = slot;
+        }
+        return heard;
     }
 
     public static void endWidget() {

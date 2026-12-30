@@ -1,0 +1,8 @@
+oldmod-newdisplay
+messages 320 raised 0 worklist recipes ['Blast Furnace', 'Bricked Blast Furnace', 'Cutting Machine', 'Large Chemical Reactor'] icons held 52 fluid icons held 23 pages 6
+oldmod-olddisplay
+messages 320 raised 0 worklist recipes ['Blast Furnace', 'Bricked Blast Furnace', 'Cutting Machine', 'Large Chemical Reactor'] icons held 52 fluid icons held 23 pages 6
+newmod-olddisplay
+messages 322 raised 0 worklist recipes ['Blast Furnace', 'Cutting Machine', 'Distillation Tower', 'Large Chemical Reactor'] icons held 37 fluid icons held 9 pages 5
+newmod-newdisplay
+messages 322 raised 0 worklist recipes ['Blast Furnace', 'Cutting Machine', 'Distillation Tower', 'Large Chemical Reactor'] icons held 37 fluid icons held 9 pages 5
