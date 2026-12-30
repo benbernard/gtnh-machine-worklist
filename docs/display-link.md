@@ -305,6 +305,11 @@ GTNH 2.8.4 carries it, and a client-only mod cannot ask: the request that
 opens the Baubles screen is a Baubles packet, which a vanilla client would
 never send.
 
+Botania is the exception, for its own items. Whenever mana moves in or out of
+a worn mana item it sends that slot again with the same `PacketSyncBauble`, so
+the level of a Band of Mana stays current and its age stays at zero. In the
+test world that was nearly every tick.
+
 The client does learn the true level at one more moment. The Baubles
 inventory screen has an ordinary container whose slots are the client's
 bauble inventory, so the server sends every slot when the screen opens and
@@ -319,8 +324,9 @@ display that connects later gets the true age. An item that spends charge on
 both sides changes the client's copy in place: its level follows at the next
 reading and its age still counts from the server's last message.
 
-The stacks are read when a slot holds another stack object, when the Baubles
-screen opens or closes, and otherwise every ten ticks. In single player the
+One slot's stack is read when that slot holds another stack object. All
+are read when the Baubles screen opens or closes, and otherwise every ten
+ticks. In single player the
 integrated server holds the true stacks in the same process; they are not
 read, because that would be code on the server thread or a read across
 threads, and it would not help on a remote server.
