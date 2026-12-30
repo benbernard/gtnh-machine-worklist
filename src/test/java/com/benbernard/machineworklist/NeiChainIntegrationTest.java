@@ -52,6 +52,7 @@ public class NeiChainIntegrationTest {
             "displayPreservesNeiSlotsAndDeduplicatesTheirDetails",
             "displayPicturesSlotsOnceAndFallsBackToText",
             "displayTotalsRespectOutputChances",
+            "displayDescribesEveryGroupRecipeAndFollowsTheGamesChoice",
             "armorReadsChargeFuelAndWearAsPercentages",
             "armorBrokenPieceIsItsIconAlone",
             "armorIconNameIgnoresChargeAndWearButFollowsTheLook",
@@ -1690,6 +1691,155 @@ public class NeiChainIntegrationTest {
         assertEquals("0.01%", WorklistScreen.percent(1));
         // Without a display there is still no picture, only the same rows as before.
         assertNull(detail.picture);
+    }
+
+    public void displayDescribesEveryGroupRecipeAndFollowsTheGamesChoice() throws Exception {
+        List<BookmarkItem> entries = new ArrayList<>();
+        RecipeId press = recipe(entries, "list-press", Items.gold_ingot, 1, 4, Items.gold_nugget, 9);
+        RecipeId mixer = recipe(
+            entries,
+            "list-mixer",
+            Items.diamond,
+            1,
+            2,
+            new ItemStack(Items.gold_ingot, 2),
+            new ItemStack(Items.coal, 3));
+        cacheHandler(press, new MachineRecipeHandler(new ItemStack(Items.gold_ingot)));
+        cacheHandler(mixer, new MachineRecipeHandler(new ItemStack(Items.diamond)));
+        WorklistPlan plan = new WorklistPlan(9, entries);
+        List<WorklistPlan.Step> steps = plan.calculate(stock(new ItemStack(Items.coal, 2)));
+        assertEquals(2, steps.size());
+        List<String> sent = new ArrayList<>();
+        RecipePicture.Painter original = RecipePicture.painter;
+        try (DesyncAuditProbe.Client client = new DesyncAuditProbe.Client()) {
+            WorklistScreen screen = new WorklistScreen(null, plan);
+            for (String name : new String[] { "allSteps", "steps" }) {
+                java.lang.reflect.Field field = WorklistScreen.class.getDeclaredField(name);
+                field.setAccessible(true);
+                field.set(screen, steps);
+            }
+            DisplayLink link = new DisplayLink(null, () -> true);
+            DisplaySnapshot list = screen.newSelection(link);
+            assertEquals("queue", list.kind);
+            assertEquals(Integer.valueOf(0), list.selection);
+            assertNull(list.recipeId);
+            assertEquals(2, list.operations.size());
+            for (int i = 0; i < 2; i++) {
+                WorklistPlan.Step step = steps.get(i);
+                DisplaySnapshot.Operation entry = list.operations.get(i);
+                assertEquals(DisplaySnapshot.id(step), entry.id);
+                assertEquals("recipe", entry.recipe.kind);
+                assertEquals(step.machine, entry.recipe.title);
+                assertEquals(step.runs, entry.recipe.runs);
+                assertEquals(step.readyRuns, entry.recipe.ready);
+                assertTrue(entry.recipe.available);
+                assertEquals(step.inputs.size(), entry.recipe.inputs.size());
+                assertEquals(step.unresolvedInputs.size(), entry.recipe.missing.size());
+                assertEquals(entry.outputs.get(0).amount, entry.recipe.outputs.get(0).amount);
+                // Every item is described once, in the page that lists the recipes.
+                assertTrue(entry.recipe.items.isEmpty());
+                for (DisplaySnapshot.Row row : entry.recipe.inputs) assertTrue(list.items.containsKey(row.key));
+                assertNull(entry.recipe.picture);
+            }
+            assertNotEquals(list.operations.get(0).id, list.operations.get(1).id);
+            WorklistPlan.Step last = steps.get(1), first = steps.get(0);
+            WorklistPlan.Step consumer = last.dependencies.isEmpty() ? first : last;
+            DisplaySnapshot.Operation waiting = list.operations.get(steps.indexOf(consumer));
+            assertEquals(1, waiting.recipe.upstream.size());
+            assertEquals(
+                4,
+                waiting.recipe.missing.stream()
+                    .filter(row -> row.key.equals(DisplaySnapshot.key(new ItemStack(Items.coal))))
+                    .findFirst()
+                    .get().amount);
+            String json = new com.google.gson.Gson().toJson(list);
+            assertTrue(json.contains("\"recipe\":{"));
+            assertTrue(json.contains("\"selection\":0"));
+            assertFalse(json.contains("\"owner\""));
+            assertFalse(json.contains("\"ref\""));
+            // Without a display nothing is drawn later either.
+            DisplaySnapshot.Illustrator idle = new DisplaySnapshot.Illustrator(list);
+            while (!idle.done()) assertNull(idle.step());
+
+            // Enter on a list row is the player's choice of that recipe: the counter moves and the page names it.
+            java.lang.reflect.Method typed = WorklistScreen.class.getDeclaredMethod("keyTyped", char.class, int.class);
+            typed.setAccessible(true);
+            screen.mc = client.mc;
+            typed.invoke(screen, '\r', org.lwjgl.input.Keyboard.KEY_RETURN);
+            DisplaySnapshot chosen = screen.newSelection(link);
+            assertEquals("recipe", chosen.kind);
+            assertEquals(Integer.valueOf(1), chosen.selection);
+            assertEquals(list.groupVisit, chosen.groupVisit);
+            assertEquals(list.operations.get(0).id, chosen.recipeId);
+            assertEquals(2, chosen.operations.size());
+            assertEquals(chosen.recipeId, chosen.operations.get(0).id);
+            assertEquals(chosen.inputs.size(), chosen.operations.get(0).recipe.inputs.size());
+            // A stock refresh replaces the steps without a new choice.
+            java.lang.reflect.Field all = WorklistScreen.class.getDeclaredField("allSteps");
+            all.setAccessible(true);
+            all.set(screen, new ArrayList<>(steps));
+            java.lang.reflect.Field shown = WorklistScreen.class.getDeclaredField("displayed");
+            shown.setAccessible(true);
+            shown.set(screen, null);
+            assertEquals(Integer.valueOf(1), screen.newSelection(link).selection);
+
+            // With a display, the open recipe is drawn with its page and the others one call at a time.
+            RecipePicture.output = (id, width, height, rgba) -> {
+                sent.add(id);
+                return null;
+            };
+            RecipePicture.painter = picture -> new byte[picture.width() * picture.scale()
+                * picture.height
+                * picture.scale()
+                * 4];
+            shown.set(screen, null);
+            DisplaySnapshot drawn = screen.newSelection(link);
+            assertNotNull(drawn.picture);
+            assertSame(drawn.picture, drawn.operations.get(0).recipe.picture);
+            assertNull(drawn.operations.get(1).recipe.picture);
+            assertEquals(1, sent.size());
+            DisplaySnapshot.Illustrator later = new DisplaySnapshot.Illustrator(drawn);
+            DisplaySnapshot finished = null;
+            int calls = 0;
+            while (!later.done()) {
+                finished = later.step();
+                calls++;
+            }
+            // The open recipe is skipped and the one other recipe drawn in the same call.
+            assertEquals(1, calls);
+            assertNotNull(finished);
+            assertTrue(drawn != finished);
+            // The page already sent is never changed. Its replacement has the second picture and its slots' items.
+            assertNull(drawn.operations.get(1).recipe.picture);
+            DisplaySnapshot.Picture second = finished.operations.get(1).recipe.picture;
+            assertNotNull(second);
+            assertEquals(2, sent.size());
+            assertEquals(second.id, sent.get(1));
+            assertSame(drawn.operations.get(0), finished.operations.get(0));
+            assertEquals(drawn.operations.get(1).id, finished.operations.get(1).id);
+            assertEquals(drawn.recipeId, finished.recipeId);
+            assertEquals(drawn.selection, finished.selection);
+            assertTrue(
+                finished.items.keySet()
+                    .containsAll(drawn.items.keySet()));
+            // The next refresh has both pictures at once and draws nothing more.
+            shown.set(screen, null);
+            DisplaySnapshot again = screen.newSelection(link);
+            assertEquals(second.id, again.operations.get(1).recipe.picture.id);
+            DisplaySnapshot.Illustrator nothing = new DisplaySnapshot.Illustrator(again);
+            while (!nothing.done()) assertNull(nothing.step());
+            assertEquals(2, sent.size());
+            // A new receiver has neither picture: both are sent again, and the page itself needs no change.
+            RecipePicture.reset(false);
+            DisplaySnapshot.Illustrator reconnected = new DisplaySnapshot.Illustrator(again);
+            while (!reconnected.done()) assertNull(reconnected.step());
+            assertEquals(4, sent.size());
+            assertEquals(sent.subList(0, 2), sent.subList(2, 4));
+        } finally {
+            RecipePicture.painter = original;
+            RecipePicture.output = null;
+            RecipePicture.reset(true);
+        }
     }
 
     public void virtualCircuitsDoNotHideMissingToolsOrMaterials() throws Exception {

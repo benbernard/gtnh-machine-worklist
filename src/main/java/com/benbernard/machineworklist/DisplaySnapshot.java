@@ -32,6 +32,10 @@ final class DisplaySnapshot {
     final Map<String, Detail> items = new LinkedHashMap<>();
     final List<Row> inputs = new ArrayList<>(), outputs = new ArrayList<>(), missing = new ArrayList<>();
     final List<Operation> operations = new ArrayList<>();
+    // A group recipe keeps its item details in the page that lists it, so the page sends each item once.
+    private transient DisplaySnapshot owner;
+    // The handler page behind a group recipe, for the picture drawn after the page is sent.
+    private transient RecipeHandlerRef ref;
 
     DisplaySnapshot(String kind, String title) {
         this.kind = kind;
@@ -108,6 +112,10 @@ final class DisplaySnapshot {
         final long runs, ready;
         final boolean available;
         final List<Row> outputs;
+        /** The same for this recipe in every snapshot of the group, so the display can keep following it. */
+        String id;
+        /** The whole recipe, shown when this entry is chosen on the display. */
+        DisplaySnapshot recipe;
 
         Operation(WorklistPlan.Step step, List<Row> outputs) {
             machine = step.machine;
@@ -115,6 +123,16 @@ final class DisplaySnapshot {
             ready = step.readyRuns;
             available = step.recipeAvailable;
             this.outputs = outputs;
+        }
+
+        Operation(Operation source, DisplaySnapshot recipe) {
+            machine = source.machine;
+            runs = source.runs;
+            ready = source.ready;
+            available = source.available;
+            outputs = source.outputs;
+            id = source.id;
+            this.recipe = recipe;
         }
     }
 
@@ -196,8 +214,9 @@ final class DisplaySnapshot {
     private Row row(ItemStack stack, long amount, boolean fluid, boolean reusable, GuiContainer gui,
         RecipeHandlerRef ref) {
         String key = key(stack);
-        if (!items.containsKey(key)) {
-            items.put(key, detail(stack, gui, ref));
+        Map<String, Detail> known = owner == null ? items : owner.items;
+        if (!known.containsKey(key)) {
+            known.put(key, detail(stack, gui, ref));
             DisplayIcons.request(key, stack);
         }
         Row row = new Row(key, amount, fluid, reusable);
@@ -231,23 +250,8 @@ final class DisplaySnapshot {
             selected != null ? selected.machine : missingOnly ? "Overall missing inputs" : tab);
         page.tab = tab;
         if (selected != null) {
-            page.ready = selected.readyRuns;
-            page.runs = selected.runs;
-            page.materials(page.inputs, selected.inputs, selected, gui);
-            page.materials(page.outputs, selected.outputs, null, gui);
-            page.materials(page.missing, selected.unresolvedInputs, null, gui);
-            page.lines.addAll(selected.notes);
-            RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(selected.id), null);
-            if (ref != null) {
-                page.machine(ref);
-                for (Coproduct extra : StackGuard
-                    .read(null, () -> coproducts(ref, selected.outputs), new ArrayList<Coproduct>())) {
-                    Row row = page.row(extra.stack, extra.amount * selected.runs, extra.liquid, false, gui, ref);
-                    row.chance = extra.chance();
-                    page.outputs.add(row);
-                }
-                page.depict(ref, gui);
-            }
+            RecipeHandlerRef ref = page.fill(selected, gui);
+            if (ref != null) page.depict(ref, gui);
         } else {
             if (!missingOnly) for (WorklistPlan.Step step : steps) {
                 List<Row> outputs = new ArrayList<>();
@@ -259,8 +263,156 @@ final class DisplaySnapshot {
         return page;
     }
 
+    /** One step's totals for its remaining runs, with its notes and power line. Returns its handler page. */
+    private RecipeHandlerRef fill(WorklistPlan.Step step, GuiContainer gui) {
+        ready = step.readyRuns;
+        runs = step.runs;
+        materials(inputs, step.inputs, step, gui);
+        materials(outputs, step.outputs, null, gui);
+        materials(missing, step.unresolvedInputs, null, gui);
+        lines.addAll(step.notes);
+        RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(step.id), null);
+        if (ref == null) return null;
+        machine(ref);
+        for (Coproduct extra : StackGuard.read(null, () -> coproducts(ref, step.outputs), new ArrayList<Coproduct>())) {
+            Row row = row(extra.stack, extra.amount * step.runs, extra.liquid, false, gui, ref);
+            row.chance = extra.chance();
+            outputs.add(row);
+        }
+        Map<String, Integer> odds = StackGuard.read(null, () -> chances(ref), java.util.Collections.emptyMap());
+        for (Row total : outputs) total.chance = odds.getOrDefault(total.key, total.chance);
+        return ref;
+    }
+
     Long groupVisit;
     String groupTitle;
+    /** How many recipes the player has chosen in this visit. A change means: show the recipe now. */
+    Integer selection;
+    /** The entry of {@code operations} that the page itself describes. */
+    String recipeId;
+    /** Entries past this many stay untappable on the display: a bound on one capture's work. */
+    static final int DETAILED = 64;
+
+    static String id(WorklistPlan.Step step) {
+        return java.util.UUID.nameUUIDFromBytes(
+            step.id.toJsonObject()
+                .toString()
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8))
+            .toString();
+    }
+
+    /**
+     * Gives every listed recipe its own totals, shortages and notes, so the display can open one from the list
+     * while the game shows something else. {@code steps} are the ones {@code operations} was built from.
+     */
+    void detail(List<WorklistPlan.Step> steps, WorklistPlan.Step selected,
+        java.util.function.Function<codechicken.nei.recipe.Recipe.RecipeId, String> label, GuiContainer gui) {
+        for (int i = 0; i < operations.size() && i < steps.size() && i < DETAILED; i++) {
+            WorklistPlan.Step step = steps.get(i);
+            Operation operation = operations.get(i);
+            // One recipe that cannot describe itself stays a plain entry. The others still open.
+            operation.recipe = StackGuard.read(null, () -> {
+                DisplaySnapshot recipe = new DisplaySnapshot("recipe", step.machine);
+                recipe.owner = this;
+                recipe.ref = recipe.fill(step, gui);
+                recipe.available = step.recipeAvailable;
+                recipe.crafting = step.crafting;
+                recipe.upstream = new ArrayList<>();
+                for (codechicken.nei.recipe.Recipe.RecipeId id : step.dependencies)
+                    recipe.upstream.add(label.apply(id));
+                // The page's own recipe was drawn with the page. The others reuse what the display already holds,
+                // so a refreshed plan keeps its pictures, and the rest are drawn a few ticks apart afterwards.
+                if (step == selected) recipe.picture = picture;
+                else if (recipe.ref != null && (recipe.picture = RecipePicture.ready(recipe.ref)) != null)
+                    recipe.slots(recipe.ref, gui, new ArrayList<>(), new ArrayList<>());
+                operation.id = id(step);
+                return recipe;
+            }, null);
+        }
+        if (selected != null) recipeId = StackGuard.read(null, () -> id(selected), null);
+    }
+
+    private DisplaySnapshot shallow() {
+        DisplaySnapshot copy = new DisplaySnapshot(kind, title);
+        copy.tab = tab;
+        copy.index = index;
+        copy.total = total;
+        copy.runs = runs;
+        copy.ready = ready;
+        copy.lines.addAll(lines);
+        copy.items.putAll(items);
+        copy.inputs.addAll(inputs);
+        copy.outputs.addAll(outputs);
+        copy.missing.addAll(missing);
+        copy.operations.addAll(operations);
+        copy.picture = picture;
+        copy.groupVisit = groupVisit;
+        copy.groupTitle = groupTitle;
+        copy.selection = selection;
+        copy.recipeId = recipeId;
+        copy.power = power;
+        copy.stock = stock;
+        copy.crafting = crafting;
+        copy.available = available;
+        copy.batches = batches;
+        copy.blockers = blockers;
+        copy.upstream = upstream;
+        copy.overall = overall;
+        copy.groups.addAll(groups);
+        copy.subject = subject;
+        copy.owner = owner;
+        copy.ref = ref;
+        return copy;
+    }
+
+    /**
+     * Draws the machine pictures of a group's other recipes, one per call, into a private copy of the page. A group
+     * can hold dozens of recipes and each first drawing takes milliseconds, so they are not drawn with the page.
+     * The sent page is never changed: the finished copy replaces it.
+     */
+    static final class Illustrator {
+
+        private final DisplaySnapshot page;
+        private DisplaySnapshot copy;
+        private int next;
+
+        Illustrator(DisplaySnapshot page) {
+            this.page = page;
+        }
+
+        boolean done() {
+            return next >= page.operations.size();
+        }
+
+        /** Client thread. Returns the finished copy once, when a picture was added, and otherwise null. */
+        DisplaySnapshot step() {
+            while (!done()) {
+                int index = next++;
+                Operation operation = page.operations.get(index);
+                DisplaySnapshot recipe = operation.recipe;
+                if (recipe == null || recipe.ref == null) continue;
+                // Already on the display for this connection.
+                if (recipe.picture != null && RecipePicture.delivered(recipe.picture.id)) continue;
+                Picture fresh = RecipePicture.capture(recipe.ref);
+                boolean same = fresh == null ? recipe.picture == null
+                    : recipe.picture != null && fresh.id.equals(recipe.picture.id);
+                if (!same) {
+                    if (copy == null) copy = page.shallow();
+                    DisplaySnapshot drawn = recipe.shallow();
+                    drawn.owner = copy;
+                    drawn.picture = fresh;
+                    if (fresh != null) drawn.slots(recipe.ref, null, new ArrayList<>(), new ArrayList<>());
+                    copy.operations.set(index, new Operation(operation, drawn));
+                }
+                break;
+            }
+            if (!done() || copy == null) return null;
+            DisplaySnapshot finished = copy;
+            copy = null;
+            return finished;
+        }
+    }
+
     String power, stock;
     boolean crafting, available;
     Long batches;
@@ -384,8 +536,6 @@ final class DisplaySnapshot {
 
     /** The plan's rows are totals of its chosen items. The slots are the handler's own, for one run. */
     private void depict(RecipeHandlerRef ref, GuiContainer gui) {
-        Map<String, Integer> odds = StackGuard.read(null, () -> chances(ref), java.util.Collections.emptyMap());
-        for (Row total : outputs) total.chance = odds.getOrDefault(total.key, total.chance);
         picture = RecipePicture.capture(ref);
         if (picture != null) slots(ref, gui, new ArrayList<>(), new ArrayList<>());
     }

@@ -133,6 +133,8 @@ public class WorklistScreen extends WorklistGui {
     // A new screen means a group was opened. Inventory refreshes and row clicks reuse this visit.
     private static long nextVisit;
     private final long groupVisit = ++nextVisit;
+    // Recipes the player chose here, by click, Enter or an upstream row. A restored position is not a choice.
+    private int choices;
     private List<WorklistPlan.Step> displayedGroup;
 
     DisplaySnapshot newSelection(DisplayLink link) {
@@ -164,8 +166,13 @@ public class WorklistScreen extends WorklistGui {
             : displaySnapshot(false);
         page.groupVisit = groupVisit;
         page.groupTitle = title;
-        if (selected == null) return page;
+        page.selection = choices;
+        if (selected == null) {
+            page.detail(allSteps, null, this::dependencyLabel, rootContainer());
+            return page;
+        }
         page.includePlan(selected, allSteps, plan.missingMaterials, rootContainer());
+        page.detail(allSteps, selected, this::dependencyLabel, rootContainer());
         for (var id : selected.dependencies) page.upstream.add(dependencyLabel(id));
         if (crafting != null) {
             page.batches = crafting.batches;
@@ -192,12 +199,15 @@ public class WorklistScreen extends WorklistGui {
             BookmarkItem item = plan.missingMaterials.get(i);
             int y = TOP + (i - missingScroll) * 32;
             icon(item.itemStack, left + 8, y + 4);
+            // A fluid's share of the chosen cell gets a line of its own: the pane is too narrow for both.
+            String cells = item.factor == 0 ? "" : cells(item, item.amount);
             line(
-                (item.factor == 0 ? "Reusable: " : "") + quantity(item, item.amount),
+                (item.factor == 0 ? "Reusable: " : "") + plain(item, item.amount),
                 left + 30,
-                y + 8,
+                y + (cells.isEmpty() ? 8 : 3),
                 width - left - 48,
                 0xe9bd72);
+            if (!cells.isEmpty()) line(cells, left + 30, y + 14, width - left - 48, 0xa9b7cb);
         }
         line(
             "" + plan.missingMaterials.size() + " inputs / scroll this pane",
@@ -406,10 +416,11 @@ public class WorklistScreen extends WorklistGui {
                 if (item == null) continue;
                 long total = extra.amount * selected.runs;
                 String name = (extra.liquid ? " mB " : " x ") + itemName(extra.stack);
+                String cells = extra.liquid ? FluidCells.text(total) : "";
                 quantities.add(
                     new Quantity(
                         item,
-                        extra.chance() >= 10000 ? "Out: " + total + name
+                        extra.chance() >= 10000 ? "Out: " + total + name + (cells.isEmpty() ? "" : " (" + cells + ")")
                             : "Out: about " + expected(total, extra.chance())
                                 + name
                                 + " ("
@@ -712,8 +723,19 @@ public class WorklistScreen extends WorklistGui {
         fontRendererObj.drawString(fontRendererObj.trimStringToWidth(text, Math.max(0, maximumWidth)), x, y, color);
     }
 
-    private String quantity(BookmarkItem item, long count) {
+    private String plain(BookmarkItem item, long count) {
         return count + unit(item);
+    }
+
+    /** A fluid total in the chosen cell, such as "2 x 32 kL + 12,000 L". Empty for an item. */
+    private String cells(BookmarkItem item, long count) {
+        return StackGuard.read(item.itemStack, () -> StackInfo.getFluid(item.itemStack), null) == null ? ""
+            : FluidCells.text(count);
+    }
+
+    private String quantity(BookmarkItem item, long count) {
+        String cells = cells(item, count);
+        return plain(item, count) + (cells.isEmpty() ? "" : " (" + cells + ")");
     }
 
     private String unit(BookmarkItem item) {
@@ -1110,6 +1132,7 @@ public class WorklistScreen extends WorklistGui {
         int index = scroll + (y - TOP) / rowHeight();
         if (index < steps.size()) {
             selected = steps.get(index);
+            choices++;
             scroll = 0;
             keyboardRow = -1;
             focusedButton = -1;
@@ -1181,6 +1204,7 @@ public class WorklistScreen extends WorklistGui {
         }
         if (key == org.lwjgl.input.Keyboard.KEY_RETURN && selected == null && !showMissing && !steps.isEmpty()) {
             selected = steps.get(Math.max(0, Math.min(steps.size() - 1, keyboardRow < 0 ? scroll : keyboardRow)));
+            choices++;
             scroll = 0;
             keyboardRow = -1;
             buttons();
@@ -1240,6 +1264,7 @@ public class WorklistScreen extends WorklistGui {
         WorklistPlan.Step next = dependency(selected.dependencies.get(index));
         if (next != null) {
             selected = next;
+            choices++;
             scroll = 0;
             keyboardRow = -1;
             refresh();

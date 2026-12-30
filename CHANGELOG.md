@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-beta.32
+
+- Count every fluid amount in the fluid cell you carry, wherever it is shown. On the Edge a total under one cell reads its litres and then its share of a cell, such as **2,304 L · 7.2% of 32 kL**. One run's amount says how many runs a cell feeds, such as **36 L · 888 runs per 32 kL**. A total of one cell or more keeps **2 × 32 kL + 12,000 L (76,000 L)**, and the narrow Missing column no longer breaks that total across lines. The in-game Worklist adds the same breakdown beside every mB amount: the queue, a recipe's totals, its rows and the missing lists.
+- Add **Fluid cell size** to the configuration screen: one of GregTech's nine large cells, 8,000 L to 131,072,000 L. The default is 32,000 L, the Large Aluminium Fluid Cell. The display, its calculator and its cell icon follow the choice at once.
+- Open a recipe on the Edge when you choose it from the group list in the game, by click, Enter or an upstream row. The display used to stay on the list.
+- Describe every recipe of the group to Minecraft Sync, with its totals, shortages, notes and machine picture, so a tap on a list entry on the Edge opens that recipe there in either view. The pictures of the other recipes are drawn one at a time after the page is sent.
+- Keep the machine picture of a recipe reopened after many others. The game used to count on pictures the display had already dropped, and such a recipe arrived as text rows.
+
 ## 0.1.0-beta.31
 
 - Send the armor you are wearing to Minecraft Sync for the Edge's top bar: helmet, chestplate, leggings and boots, each as its item icon with a percentage. An electric piece shows its EU charge, including IndustrialCraft, GregTech and GraviSuite items. An RF piece shows its charge, an IndustrialCraft jetpack its fuel, and other armor the durability left. An unbreakable piece is its icon alone.

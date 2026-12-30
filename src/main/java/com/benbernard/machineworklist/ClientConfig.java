@@ -44,6 +44,16 @@ public final class ClientConfig {
             true,
             "Show a Worklist recipe as its NEI machine picture with total quantities. Press V in the recipe to switch to the text rows.",
             "machineworklist.config.machineView");
+        net.minecraftforge.common.config.Property cell = config.get(
+            Configuration.CATEGORY_GENERAL,
+            "fluidCellLitres",
+            String.valueOf(FluidCells.DEFAULT),
+            "Fluid cell that amounts are counted in, on the display and in the Worklist, in litres: 8000 (Large Steel), 32000 (Large Aluminium), 64000 (Large Stainless Steel), 128000 (Large Titanium), 512000 (Large Tungstensteel), 2048000 (Large Chrome), 8192000 (Large Iridium), 32768000 (Large Osmium) or 131072000 (Large Neutronium). [default: 32000]");
+        cell.setValidValues(FluidCells.choices());
+        cell.setLanguageKey("machineworklist.config.fluidCellLitres");
+        String size = String.valueOf(FluidCells.choose(cell.getString()));
+        // A size with no cell behind it is replaced in the file, so the file says what is in use.
+        if (!size.equals(cell.getString())) cell.set(size);
         if (config.hasChanged()) config.save();
     }
 

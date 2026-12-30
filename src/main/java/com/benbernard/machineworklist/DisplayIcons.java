@@ -30,6 +30,7 @@ final class DisplayIcons {
     private static boolean failed;
 
     static void reset() {
+        cellSize = 0;
         sent.clear();
         pending.clear();
     }
@@ -53,27 +54,41 @@ final class DisplayIcons {
         }
     }
 
+    /** Later additions to the page captured last, such as the slot items of its other recipes. */
+    static <T> T extend(java.util.function.Supplier<T> work) {
+        capturing = selection;
+        try {
+            return work.get();
+        } finally {
+            capturing = null;
+        }
+    }
+
     static void restore(boolean changedWorld) {
         if (changedWorld) selection.clear();
         else selection.forEach(DisplayIcons::request);
     }
 
+    static final String CELL = "worklist:cell";
+    private static int cellSize;
+
+    /**
+     * The chosen cell's own icon, checked every tick while connected. A changed size replaces the picture the display
+     * holds under the same name.
+     */
     static void requestCell() {
-        try {
-            Class<?> list = Class.forName("gregtech.api.enums.ItemList");
-            Object cell = list.getField("Large_Fluid_Cell_Aluminium")
-                .get(null);
-            ItemStack stack = (ItemStack) list.getMethod("get", long.class, Object[].class)
-                .invoke(cell, 1L, new Object[0]);
-            if (stack != null) request("worklist:aluminium_cell", stack);
-        } catch (Throwable unavailable) {
-            // Other packs can use the same display without GregTech or this cell.
-        }
+        int size = FluidCells.cell().litres;
+        if (size == cellSize) return;
+        forget(CELL);
+        cellSize = size;
+        ItemStack stack = FluidCells.stack();
+        if (stack != null) request(CELL, stack);
     }
 
     /** The display keeps fewer icons than this list has names, so a name sent long ago may be gone there. */
     static void forget(String key) {
         sent.remove(key);
+        pending.remove(key);
     }
 
     static void request(String key, ItemStack stack) {
