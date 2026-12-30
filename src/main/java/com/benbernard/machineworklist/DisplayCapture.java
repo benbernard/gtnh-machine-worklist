@@ -158,6 +158,22 @@ public final class DisplayCapture {
         }
     }
 
+    /**
+     * The screen whose page for the display is under way. A large group's page takes several ticks, and the
+     * player may leave the Worklist before its last piece: the page is finished all the same, or the display
+     * would keep the page before it.
+     */
+    private static WorklistScreen unfinished;
+
+    /** This tick's piece of the page: from the screen on show, else from one that closed with its page under way. */
+    static DisplaySnapshot page(WorklistScreen shown, DisplayLink link) {
+        WorklistScreen source = shown != null ? shown : unfinished;
+        if (source == null) return null;
+        DisplaySnapshot page = StackGuard.read(null, () -> source.newSelection(link), null);
+        unfinished = source.buildingSelection() ? source : null;
+        return page;
+    }
+
     private static void sample() {
         boolean online = link.connected();
         int session = link.session();
@@ -174,6 +190,7 @@ public final class DisplayCapture {
         boolean changed = world != mc.theWorld;
         if (changed) {
             worklist = null;
+            unfinished = null;
             illustrator = null;
             chain = null;
             last = null;
@@ -203,9 +220,11 @@ public final class DisplayCapture {
         }
         active = online;
         if (active) {
-            if (world != null && mc.currentScreen instanceof WorklistScreen screen) {
+            WorklistScreen shown = mc.currentScreen instanceof WorklistScreen screen ? screen : null;
+            if (world == null) unfinished = null;
+            else if (shown != null || unfinished != null) {
                 long began = PROFILE ? System.nanoTime() : 0;
-                DisplaySnapshot selection = StackGuard.read(null, () -> screen.newSelection(link), null);
+                DisplaySnapshot selection = page(shown, link);
                 if (selection != null) {
                     worklist = selection;
                     illustrator = new DisplaySnapshot.Illustrator(selection);

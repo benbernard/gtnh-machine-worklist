@@ -95,9 +95,12 @@ final class DisplaySnapshot {
         private final String key;
         private final int count, index;
         private final Object handler;
+        // NEI's tooltip handlers and the recipe handler's own lines are only asked with a screen.
+        private final boolean screen;
 
-        Asked(String key, ItemStack stack, RecipeHandlerRef ref) {
+        Asked(String key, ItemStack stack, RecipeHandlerRef ref, boolean screen) {
             this.key = key;
+            this.screen = screen;
             count = stack.stackSize;
             handler = ref == null ? null : ref.handler;
             index = ref == null ? -1 : ref.recipeIndex;
@@ -107,6 +110,7 @@ final class DisplaySnapshot {
         public boolean equals(Object other) {
             return other instanceof Asked that && key.equals(that.key)
                 && count == that.count
+                && screen == that.screen
                 && handler == that.handler
                 && index == that.index;
         }
@@ -327,7 +331,7 @@ final class DisplaySnapshot {
             known.put(
                 key,
                 kept == null ? detail(shown, gui, ref)
-                    : kept.detail(new Asked(key, shown, ref), () -> detail(shown, gui, ref)));
+                    : kept.detail(new Asked(key, shown, ref, gui != null), () -> detail(shown, gui, ref)));
             DisplayIcons.request(key, shown);
         }
         Row row = new Row(key, amount, fluid, reusable);

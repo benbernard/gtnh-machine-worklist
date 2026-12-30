@@ -197,6 +197,11 @@ public class WorklistScreen extends WorklistGui {
         return advance();
     }
 
+    /** A page for the display is under way and needs more ticks, also after this screen has closed. */
+    boolean buildingSelection() {
+        return capture != null;
+    }
+
     /** Starts a page over. Only a recalculation of the view already shown keeps what NEI answered for it. */
     private void begin(boolean stockOnly) {
         if (!stockOnly) parts = new DisplaySnapshot.Parts();

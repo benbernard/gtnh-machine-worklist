@@ -67,6 +67,19 @@ final class DisplayIcons {
                 selection = page.stacks;
                 listed = page.listed;
                 kept = true;
+                capturing = null;
+                listing = null;
+                // A reconnect while the page was put together emptied the lines, and a full line refused
+                // what came last. Whatever of this page is neither sent nor waiting is asked for again.
+                page.stacks.forEach((key, stack) -> {
+                    if (sent.contains(key) || pending.containsKey(key) || later.containsKey(key)) return;
+                    background = page.listed.contains(key);
+                    try {
+                        request(key, stack);
+                    } finally {
+                        background = false;
+                    }
+                });
             }
             return finished;
         } finally {

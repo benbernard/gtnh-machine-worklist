@@ -58,6 +58,7 @@ public class NeiChainIntegrationTest {
             "iconsOfTheLastPageGoBehindThoseOfThePageOnShow",
             "displayPageAfterAStockChangeKeepsNeiAnswersAndEqualsAFreshPage",
             "displayPageOfALargeGroupIsPutTogetherOverSeveralTicks",
+            "displayPageIsFinishedAfterItsScreenClosesAndAReconnectLeavesItNoBlankIcon",
             "armorReadsChargeFuelAndWearAsPercentages",
             "armorBrokenPieceIsItsIconAlone",
             "armorIconNameIgnoresChargeAndWearButFollowsTheLook",
@@ -2565,6 +2566,53 @@ public class NeiChainIntegrationTest {
             WorklistScreen.slice = 60_000_000_000L;
             show(screen, plan.calculate(stock()), null);
             assertNotNull(screen.newSelection(link));
+        } finally {
+            WorklistScreen.slice = usual;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public void displayPageIsFinishedAfterItsScreenClosesAndAReconnectLeavesItNoBlankIcon() throws Exception {
+        WorklistPlan plan = threeRecipes("closed");
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        long usual = WorklistScreen.slice;
+        try (DesyncAuditProbe.Client client = new DesyncAuditProbe.Client()) {
+            WorklistScreen.slice = 0;
+            DisplayLink link = new DisplayLink(null, () -> true);
+            WorklistScreen screen = new WorklistScreen(null, plan);
+            show(screen, plan.calculate(stock()), null);
+            // Two pieces while the Worklist is on show. Then the player leaves it for the machine.
+            assertNull(DisplayCapture.page(screen, link));
+            assertNull(DisplayCapture.page(screen, link));
+            assertTrue(screen.buildingSelection());
+            // In the same moment the display restarts: it holds no icon any more, and the lines are emptied.
+            DisplayIcons.reset();
+            DisplayIcons.restore(false);
+            DisplaySnapshot page = null;
+            int calls = 2;
+            while (page == null && calls++ < 30) page = DisplayCapture.page(null, link);
+            // The same seven pieces as with the screen open, and the same page.
+            assertEquals(7, calls);
+            assertSamePage("closed", gson.toJsonTree(screen.selectionSnapshot()), gson.toJsonTree(page));
+            assertFalse(screen.buildingSelection());
+            // A closed screen with nothing under way is not asked again.
+            java.lang.reflect.Field unfinished = DisplayCapture.class.getDeclaredField("unfinished");
+            unfinished.setAccessible(true);
+            assertNull(unfinished.get(null));
+            assertNull(DisplayCapture.page(null, link));
+
+            // Every icon of the page waits to be sent, those the first two pieces asked for before the restart too.
+            java.util.Set<String> waiting = new java.util.HashSet<>();
+            for (String name : new String[] { "pending", "later" }) {
+                java.lang.reflect.Field line = DisplayIcons.class.getDeclaredField(name);
+                line.setAccessible(true);
+                waiting.addAll(((Map<String, ItemStack>) line.get(null)).keySet());
+            }
+            java.lang.reflect.Field kept = DisplayIcons.class.getDeclaredField("selection");
+            kept.setAccessible(true);
+            java.util.Set<String> wanted = ((Map<String, ItemStack>) kept.get(null)).keySet();
+            assertTrue(wanted.size() >= 3);
+            for (String key : wanted) assertTrue(key, waiting.contains(key));
         } finally {
             WorklistScreen.slice = usual;
         }
