@@ -377,7 +377,7 @@ public class WorklistScreen extends WorklistGui {
             described = selected.id;
             machineLines.clear();
             String power = ref == null ? null : DisplaySnapshot.power(ref);
-            if (power != null) machineLines.add(power + " per run");
+            if (power != null) machineLines.add(power.replace(" · ", ", ") + " per run");
             if (ref != null) machineLines.addAll(DisplaySnapshot.requirements(ref));
         }
         java.util.Map<String, DisplaySnapshot.Yield> odds = ref == null ? java.util.Collections.emptyMap()
@@ -467,16 +467,16 @@ public class WorklistScreen extends WorklistGui {
     /**
      * {@code each} is ten-thousandths of an item per run for an item in several slots, where the chance is only
      * the mean of the slots: six Flint slots give "3.88 per run", not "64.66% per run". A fluid reads as on the
-     * display: "about 2,304 L Molten Plastic · 7.2% of 32 kL · 50% per run".
+     * display: "about 2,304 L Molten Plastic (7.2% of 32 kL, 50% per run)".
      */
     static String chanced(long total, int chance, long each, String name, boolean liquid) {
         if (liquid) {
             // In two parts, so a very large total cannot overflow.
             long portion = total / 10000 * chance + total % 10000 * chance / 10000;
-            return "Out: about " + FluidCells.row(portion, name)
-                + " · "
-                + (each > 0 ? FluidCells.litres(each / 10000) : percent(chance))
-                + " per run";
+            String row = FluidCells.row(portion, name),
+                run = (each > 0 ? FluidCells.litres(each / 10000) : percent(chance)) + " per run)";
+            return "Out: about "
+                + (row.endsWith(")") ? row.substring(0, row.length() - 1) + ", " + run : row + " (" + run);
         }
         return "Out: about " + expected(total, chance)
             + " x "

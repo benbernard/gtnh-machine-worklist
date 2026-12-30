@@ -117,8 +117,8 @@ public class ClientConfigTest {
             assertEquals("6 × 32 kL + 16,000 L (208,000 L)", FluidCells.amount(208000));
             assertEquals("6 × 32 kL + 16,000 L (208,000 L) Oxygen", FluidCells.row(208000, "Oxygen"));
             assertEquals("1 × 32 kL (32,000 L) Oxygen", FluidCells.row(32000, "Oxygen"));
-            assertEquals("27,648 L · 86% of 32 kL", FluidCells.amount(27648));
-            assertEquals("2,100 L Water · 6.5% of 32 kL", FluidCells.row(2100, "Water"));
+            assertEquals("27,648 L (86% of 32 kL)", FluidCells.amount(27648));
+            assertEquals("2,100 L Water (6.5% of 32 kL)", FluidCells.row(2100, "Water"));
             assertEquals("0 L", FluidCells.amount(0));
             assertEquals("0 L Water", FluidCells.row(0, "Water"));
         } finally {

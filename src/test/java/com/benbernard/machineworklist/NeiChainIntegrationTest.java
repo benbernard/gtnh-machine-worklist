@@ -1758,13 +1758,13 @@ public class NeiChainIntegrationTest {
         // A chanced fluid is counted in cells by the amount to expect. An item has no cells.
         FluidCells.choose("32000");
         assertEquals(
-            "Out: about 2,304 L Molten Plastic · 7.2% of 32 kL · 50% per run",
+            "Out: about 2,304 L Molten Plastic (7.2% of 32 kL, 50% per run)",
             WorklistScreen.chanced(4608, 5000, "Molten Plastic", true));
         assertEquals(
-            "Out: about 3 × 32 kL (96,000 L) Molten Plastic · 25% per run",
+            "Out: about 3 × 32 kL (96,000 L) Molten Plastic (25% per run)",
             WorklistScreen.chanced(384000, 2500, "Molten Plastic", true));
         assertEquals(
-            "Out: about 7,500 L Water · 23% of 32 kL · 1,500 L per run",
+            "Out: about 7,500 L Water (23% of 32 kL, 1,500 L per run)",
             WorklistScreen.chanced(10000, 7500, 15_000_000, "Water", true));
         assertEquals("Out: about 0.5 x Dust (25% per run)", WorklistScreen.chanced(2, 2500, "Dust", false));
         assertTrue(
@@ -2104,7 +2104,9 @@ public class NeiChainIntegrationTest {
             quantify.invoke(screen);
             java.lang.reflect.Field machine = WorklistScreen.class.getDeclaredField("machineLines");
             machine.setAccessible(true);
-            assertEquals(Arrays.asList(power + " per run", needs.get(0), needs.get(1)), machine.get(screen));
+            assertEquals(
+                Arrays.asList("MV, 120 EU/t, 1 A, 6.0 s per run", needs.get(0), needs.get(1)),
+                machine.get(screen));
             java.lang.reflect.Field extras = WorklistScreen.class.getDeclaredField("byproducts");
             extras.setAccessible(true);
             List<?> rows = (List<?>) extras.get(screen);

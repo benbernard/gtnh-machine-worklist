@@ -134,7 +134,7 @@ final class FluidCells {
 
     /**
      * An amount in the display's words: "6 × 32 kL + 16,000 L (208,000 L)" from one cell up and
-     * "2,304 L · 7.2% of 32 kL" under one.
+     * "2,304 L (7.2% of 32 kL)" under one. The game's font draws the display's · as a dash that reads as a minus.
      */
     static String amount(long litres) {
         return row(litres, "");
@@ -144,7 +144,7 @@ final class FluidCells {
     static String row(long litres, String name) {
         String cells = text(litres), called = name.isEmpty() ? "" : " " + name;
         if (cells.isEmpty()) return litres(litres) + called;
-        return litres < chosen.litres ? litres(litres) + called + " · " + cells
+        return litres < chosen.litres ? litres(litres) + called + " (" + cells + ")"
             : cells + " (" + litres(litres) + ")" + called;
     }
 
