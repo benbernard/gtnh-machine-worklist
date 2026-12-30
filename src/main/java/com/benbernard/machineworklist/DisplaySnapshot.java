@@ -441,6 +441,15 @@ final class DisplaySnapshot {
             return next >= page.operations.size();
         }
 
+        /**
+         * Ticks to leave without a picture after a step that took this long. One at the least, as before, and one
+         * for every five milliseconds, up to a second: a handler's first drawing can take tenths of a second in
+         * one piece, and the next one is not put straight behind it.
+         */
+        static int idle(long nanos) {
+            return (int) Math.max(1, Math.min(20, nanos / 5_000_000));
+        }
+
         private boolean dropped() {
             for (Operation operation : (copy == null ? page : copy).operations) {
                 DisplaySnapshot recipe = operation.recipe;

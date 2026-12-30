@@ -34,7 +34,10 @@ final class DisplayLink implements Runnable {
 
     private final AtomicReference<Update> live = new AtomicReference<>();
     private final AtomicReference<Object> action = new AtomicReference<>();
-    private final AtomicReference<Icon> pendingIcon = new AtomicReference<>();
+    // Drawn icons on their way out. The worker sends each as soon as it is free, not one in a round.
+    private final java.util.concurrent.LinkedBlockingDeque<Icon> icons = new java.util.concurrent.LinkedBlockingDeque<>();
+    /** How many drawn icons may wait for the worker, about 9 KB each. More are not drawn until it has sent some. */
+    static final int ICONS_WAITING = 16;
 
     private final ConcurrentLinkedDeque<Object> history = new ConcurrentLinkedDeque<>();
 
@@ -83,11 +86,11 @@ final class DisplayLink implements Runnable {
     }
 
     boolean iconReady() {
-        return pendingIcon.get() == null;
+        return icons.size() < ICONS_WAITING;
     }
 
     void icon(String key, byte[] rgba) {
-        pendingIcon.set(new Icon(key, rgba));
+        icons.addLast(new Icon(key, rgba));
     }
 
     private volatile boolean connected;
@@ -178,7 +181,7 @@ final class DisplayLink implements Runnable {
                 action.set(null);
                 history.clear();
                 pictures.clear();
-                pendingIcon.set(null);
+                icons.clear();
             }
             // A pass that ended any other way shows the Error is over.
             if (!failed) rest = 0;
@@ -193,7 +196,7 @@ final class DisplayLink implements Runnable {
 
     private void pump(OutputStream out, BufferedReader response) throws IOException, InterruptedException {
         Gson gson = new Gson();
-        String previous = null;
+        String previous = null, sentPage = null;
         Object shown = null;
         long heartbeat = System.nanoTime();
         while (!closed && enabled.getAsBoolean()) {
@@ -219,8 +222,12 @@ final class DisplayLink implements Runnable {
             if (next != null && next.worklist != shown) {
                 shown = next.worklist;
                 String page = "worklist " + (shown == null ? "{}" : gson.toJson(shown));
-                // A page the display would refuse is replaced by an empty one, so the last group does not stay.
-                exchange(out, response, fits(page) ? page : "worklist {}");
+                // A stock change that altered nothing on the page gives the line the display already has.
+                if (!page.equals(sentPage)) {
+                    // A page the display would refuse is replaced by an empty one, so the last group does not stay.
+                    exchange(out, response, fits(page) ? page : "worklist {}");
+                    sentPage = page;
+                }
             }
             if (pin != null) {
                 String line = "pin " + gson.toJson(pin);
@@ -237,16 +244,20 @@ final class DisplayLink implements Runnable {
                 exchange(out, response, "ping");
                 heartbeat = System.nanoTime();
             }
-            Icon icon = pendingIcon.getAndSet(null);
-            if (icon != null) exchange(
-                out,
-                response,
-                "icon " + gson.toJson(
-                    java.util.Arrays.asList(
-                        icon.key,
-                        java.util.Base64.getEncoder()
-                            .encodeToString(icon.rgba))));
-            Thread.sleep(100);
+            // The pause between two rounds is spent waiting for icons, and each goes out when it is drawn.
+            long round = System.nanoTime() + 100_000_000L;
+            for (long left; (left = round - System.nanoTime()) > 0;) {
+                Icon icon = icons.poll(left, java.util.concurrent.TimeUnit.NANOSECONDS);
+                if (icon == null) break;
+                exchange(
+                    out,
+                    response,
+                    "icon " + gson.toJson(
+                        java.util.Arrays.asList(
+                            icon.key,
+                            java.util.Base64.getEncoder()
+                                .encodeToString(icon.rgba))));
+            }
         }
     }
 
