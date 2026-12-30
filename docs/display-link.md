@@ -77,6 +77,14 @@ total, and `each`: ten-thousandths of one item that a run gives on average.
 The display then writes "3.88 per run" in place of a percentage. A tool the
 plan keeps has the amount one run holds, on a page of totals too.
 
+From beta.34 a fluid's `key` names the fluid alone: the registry name, metadata
+and tag fingerprint of GregTech's fluid display item with its amount set to
+zero. Its icon has no number in it and its tooltip has no amount line, so every
+amount of one fluid is one entry in `items` and one `icon` message. The amount
+is in the row, and a receiver must show it there. Before beta.34 each amount
+had its own key and icon. A filled cell is an item and keeps its contents in
+its key. A page saved by an older game keeps its old keys and icons.
+
 * `queue` carries the filtered tab's complete `operations` with `machine`,
   `runs`, `ready`, `available` and `outputs`, plus whole-group `missing`.
 * `missing` carries just the group's shortages. `recipe` carries the selected
@@ -231,7 +239,14 @@ the pointed recipe after 300 ms. Before a selection on a new page the
 first visible widget is the default. Gaps after selection do not count.
 End also records an explicit NEI pin without waiting.
 The optional `power` field holds the nominal machine values alongside any
-rendered conditions. History never needs a group's stock, location or queue.
+rendered conditions. A page made without NEI's drawing (a Worklist recipe, a
+listed recipe and the history page a Worklist recipe adds) has the same text
+once in `lines`. From beta.34 the entries of `lines` after it are what
+the recipe asks for besides power, in NEI's own words, such as "Heat Capacity:
+1,200 K (Cupronickel)", "Needs Cleanroom" or "PCB Factory Tier: 2". They come
+from GregTech's own formatter for that recipe map, by reflection; another
+handler has none. The display writes them under the machine line. A receiver
+that does not look for them shows them with the other lines. History never needs a group's stock, location or queue.
 
 Sync keeps 32 recent recipes in the user's local `.machineworklist` folder.
 Only recipe data and available icons are persisted. Adjacent identical

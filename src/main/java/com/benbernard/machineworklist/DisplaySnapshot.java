@@ -143,7 +143,12 @@ final class DisplaySnapshot {
         }
     }
 
+    /** A fluid is named without its amount, so every amount of it shares one icon and one description. */
     static String key(ItemStack stack) {
+        return name(FluidCells.plain(stack));
+    }
+
+    private static String name(ItemStack stack) {
         return StackGuard.read(stack, () -> Item.itemRegistry.getNameForObject(stack.getItem()), "?") + "@"
             + StackGuard.damage(stack)
             + (stack.stackTagCompound == null ? ""
@@ -220,11 +225,13 @@ final class DisplaySnapshot {
 
     private Row row(ItemStack stack, long amount, boolean fluid, boolean reusable, GuiContainer gui,
         RecipeHandlerRef ref) {
-        String key = key(stack);
+        // The description and the icon are shared by every amount of a fluid. The row has the amount.
+        ItemStack shown = fluid ? FluidCells.plain(stack) : stack;
+        String key = name(shown);
         Map<String, Detail> known = owner == null ? items : owner.items;
         if (!known.containsKey(key)) {
-            known.put(key, detail(stack, gui, ref));
-            DisplayIcons.request(key, stack);
+            known.put(key, detail(shown, gui, ref));
+            DisplayIcons.request(key, shown);
         }
         Row row = new Row(key, amount, fluid, reusable);
         row.source = stack;
@@ -242,9 +249,7 @@ final class DisplaySnapshot {
             boolean reusable = item.factor == 0 || (step != null && step.reusableInputs.contains(item));
             // One tool serves every run, so its total is what one run holds, as the readiness count has it.
             long amount = perRun || reusable && item.factor > 0 ? item.factor : item.amount;
-            // The bookmark's fluid stack holds the whole need. One run of it is described by its own stack.
-            ItemStack stack = FluidCells.sized(item.itemStack, amount);
-            rows.add(row(stack, amount, liquid(stack) != null, reusable, gui, null));
+            rows.add(row(item.itemStack, amount, liquid(item.itemStack) != null, reusable, gui, null));
         }
     }
 
@@ -281,16 +286,9 @@ final class DisplaySnapshot {
             : null;
         if (ref == null) return null;
         machine(ref);
+        lines.addAll(requirements(ref));
         for (Coproduct extra : StackGuard.read(null, () -> coproducts(ref, step.outputs), new ArrayList<Coproduct>())) {
-            long total = extra.amount * step.runs;
-            // The handler's fluid stack holds one run. The icon beside a total carries the total.
-            Row row = row(
-                extra.liquid ? FluidCells.sized(extra.stack, total) : extra.stack,
-                total,
-                extra.liquid,
-                false,
-                gui,
-                ref);
+            Row row = row(extra.stack, extra.amount * step.runs, extra.liquid, false, gui, ref);
             row.chance = extra.chance();
             if (extra.each() > 0) row.each = extra.each();
             outputs.add(row);
@@ -514,9 +512,93 @@ final class DisplaySnapshot {
     }
 
     private void machine(RecipeHandlerRef ref) {
-        if (!(ref.handler instanceof TemplateRecipeHandler handler)) return;
+        power = power(ref);
+        if (power != null) lines.add(power);
+    }
+
+    /**
+     * What a GregTech recipe asks for besides power, in NEI's own words: "Heat Capacity: 1,200 K (Cupronickel)",
+     * "Needs Cleanroom". These are the lines RecipeMapFrontend.drawSpecialInfo and drawMetadataInfo write under the
+     * slots. Everything is found through the recipe's own objects, so another GregTech gives one warning and no line.
+     */
+    static List<String> requirements(RecipeHandlerRef ref) {
+        if (!(ref.handler instanceof TemplateRecipeHandler handler)) return new ArrayList<>();
+        Object cached, recipe;
         try {
-            if (handler.arecipes.size() <= ref.recipeIndex) return;
+            if (handler.arecipes.size() <= ref.recipeIndex) return new ArrayList<>();
+            cached = handler.arecipes.get(ref.recipeIndex);
+            recipe = cached.getClass()
+                .getField("mRecipe")
+                .get(cached);
+        } catch (Throwable unsupported) {
+            // Not a GregTech recipe.
+            return new ArrayList<>();
+        }
+        try {
+            Object map = handler.getClass()
+                .getMethod("getRecipeMap")
+                .invoke(handler);
+            Object frontend = map.getClass()
+                .getMethod("getFrontend")
+                .invoke(map);
+            Object properties = frontend.getClass()
+                .getMethod("getNEIProperties")
+                .invoke(frontend);
+            java.lang.reflect.Field field = properties.getClass()
+                .getField("neiSpecialInfoFormatter");
+            java.lang.reflect.Method format = null;
+            for (java.lang.reflect.Method method : field.getType()
+                .getMethods())
+                if (method.getName()
+                    .equals("format")) format = method;
+            java.lang.reflect.Constructor<?> build = format.getParameterTypes()[0].getDeclaredConstructors()[0];
+            build.setAccessible(true);
+            // Only the power and time lines read the two overclock objects. Text drawn here lands far off screen.
+            Object info = build.newInstance(recipe, map, null, null, -100_000, -1);
+            List<Object> found = new ArrayList<>();
+            String[] own = (String[]) recipe.getClass()
+                .getMethod("getNeiDesc")
+                .invoke(recipe);
+            if (own != null) java.util.Collections.addAll(found, own);
+            else {
+                format.setAccessible(true);
+                found.addAll((List<?>) format.invoke(field.get(properties), info));
+            }
+            Object storage = recipe.getClass()
+                .getMethod("getMetadataStorage")
+                .invoke(recipe);
+            java.lang.reflect.Method entries = storage.getClass()
+                .getMethod("getEntries");
+            entries.setAccessible(true);
+            for (Object entry : (Iterable<?>) entries.invoke(storage)) {
+                Object key = ((Map.Entry<?, ?>) entry).getKey(), value = ((Map.Entry<?, ?>) entry).getValue();
+                java.lang.reflect.Method draw = key.getClass()
+                    .getMethod("drawInfo", info.getClass(), Object.class);
+                draw.setAccessible(true);
+                // Most keys write nothing. The others can only draw, so their text is read as NEI's page is.
+                found.addAll(DisplayCapture.listen(() -> {
+                    try {
+                        draw.invoke(key, info, value);
+                    } catch (ReflectiveOperationException failure) {
+                        throw new IllegalStateException(failure);
+                    }
+                }));
+            }
+            return clean(found);
+        } catch (Throwable unsupported) {
+            StackGuard.failedOnce(
+                "recipe requirements of " + handler.getClass()
+                    .getName(),
+                unsupported);
+            return new ArrayList<>();
+        }
+    }
+
+    /** The nominal tier, EU/t, amps and seconds of a GregTech recipe, or null for another handler. */
+    static String power(RecipeHandlerRef ref) {
+        if (!(ref.handler instanceof TemplateRecipeHandler handler)) return null;
+        try {
+            if (handler.arecipes.size() <= ref.recipeIndex) return null;
             Object cached = handler.arecipes.get(ref.recipeIndex);
             Object recipe = cached.getClass()
                 .getField("mRecipe")
@@ -540,10 +622,10 @@ final class DisplaySnapshot {
             int tier = 0;
             while (tier < tiers.length - 1 && Math.abs((long) eu) > amps * (8L << (tier * 2))) tier++;
             // A machine without power, such as the Bricked Blast Furnace, has only a time.
-            power = (eu == 0 ? "" : tiers[tier] + " · " + eu + " EU/t · " + amps + " A · ") + (ticks / 20.0) + " s";
-            lines.add(power);
+            return (eu == 0 ? "" : tiers[tier] + " · " + eu + " EU/t · " + amps + " A · ") + (ticks / 20.0) + " s";
         } catch (Throwable unsupported) {
             // Non-GregTech handlers have no shared power fields.
+            return null;
         }
     }
 
@@ -623,6 +705,8 @@ final class DisplaySnapshot {
         page.machine(ref);
         // Preserve handler text on the pinned page. History also has nominal power if available.
         if (rendered > 0 && page.power != null) page.lines.remove(rendered);
+        // The handler's own text has these lines. A page made without drawing the recipe gets them here.
+        if (rendered == 0) page.lines.addAll(requirements(ref));
         page.picture = RecipePicture.capture(ref);
         page.slots(ref, gui, page.inputs, page.outputs);
         return page;

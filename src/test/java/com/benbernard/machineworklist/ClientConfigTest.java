@@ -64,7 +64,7 @@ public class ClientConfigTest {
             ClientConfig.sync();
             assertEquals(8000, FluidCells.cell().litres);
             assertEquals("Large Steel Fluid Cell", FluidCells.cell().name);
-            assertEquals("9 x 8 kL + 4,000 L", FluidCells.text(76000));
+            assertEquals("9 × 8 kL + 4,000 L", FluidCells.text(76000));
             assertEquals("28% of 8 kL", FluidCells.text(2304));
             // The saved choice survives a restart.
             ClientConfig.load(file);
@@ -104,10 +104,26 @@ public class ClientConfigTest {
         assertEquals("7.2% of 32 kL", FluidCells.text(2304, 32000, "32 kL"));
         assertEquals("12% of 32 kL", FluidCells.text(4000, 32000, "32 kL"));
         assertEquals("99% of 32 kL", FluidCells.text(31999, 32000, "32 kL"));
-        assertEquals("1 x 32 kL", FluidCells.text(32000, 32000, "32 kL"));
-        assertEquals("2 x 32 kL + 12,000 L", FluidCells.text(76000, 32000, "32 kL"));
-        assertEquals("3 x 32 kL + 12,000 L", FluidCells.text(108000, 32000, "32 kL"));
-        assertEquals("288,230,376,151,711 x 32 kL + 23,807 L", FluidCells.text(Long.MAX_VALUE, 32000, "32 kL"));
+        assertEquals("1 × 32 kL", FluidCells.text(32000, 32000, "32 kL"));
+        assertEquals("2 × 32 kL + 12,000 L", FluidCells.text(76000, 32000, "32 kL"));
+        assertEquals("3 × 32 kL + 12,000 L", FluidCells.text(108000, 32000, "32 kL"));
+        assertEquals("288,230,376,151,711 × 32 kL + 23,807 L", FluidCells.text(Long.MAX_VALUE, 32000, "32 kL"));
+        // The display's wording for the same amounts, with the same separators whatever the computer's language.
+        java.util.Locale before = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(java.util.Locale.GERMANY);
+        try {
+            FluidCells.choose("32000");
+            assertEquals("208,000 L", FluidCells.litres(208000));
+            assertEquals("6 × 32 kL + 16,000 L (208,000 L)", FluidCells.amount(208000));
+            assertEquals("6 × 32 kL + 16,000 L (208,000 L) Oxygen", FluidCells.row(208000, "Oxygen"));
+            assertEquals("1 × 32 kL (32,000 L) Oxygen", FluidCells.row(32000, "Oxygen"));
+            assertEquals("27,648 L · 86% of 32 kL", FluidCells.amount(27648));
+            assertEquals("2,100 L Water · 6.5% of 32 kL", FluidCells.row(2100, "Water"));
+            assertEquals("0 L", FluidCells.amount(0));
+            assertEquals("0 L Water", FluidCells.row(0, "Water"));
+        } finally {
+            java.util.Locale.setDefault(before);
+        }
         assertEquals(9, FluidCells.SIZES.length);
         assertEquals(FluidCells.SIZES.length, FluidCells.FIELDS.length);
         assertEquals(FluidCells.SIZES.length, FluidCells.NAMES.length);

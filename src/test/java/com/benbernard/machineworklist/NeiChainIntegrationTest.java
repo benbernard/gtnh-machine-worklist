@@ -52,6 +52,8 @@ public class NeiChainIntegrationTest {
             "displayPicturesSlotsOnceAndFallsBackToText",
             "displayTotalsRespectOutputChances",
             "displayDescribesEveryGroupRecipeAndFollowsTheGamesChoice",
+            "oneFluidIsOneIconAndOneDescriptionWhateverItsAmount",
+            "aRecipesRequirementsAndByproductsAreInBothTextViews",
             "iconsOfListedRecipesWaitBehindThePagesOwnAndAFullQueueSaysSo",
             "armorReadsChargeFuelAndWearAsPercentages",
             "armorBrokenPieceIsItsIconAlone",
@@ -1724,10 +1726,8 @@ public class NeiChainIntegrationTest {
         assertEquals(Long.valueOf(15000), coal.each);
         assertEquals(
             "Out: about 18 x Coal (1.5 per run)",
-            WorklistScreen.chanced(coal.amount, coal.chance, coal.each, " x Coal", false));
-        assertEquals(
-            "Out: about 27 x Flint (3.88 per run)",
-            WorklistScreen.chanced(42, 6466, 38800, " x Flint", false));
+            WorklistScreen.chanced(coal.amount, coal.chance, coal.each, "Coal", false));
+        assertEquals("Out: about 27 x Flint (3.88 per run)", WorklistScreen.chanced(42, 6466, 38800, "Flint", false));
         // The group list carries the chance of the recipe's own page.
         DisplaySnapshot list = DisplaySnapshot
             .worklist("Machines", Collections.singletonList(step), null, plan.missingMaterials, false, null);
@@ -1758,19 +1758,374 @@ public class NeiChainIntegrationTest {
         // A chanced fluid is counted in cells by the amount to expect. An item has no cells.
         FluidCells.choose("32000");
         assertEquals(
-            "Out: about 2304 mB Molten Plastic (7.2% of 32 kL, 50% per run)",
-            WorklistScreen.chanced(4608, 5000, " mB Molten Plastic", true));
+            "Out: about 2,304 L Molten Plastic · 7.2% of 32 kL · 50% per run",
+            WorklistScreen.chanced(4608, 5000, "Molten Plastic", true));
         assertEquals(
-            "Out: about 96000 mB Molten Plastic (3 x 32 kL, 25% per run)",
-            WorklistScreen.chanced(384000, 2500, " mB Molten Plastic", true));
-        assertEquals("Out: about 0.5 x Dust (25% per run)", WorklistScreen.chanced(2, 2500, " x Dust", false));
+            "Out: about 3 × 32 kL (96,000 L) Molten Plastic · 25% per run",
+            WorklistScreen.chanced(384000, 2500, "Molten Plastic", true));
+        assertEquals(
+            "Out: about 7,500 L Water · 23% of 32 kL · 1,500 L per run",
+            WorklistScreen.chanced(10000, 7500, 15_000_000, "Water", true));
+        assertEquals("Out: about 0.5 x Dust (25% per run)", WorklistScreen.chanced(2, 2500, "Dust", false));
         assertTrue(
-            WorklistScreen.chanced(Long.MAX_VALUE, 9999, " mB Water", true)
-                .contains(" x 32 kL"));
+            WorklistScreen.chanced(Long.MAX_VALUE, 9999, "Water", true)
+                .contains(" × 32 kL"));
         assertEquals("12.5%", WorklistScreen.percent(1250));
         assertEquals("0.01%", WorklistScreen.percent(1));
         // Without a display there is still no picture, only the same rows as before.
         assertNull(detail.picture);
+    }
+
+    /** Stands in for GregTech's fluid display item: the fluid is the damage value and the amount is in the tag. */
+    private static final class FluidPaper implements codechicken.nei.api.IStackStringifyHandler {
+
+        static ItemStack of(int fluid, int amount) {
+            ItemStack stack = new ItemStack(Items.paper, 1, fluid);
+            stack.stackTagCompound = new net.minecraft.nbt.NBTTagCompound();
+            stack.stackTagCompound.setLong("amount", amount);
+            return stack;
+        }
+
+        @Override
+        public net.minecraft.nbt.NBTTagCompound convertItemStackToNBT(ItemStack stack, boolean saveStackSize) {
+            net.minecraftforge.fluids.FluidStack fluid = getFluid(stack);
+            if (fluid == null) return null;
+            net.minecraft.nbt.NBTTagCompound tag = new net.minecraft.nbt.NBTTagCompound();
+            tag.setInteger("paperFluid", stack.getItemDamage());
+            tag.setInteger("Count", saveStackSize ? fluid.amount : 144);
+            return tag;
+        }
+
+        @Override
+        public ItemStack convertNBTToItemStack(net.minecraft.nbt.NBTTagCompound tag) {
+            return tag.hasKey("paperFluid") ? of(tag.getInteger("paperFluid"), tag.getInteger("Count")) : null;
+        }
+
+        @Override
+        public net.minecraftforge.fluids.FluidStack getFluid(ItemStack stack) {
+            if (stack.getItem() != Items.paper || stack.stackTagCompound == null) return null;
+            return new net.minecraftforge.fluids.FluidStack(
+                stack.getItemDamage() == 0 ? net.minecraftforge.fluids.FluidRegistry.WATER
+                    : net.minecraftforge.fluids.FluidRegistry.LAVA,
+                (int) stack.stackTagCompound.getLong("amount"));
+        }
+
+        @Override
+        public ItemStack normalizeRecipeQueryStack(ItemStack stack) {
+            return null;
+        }
+
+        @Override
+        public void pauseItemDamageSound(boolean pause) {}
+    }
+
+    @SuppressWarnings("unchecked")
+    public void oneFluidIsOneIconAndOneDescriptionWhateverItsAmount() throws Exception {
+        java.lang.reflect.Field queue = DisplayIcons.class.getDeclaredField("pending");
+        queue.setAccessible(true);
+        java.util.Map<String, ItemStack> pending = (java.util.Map<String, ItemStack>) queue.get(null);
+        codechicken.nei.api.IStackStringifyHandler fluids = new FluidPaper();
+        codechicken.nei.recipe.StackInfo.stackStringifyHandlers.add(fluids);
+        DisplayIcons.reset();
+        try {
+            // Three recipes of one group that need 32,000, 64,000 and 34,000 L of one fluid. One makes another fluid.
+            List<BookmarkItem> entries = new ArrayList<>();
+            RecipeId[] ids = new RecipeId[3];
+            net.minecraft.item.Item[] made = { Items.gold_ingot, Items.diamond, Items.emerald };
+            int[] amounts = { 32000, 64000, 34000 };
+            for (int i = 0; i < 3; i++) {
+                int each = amounts[i] / 2;
+                ids[i] = recipe(entries, "fluid-user-" + i, made[i], 1, 2, FluidPaper.of(0, each));
+                // The bookmark holds the whole need and one run's litres as its factor.
+                entries.set(
+                    entries.size() - 1,
+                    BookmarkItem.of(
+                        1,
+                        FluidPaper.of(0, amounts[i]),
+                        each,
+                        ids[i],
+                        BookmarkItemType.INGREDIENT,
+                        BookmarkItem
+                            .generatePermutations(FluidPaper.of(0, each), (codechicken.nei.recipe.Recipe) null)));
+                MachineRecipeHandler handler = new MachineRecipeHandler(new ItemStack(made[i])) {
+
+                    @Override
+                    public codechicken.nei.PositionedStack getResultStack(int recipe) {
+                        return null;
+                    }
+
+                    @Override
+                    public List<codechicken.nei.PositionedStack> getIngredientStacks(int recipe) {
+                        return Collections
+                            .singletonList(new codechicken.nei.PositionedStack(FluidPaper.of(0, each), 10, 10));
+                    }
+
+                    @Override
+                    public List<codechicken.nei.PositionedStack> getOtherStacks(int recipe) {
+                        return Collections
+                            .singletonList(new codechicken.nei.PositionedStack(FluidPaper.of(1, each / 10), 100, 10));
+                    }
+                };
+                cacheHandler(ids[i], handler);
+            }
+            WorklistPlan plan = new WorklistPlan(4, entries);
+            List<WorklistPlan.Step> steps = plan.calculate(new ItemStack[0]);
+            assertEquals(3, steps.size());
+            DisplaySnapshot page = DisplaySnapshot.worklist("fluids", steps, null, plan.missingMaterials, false, null);
+            page.detail(steps, null, unused -> "", null);
+            DisplaySnapshot visited = DisplaySnapshot.history(steps.get(0), null);
+            DisplaySnapshot pinned = DisplaySnapshot
+                .nei(codechicken.nei.recipe.RecipeHandlerRef.of(steps.get(1).id), Collections.emptyList(), null);
+
+            // Each row still says its own amount.
+            java.util.Set<Long> needs = new java.util.TreeSet<>();
+            java.util.Set<String> water = new java.util.HashSet<>(), lava = new java.util.HashSet<>();
+            for (DisplaySnapshot.Operation operation : page.operations) {
+                DisplaySnapshot.Row need = operation.recipe.inputs.get(0), extra = operation.recipe.outputs.get(1);
+                assertTrue(need.fluid && extra.fluid);
+                needs.add(need.amount);
+                assertEquals(need.amount / 10, extra.amount);
+                water.add(need.key);
+                lava.add(extra.key);
+            }
+            assertEquals(new java.util.TreeSet<>(Arrays.asList(32000L, 34000L, 64000L)), needs);
+            assertEquals(130000, page.missing.get(0).amount);
+            water.add(page.missing.get(0).key);
+            water.add(visited.inputs.get(0).key);
+            water.add(pinned.inputs.get(0).key);
+            lava.add(visited.outputs.get(0).key);
+            assertEquals(1, water.size());
+            assertEquals(1, lava.size());
+            assertNotEquals(water, lava);
+
+            // One icon goes out for each fluid, and its stack has no amount left to draw or describe.
+            java.util.Map<String, ItemStack> waiting = new java.util.HashMap<>(pending);
+            java.lang.reflect.Field behind = DisplayIcons.class.getDeclaredField("later");
+            behind.setAccessible(true);
+            waiting.putAll((java.util.Map<String, ItemStack>) behind.get(null));
+            assertEquals(5, waiting.size());
+            for (ItemStack stack : waiting.values())
+                if (stack.getItem() == Items.paper) assertEquals(0, stack.stackTagCompound.getLong("amount"));
+            assertEquals(5, page.items.size());
+
+            // An item and a filled bucket are what they were.
+            ItemStack bucket = new ItemStack(Items.water_bucket), iron = new ItemStack(Items.iron_ingot, 7);
+            assertSame(bucket, FluidCells.plain(bucket));
+            assertSame(iron, FluidCells.plain(iron));
+            assertNull(FluidCells.plain(null));
+        } finally {
+            codechicken.nei.recipe.StackInfo.stackStringifyHandlers.remove(fluids);
+            DisplayIcons.reset();
+        }
+    }
+
+    /** The members of GregTech 5.09.51.482 that the requirement lines are read through. */
+    public static final class Greg {
+
+        public static final class Info {
+
+            final Object recipe;
+
+            Info(Object recipe, Object map, Object describer, Object calculator, int y, int color) {
+                this.recipe = recipe;
+            }
+        }
+
+        public interface Formatter {
+
+            List<String> format(Info info);
+        }
+
+        public static final class Properties {
+
+            public final Formatter neiSpecialInfoFormatter = info -> Collections
+                .singletonList("Heat Capacity: " + ((Recipe) info.recipe).mSpecialValue + " K");
+        }
+
+        public static final class Frontend {
+
+            public Properties getNEIProperties() {
+                return new Properties();
+            }
+        }
+
+        public static final class RecipeMap {
+
+            public Frontend getFrontend() {
+                return new Frontend();
+            }
+
+            public int getAmperage() {
+                return 1;
+            }
+        }
+
+        public static final class Key {
+
+            public void drawInfo(Info info, Object value) {
+                // GregTech draws this with the game's font, where the display's hook hears it.
+                DisplayCapture.recipeText("PCB Factory Tier: " + value);
+            }
+        }
+
+        public static final class Storage {
+
+            public java.util.Set<java.util.Map.Entry<Key, Object>> getEntries() {
+                return Collections.singletonMap(new Key(), (Object) 2)
+                    .entrySet();
+            }
+        }
+
+        public static final class Recipe {
+
+            public int mEUt = 120, mDuration = 120, mSpecialValue = 1200;
+            String[] own;
+
+            public String[] getNeiDesc() {
+                return own;
+            }
+
+            public Storage getMetadataStorage() {
+                return new Storage();
+            }
+        }
+
+        public static class Handler extends codechicken.nei.recipe.TemplateRecipeHandler {
+
+            public final class Cached extends CachedRecipe {
+
+                public final Recipe mRecipe = new Recipe();
+
+                @Override
+                public codechicken.nei.PositionedStack getResult() {
+                    return null;
+                }
+
+                @Override
+                public List<codechicken.nei.PositionedStack> getOtherStacks() {
+                    return Arrays.asList(
+                        new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                            new ItemStack(Items.iron_ingot),
+                            0,
+                            0,
+                            10000),
+                        new gregtech.nei.GTNEIDefaultHandler.FixedPositionedStack(
+                            new ItemStack(Items.coal),
+                            18,
+                            0,
+                            1111));
+                }
+            }
+
+            final Cached cached = new Cached();
+
+            Handler() {
+                arecipes.add(cached);
+            }
+
+            public RecipeMap getRecipeMap() {
+                return new RecipeMap();
+            }
+
+            @Override
+            public String getRecipeName() {
+                return "Fixture furnace";
+            }
+
+            @Override
+            public String getGuiTexture() {
+                return "";
+            }
+        }
+
+        /** A GregTech whose recipe map has no frontend. */
+        public static final class Changed extends Handler {
+
+            @Override
+            public RecipeMap getRecipeMap() {
+                return null;
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public void aRecipesRequirementsAndByproductsAreInBothTextViews() throws Exception {
+        String power = "MV · 120 EU/t · 1 A · 6.0 s";
+        List<String> needs = Arrays.asList("Heat Capacity: 1200 K", "PCB Factory Tier: 2");
+        Greg.Handler handler = new Greg.Handler();
+        codechicken.nei.recipe.RecipeHandlerRef ref = codechicken.nei.recipe.RecipeHandlerRef.of(handler, 0);
+        assertEquals(power, DisplaySnapshot.power(ref));
+        assertEquals(needs, DisplaySnapshot.requirements(ref));
+        // Its own text stands in for the map's.
+        handler.cached.mRecipe.own = new String[] { "Own words" };
+        assertEquals(Arrays.asList("Own words", "PCB Factory Tier: 2"), DisplaySnapshot.requirements(ref));
+        handler.cached.mRecipe.own = null;
+        // Another GregTech, and a handler that is not GregTech's, give no line and no exception.
+        assertTrue(
+            DisplaySnapshot.requirements(codechicken.nei.recipe.RecipeHandlerRef.of(new Greg.Changed(), 0))
+                .isEmpty());
+        assertTrue(
+            DisplaySnapshot
+                .requirements(
+                    codechicken.nei.recipe.RecipeHandlerRef.of(new MachineRecipeHandler(new ItemStack(Items.flint)), 0))
+                .isEmpty());
+
+        List<BookmarkItem> entries = new ArrayList<>();
+        RecipeId id = recipe(entries, "furnace", Items.iron_ingot, 1, 48, new ItemStack(Items.clay_ball));
+        java.lang.reflect.Field cache = codechicken.nei.recipe.RecipeHandlerRef.class
+            .getDeclaredField("recipeRefCache");
+        cache.setAccessible(true);
+        ((java.util.Map<RecipeId, codechicken.nei.recipe.RecipeHandlerRef>) cache.get(null)).put(id, ref);
+        WorklistPlan plan = new WorklistPlan(3, entries);
+        WorklistPlan.Step step = plan.calculate(new ItemStack[0])
+            .get(0);
+        List<String> expected = new ArrayList<>(Collections.singletonList(power));
+        expected.addAll(needs);
+        DisplaySnapshot detail = DisplaySnapshot
+            .worklist("Machines", Collections.emptyList(), step, plan.missingMaterials, false, null);
+        assertEquals(power, detail.power);
+        // The plan's notes come first. What follows the machine line is what the recipe asks for.
+        assertEquals(expected, detail.lines.subList(detail.lines.size() - 3, detail.lines.size()));
+        assertEquals(expected, DisplaySnapshot.history(step, null).lines);
+        // A page read off NEI's own drawing has the handler's lines already.
+        assertEquals(
+            Arrays.asList("Usage: 120 EU/t (MV)", "Heat Capacity: 1,200 K"),
+            DisplaySnapshot.nei(ref, Arrays.asList("Usage: 120 EU/t (MV)", "Heat Capacity: 1,200 K"), null).lines);
+
+        try (DesyncAuditProbe.Client client = new DesyncAuditProbe.Client()) {
+            WorklistScreen screen = new WorklistScreen(null, plan);
+            screen.mc = client.mc;
+            java.lang.reflect.Field chosen = WorklistScreen.class.getDeclaredField("selected");
+            chosen.setAccessible(true);
+            chosen.set(screen, step);
+            java.lang.reflect.Method quantify = WorklistScreen.class.getDeclaredMethod("quantify");
+            quantify.setAccessible(true);
+            quantify.invoke(screen);
+            quantify.invoke(screen);
+            java.lang.reflect.Field machine = WorklistScreen.class.getDeclaredField("machineLines");
+            machine.setAccessible(true);
+            assertEquals(Arrays.asList(power + " per run", needs.get(0), needs.get(1)), machine.get(screen));
+            java.lang.reflect.Field extras = WorklistScreen.class.getDeclaredField("byproducts");
+            extras.setAccessible(true);
+            List<?> rows = (List<?>) extras.get(screen);
+            assertEquals(1, rows.size());
+            java.lang.reflect.Field text = rows.get(0)
+                .getClass()
+                .getDeclaredField("text");
+            text.setAccessible(true);
+            assertEquals("Out: about 5.3 x Coal (11.11% per run)", text.get(rows.get(0)));
+            // Three machine rows, the product, the by-product, the input and the plan's note on the chance.
+            java.lang.reflect.Method count = WorklistScreen.class.getDeclaredMethod("rowCount");
+            count.setAccessible(true);
+            assertEquals(6 + step.notes.size(), count.invoke(screen));
+            java.lang.reflect.Method item = WorklistScreen.class.getDeclaredMethod("detailItem", int.class);
+            item.setAccessible(true);
+            assertNull(item.invoke(screen, 2));
+            assertSame(step.outputs.get(0), item.invoke(screen, 3));
+            assertEquals(Items.coal, ((BookmarkItem) item.invoke(screen, 4)).itemStack.getItem());
+            assertSame(step.inputs.get(0), item.invoke(screen, 5));
+            assertNull(item.invoke(screen, 6));
+        }
     }
 
     @SuppressWarnings("unchecked")

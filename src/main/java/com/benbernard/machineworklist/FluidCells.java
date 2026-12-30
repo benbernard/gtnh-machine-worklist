@@ -42,8 +42,8 @@ final class FluidCells {
     }
 
     /**
-     * A fluid's stack carries its own amount, which its icon and its details show. The stack for an amount other than
-     * the bookmarked one, such as what is still missing or one run of it, must carry that amount.
+     * A fluid's stack carries its own amount, which the game's icon and tooltip show. The stack for an amount other
+     * than the bookmarked one, such as what is still missing, must carry that amount.
      */
     static ItemStack sized(ItemStack stack, long amount) {
         if (stack == null || amount <= 0 || amount > Integer.MAX_VALUE) return stack;
@@ -54,6 +54,21 @@ final class FluidCells {
             FluidStack held = copy == null ? null : StackInfo.getFluid(copy);
             // Only a stack NEI rebuilt as the same fluid with this amount replaces the original.
             return held != null && held.amount == amount && held.isFluidEqual(fluid) ? copy : stack;
+        }, stack);
+    }
+
+    /**
+     * The fluid itself, for the display: the same stack whatever its amount, so one fluid has one name, one icon with
+     * no number in it and one description. The rows say the amount. An item or a filled cell is returned as it is.
+     */
+    static ItemStack plain(ItemStack stack) {
+        if (stack == null) return null;
+        return StackGuard.read(stack, () -> {
+            FluidStack fluid = DisplaySnapshot.liquid(stack);
+            if (fluid == null) return stack;
+            ItemStack copy = StackInfo.withAmount(stack, 0);
+            FluidStack held = copy == null ? null : StackInfo.getFluid(copy);
+            return held != null && held.isFluidEqual(fluid) ? copy : stack;
         }, stack);
     }
 
@@ -112,10 +127,28 @@ final class FluidCells {
         }
     }
 
+    /** The one way the Worklist writes a fluid amount: "208,000 L", with the same separators on every machine. */
+    static String litres(long amount) {
+        return String.format(Locale.ROOT, "%,d L", amount);
+    }
+
     /**
-     * A total in cells for the Worklist's own lines, in the game font's plain letters: "3 x 32 kL + 4,000 L" from one
-     * cell up and "7.2% of 32 kL" under one. Empty for nothing.
+     * An amount in the display's words: "6 × 32 kL + 16,000 L (208,000 L)" from one cell up and
+     * "2,304 L · 7.2% of 32 kL" under one.
      */
+    static String amount(long litres) {
+        return row(litres, "");
+    }
+
+    /** The same with the fluid's name after the amount, where an item's row has it. */
+    static String row(long litres, String name) {
+        String cells = text(litres), called = name.isEmpty() ? "" : " " + name;
+        if (cells.isEmpty()) return litres(litres) + called;
+        return litres < chosen.litres ? litres(litres) + called + " · " + cells
+            : cells + " (" + litres(litres) + ")" + called;
+    }
+
+    /** A total in cells: "3 × 32 kL + 4,000 L" from one cell up and "7.2% of 32 kL" under one. Empty for nothing. */
     static String text(long litres) {
         return text(litres, chosen.litres, label());
     }
@@ -124,7 +157,7 @@ final class FluidCells {
         if (litres <= 0) return "";
         if (litres < cell) return share(litres, cell) + " of " + label;
         long rest = litres % cell;
-        return String.format(Locale.ROOT, "%,d x %s", litres / cell, label)
+        return String.format(Locale.ROOT, "%,d × %s", litres / cell, label)
             + (rest == 0 ? "" : String.format(Locale.ROOT, " + %,d L", rest));
     }
 

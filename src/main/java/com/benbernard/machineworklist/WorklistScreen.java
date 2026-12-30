@@ -64,6 +64,10 @@ public class WorklistScreen extends WorklistGui {
 
     private static final int QUANTITY_ROW = 20;
     private final List<Quantity> quantities = new ArrayList<>();
+    // What the text rows add to the plan's own, as the picture and its totals show it.
+    private final List<Quantity> byproducts = new ArrayList<>();
+    private final List<String> machineLines = new ArrayList<>();
+    private codechicken.nei.recipe.Recipe.RecipeId described;
     private RecipePicture picture;
     private codechicken.nei.recipe.Recipe.RecipeId pictured;
     // Where the picture and its totals were last laid out, in GUI pixels.
@@ -202,15 +206,21 @@ public class WorklistScreen extends WorklistGui {
             BookmarkItem item = plan.missingMaterials.get(i);
             int y = TOP + (i - missingScroll) * 32;
             icon(item.itemStack, left + 8, y + 4);
-            // A fluid's share of the chosen cell gets a line of its own: the pane is too narrow for both.
-            String cells = item.factor == 0 ? "" : cells(item, item.amount);
+            // A fluid's amount gets a line of its own, as on the display: the pane is too narrow for both.
+            boolean liquid = item.factor != 0 && liquid(item);
+            int room = width - left - 48;
             line(
-                (item.factor == 0 ? "Reusable: " : "") + plain(item, item.amount),
+                liquid ? itemName(item.itemStack) : (item.factor == 0 ? "Reusable: " : "") + plain(item, item.amount),
                 left + 30,
-                y + (cells.isEmpty() ? 8 : 3),
-                width - left - 48,
+                y + (liquid ? 3 : 8),
+                room,
                 0xe9bd72);
-            if (!cells.isEmpty()) line(cells, left + 30, y + 14, width - left - 48, 0xa9b7cb);
+            if (liquid) {
+                String amount = FluidCells.amount(item.amount);
+                // Never cut an amount short. The litres alone always fit.
+                if (fontRendererObj.getStringWidth(amount) > room) amount = FluidCells.litres(item.amount);
+                line(amount, left + 30, y + 14, room, 0xa9b7cb);
+            }
         }
         line(
             "" + plan.missingMaterials.size() + " inputs / scroll this pane",
@@ -360,8 +370,16 @@ public class WorklistScreen extends WorklistGui {
     /** The picture already shows one run. These rows are only the totals for every remaining run. */
     private void quantify() {
         quantities.clear();
+        byproducts.clear();
         if (selected == null) return;
         RecipeHandlerRef ref = StackGuard.read(null, () -> RecipeHandlerRef.of(selected.id), null);
+        if (!selected.id.equals(described)) {
+            described = selected.id;
+            machineLines.clear();
+            String power = ref == null ? null : DisplaySnapshot.power(ref);
+            if (power != null) machineLines.add(power + " per run");
+            if (ref != null) machineLines.addAll(DisplaySnapshot.requirements(ref));
+        }
         java.util.Map<String, DisplaySnapshot.Yield> odds = ref == null ? java.util.Collections.emptyMap()
             : StackGuard.read(null, () -> DisplaySnapshot.yields(ref), java.util.Collections.emptyMap());
         quantities.add(
@@ -393,7 +411,8 @@ public class WorklistScreen extends WorklistGui {
                     new Quantity(
                         input,
                         "In: " + quantity(input, input.amount)
-                            + (shortfall > 0 ? " / short " + shortfall + (liquid(input) ? " mB" : "") : ""),
+                            + (shortfall > 0 ? " / short " + (liquid(input) ? FluidCells.litres(shortfall) : shortfall)
+                                : ""),
                         color));
             }
         }
@@ -408,8 +427,8 @@ public class WorklistScreen extends WorklistGui {
                             output.amount,
                             chance.chance(),
                             chance.each(),
-                            unit(output),
-                            !cells(output, output.amount).isEmpty()),
+                            itemName(output.itemStack),
+                            liquid(output)),
                     0x67dbc4));
         }
         // The group tracks the outputs it was saved for. A run still makes the handler's other outputs.
@@ -422,14 +441,14 @@ public class WorklistScreen extends WorklistGui {
                 ItemStack whole = extra.liquid ? FluidCells.sized(extra.stack, total) : extra.stack;
                 BookmarkItem item = StackGuard.read(whole, () -> BookmarkItem.of(0, whole), null);
                 if (item == null) continue;
-                String name = (extra.liquid ? " mB " : " x ") + itemName(extra.stack);
-                String cells = extra.liquid ? FluidCells.text(total) : "";
-                quantities.add(
-                    new Quantity(
-                        item,
-                        extra.chance() >= 10000 ? "Out: " + total + name + (cells.isEmpty() ? "" : " (" + cells + ")")
-                            : chanced(total, extra.chance(), extra.each(), name, extra.liquid),
-                        0x67dbc4));
+                String name = itemName(extra.stack);
+                Quantity row = new Quantity(
+                    item,
+                    extra.chance() < 10000 ? chanced(total, extra.chance(), extra.each(), name, extra.liquid)
+                        : "Out: " + (extra.liquid ? FluidCells.row(total, name) : total + " x " + name),
+                    0x67dbc4);
+                quantities.add(row);
+                byproducts.add(row);
             }
         if (!selected.unresolvedInputs.isEmpty()) quantities.add(
             new Quantity(
@@ -447,15 +466,22 @@ public class WorklistScreen extends WorklistGui {
 
     /**
      * {@code each} is ten-thousandths of an item per run for an item in several slots, where the chance is only
-     * the mean of the slots: six Flint slots give "3.88 per run", not "64.66% per run".
+     * the mean of the slots: six Flint slots give "3.88 per run", not "64.66% per run". A fluid reads as on the
+     * display: "about 2,304 L Molten Plastic · 7.2% of 32 kL · 50% per run".
      */
     static String chanced(long total, int chance, long each, String name, boolean liquid) {
-        // In two parts, so a very large total cannot overflow.
-        String cells = liquid ? FluidCells.text(total / 10000 * chance + total % 10000 * chance / 10000) : "";
+        if (liquid) {
+            // In two parts, so a very large total cannot overflow.
+            long portion = total / 10000 * chance + total % 10000 * chance / 10000;
+            return "Out: about " + FluidCells.row(portion, name)
+                + " · "
+                + (each > 0 ? FluidCells.litres(each / 10000) : percent(chance))
+                + " per run";
+        }
         return "Out: about " + expected(total, chance)
+            + " x "
             + name
             + " ("
-            + (cells.isEmpty() ? "" : cells + ", ")
             + (each > 0 ? decimal(each / 10000.0) : percent(chance))
             + " per run)";
     }
@@ -593,8 +619,8 @@ public class WorklistScreen extends WorklistGui {
                     long missing = counts.get(entry.getKey()) - available;
                     if (missing > 0) {
                         explanations.add(
-                            "Need " + missing
-                                + (liquid(input) ? " mB more " : " more ")
+                            "Need " + (liquid(input) ? FluidCells.litres(missing) : missing)
+                                + " more "
                                 + itemName(input.itemStack)
                                 + (input.factor == 0 ? " (reusable tool)." : " for one machine run."));
                         named = true;
@@ -725,7 +751,9 @@ public class WorklistScreen extends WorklistGui {
 
     private int rowCount() {
         if (machine()) return quantities.size();
-        if (selected != null) return explanations.size() + selected.outputs.size()
+        if (selected != null) return explanations.size() + machineLines.size()
+            + selected.outputs.size()
+            + byproducts.size()
             + selected.inputs.size()
             + selected.dependencies.size()
             + selected.notes.size();
@@ -757,22 +785,23 @@ public class WorklistScreen extends WorklistGui {
     }
 
     private String plain(BookmarkItem item, long count) {
-        return count + unit(item);
+        return (liquid(item) ? FluidCells.litres(count) + " " : count + " x ") + itemName(item.itemStack);
     }
 
-    /** A fluid total in the chosen cell, such as "2 x 32 kL + 12,000 L". Empty for an item. */
-    private String cells(BookmarkItem item, long count) {
-        return StackGuard.read(item.itemStack, () -> StackInfo.getFluid(item.itemStack), null) == null ? ""
-            : FluidCells.text(count);
-    }
-
+    /** A total, with a fluid counted in the chosen cell. */
     private String quantity(BookmarkItem item, long count) {
-        String cells = cells(item, count);
-        return plain(item, count) + (cells.isEmpty() ? "" : " (" + cells + ")");
+        return liquid(item) ? FluidCells.row(count, itemName(item.itemStack)) : plain(item, count);
     }
 
-    private String unit(BookmarkItem item) {
-        return (liquid(item) ? " mB " : " x ") + itemName(item.itemStack);
+    /** Text rows, top to bottom: explanations, machine, outputs, by-products, inputs, upstream, notes. */
+    private BookmarkItem detailItem(int index) {
+        index -= explanations.size() + machineLines.size();
+        if (index < 0) return null;
+        if (index < selected.outputs.size()) return selected.outputs.get(index);
+        index -= selected.outputs.size();
+        if (index < byproducts.size()) return byproducts.get(index).item;
+        index -= byproducts.size();
+        return index < selected.inputs.size() ? selected.inputs.get(index) : null;
     }
 
     static boolean liquid(BookmarkItem item) {
@@ -941,12 +970,8 @@ public class WorklistScreen extends WorklistGui {
         int index = scroll + (y - TOP) / rowHeight();
         if (index >= rowCount()) return null;
         BookmarkItem item = null;
-        if (selected != null) {
-            index -= explanations.size();
-            if (index >= 0 && index < selected.outputs.size()) item = selected.outputs.get(index);
-            else if (index >= selected.outputs.size() && index < selected.outputs.size() + selected.inputs.size())
-                item = selected.inputs.get(index - selected.outputs.size());
-        } else if (showMissing) item = plan.missingMaterials.get(index);
+        if (selected != null) item = detailItem(index);
+        else if (showMissing) item = plan.missingMaterials.get(index);
         else if (x < 38) item = steps.get(index).outputs.get(0);
         return item;
     }
@@ -980,6 +1005,21 @@ public class WorklistScreen extends WorklistGui {
             return;
         }
         index -= explanations.size();
+        if (index < machineLines.size()) {
+            line(machineLines.get(index), 18, y + 9, listRight() - 40, 0xffffff);
+            return;
+        }
+        index -= machineLines.size();
+        if (index >= selected.outputs.size()) {
+            int extra = index - selected.outputs.size();
+            if (extra < byproducts.size()) {
+                Quantity row = byproducts.get(extra);
+                icon(row.item.itemStack, 18, y + 5);
+                line(row.text, 40, y + 9, listRight() - 60, row.color);
+                return;
+            }
+            index -= byproducts.size();
+        }
         if (index < selected.outputs.size()) drawMaterial(selected.outputs.get(index), "Produces: ", y, 0x67dbc4);
         else if (index < selected.outputs.size() + selected.inputs.size()) {
             BookmarkItem item = selected.inputs.get(index - selected.outputs.size());
@@ -1295,7 +1335,8 @@ public class WorklistScreen extends WorklistGui {
 
     private void openDependency(int row) {
         if (selected == null) return;
-        int index = row - explanations.size() - selected.outputs.size() - selected.inputs.size();
+        int index = row - explanations
+            .size() - machineLines.size() - selected.outputs.size() - byproducts.size() - selected.inputs.size();
         if (index < 0 || index >= selected.dependencies.size()) return;
         WorklistPlan.Step next = dependency(selected.dependencies.get(index));
         if (next != null) {
@@ -1312,12 +1353,8 @@ public class WorklistScreen extends WorklistGui {
         int index = keyboardRow < 0 ? scroll : keyboardRow;
         BookmarkItem item = null;
         if (machine()) item = index < quantities.size() ? quantities.get(index).item : null;
-        else if (selected != null) {
-            index -= explanations.size();
-            if (index >= 0 && index < selected.outputs.size()) item = selected.outputs.get(index);
-            else if (index >= selected.outputs.size() && index < selected.outputs.size() + selected.inputs.size())
-                item = selected.inputs.get(index - selected.outputs.size());
-        } else if (showMissing && index < plan.missingMaterials.size()) item = plan.missingMaterials.get(index);
+        else if (selected != null) item = detailItem(index);
+        else if (showMissing && index < plan.missingMaterials.size()) item = plan.missingMaterials.get(index);
         else if (!showMissing && index < steps.size()) item = steps.get(index).outputs.get(0);
         if (item != null)
             mc.displayGuiScreen(new InformationScreen(this, "Item information", itemInformation(item.itemStack)));
