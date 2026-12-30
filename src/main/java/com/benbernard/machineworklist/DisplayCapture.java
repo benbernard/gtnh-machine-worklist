@@ -88,6 +88,7 @@ public final class DisplayCapture {
         String facing, dimensionName;
         ArmorReadout.Piece[] armor;
         BaubleReadout.Worn[] baubles;
+        List<EquipmentReadout.Carried> equipment;
         FluidCells.Cell cell;
 
         Live(Minecraft mc) {
@@ -98,6 +99,7 @@ public final class DisplayCapture {
             tooltip = joined ? chain != null ? chain : last : null;
             if (!joined) {
                 BaubleReadout.watch(null);
+                EquipmentReadout.reset();
                 return;
             }
             cell = FluidCells.cell();
@@ -121,6 +123,7 @@ public final class DisplayCapture {
             }
             armor = StackGuard.read(null, () -> ArmorReadout.sample(player.inventory.armorInventory), null);
             baubles = StackGuard.read(null, () -> BaubleReadout.sample(player), null);
+            equipment = StackGuard.read(null, () -> EquipmentReadout.sample(player.inventory.mainInventory), null);
         }
     }
 
@@ -206,6 +209,7 @@ public final class DisplayCapture {
             DisplayIcons.reset();
             ArmorReadout.reset();
             BaubleReadout.reset();
+            EquipmentReadout.reset();
             RecipePicture.reset(changed);
             if (online && !changed) RecipePicture.restore();
             if (online || changed) DisplayIcons.restore(changed);
