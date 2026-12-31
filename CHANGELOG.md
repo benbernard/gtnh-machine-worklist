@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-beta.39
+
+- Send the open Thaumcraft research table note to Sidecar, including its active cells, placed aspects, installed combinations and available points. Closing the table or removing the note clears it.
+
 ## Minecraft Sync companion
 
 - The companion display is now called Sidecar. Find it under Minecraft Sync → Sidecar. Worklist remains the recipe and planning page. No mod update is needed for the name change.

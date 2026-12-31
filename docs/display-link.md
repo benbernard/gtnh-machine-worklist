@@ -62,6 +62,8 @@ compact JSON after an operation and one space. The app never sends game actions.
 | `icon` | JSON array of key and base64 pixels. Exactly 48 × 48 straight RGBA bytes, bottom row first. An icon may arrive after its text or be absent. |
 | `ping` | No space or body. Sent after two seconds without a live change. The app times out after six seconds without input. |
 
+From beta.39, optional `live.research` contains `key`, `complete`, `radius` and `cells` while a research note is open. Each cell has axial integers `q,r`, an `aspect` tag (empty for a free space) and `fixed` for original anchors. Missing coordinates inside max(|q|, |r|, |q+r|) ≤ radius are void. Optional `components` maps installed aspect tags to component tags and `points` gives pool plus table counts. Replace the whole snapshot on each live frame and clear on absence or disconnect. The companion can submit the puzzle without its key to Minecraft Sync for solving.
+
 A subject has `lines` and optionally `key` and `item`. A detail has `name`
 and `tooltip` lines. Keep Minecraft § formatting. NEI spacing and non-text
 control tokens are removed. WAILA cells become text separated by spaces,
