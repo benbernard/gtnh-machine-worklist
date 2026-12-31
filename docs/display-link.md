@@ -333,8 +333,12 @@ not read.
 ### Carried ammunition
 
 `equipment` contains `key`, `name` and `count` for each Tinkers’ Construct
-ammunition stack in the main inventory, sampled twice a second. Worn
-ammunition is reported in `baubles` instead.
+ammunition or vanilla arrow stack in the main inventory, sampled twice a second.
+Tinkers’ Construct uses its `IAmmo` interface to read `InfiTool.Ammo` and the
+stack’s refill capacity. Vanilla arrows use the ordinary stack size. Worn
+ammunition is reported in `baubles` instead. The display shows a projectile
+count. If expressed as a percentage for a Tinkers’ stack, it is the count divided
+by that stack’s refill capacity.
 
 ### Worn baubles
 
@@ -350,7 +354,7 @@ sends none: the display then shows no baubles.
 | `key` | The name of the icon, built as for armor. |
 | `name` | The item's display name, at most 80 characters. Absent when the item cannot give one. |
 | `percent`, `kind` | As for armor, from the same reading in the same order. A bauble with nothing to run out has neither. |
-| `count` | Remaining Tinkers’ Construct ammunition, from its `IAmmo` interface. |
+| `count`, `capacity` | Remaining projectiles and full refill capacity, from Tinkers’ Construct’s `IAmmo` interface. Tinkers’ ammunition omits the durability percentage. |
 | `age` | Whole minutes since the server last sent this stack to the client. Present only with a level or count, and absent while the reading is known to be current. |
 
 Baubles is found by name through `baubles.api.BaublesApi.getBaubles` and

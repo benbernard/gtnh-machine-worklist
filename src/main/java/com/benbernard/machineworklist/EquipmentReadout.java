@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 
 /** Ammunition carried outside the Baubles slots. The client already receives inventory updates. */
@@ -15,11 +16,13 @@ final class EquipmentReadout {
 
         final String key, name;
         final int count;
+        final Integer capacity;
 
-        Carried(String key, String name, int count) {
+        Carried(String key, String name, int count, Integer capacity) {
             this.key = key;
             this.name = name;
             this.count = count;
+            this.capacity = capacity;
         }
     }
 
@@ -30,7 +33,7 @@ final class EquipmentReadout {
 
     private static boolean looked;
     private static Class<?> ammo;
-    private static Method count;
+    private static Method count, capacity;
 
     private EquipmentReadout() {}
 
@@ -50,7 +53,7 @@ final class EquipmentReadout {
             String key = ArmorReadout.key(stack);
             if (visible.add(key) && !icons.contains(key)) DisplayIcons.forget(key);
             DisplayIcons.request(key, stack);
-            next.add(new Carried(key, name(stack), remaining));
+            next.add(new Carried(key, name(stack), remaining, capacity(stack)));
         }
         icons = visible;
         shown = next;
@@ -64,25 +67,37 @@ final class EquipmentReadout {
 
     static Integer count(ItemStack stack) {
         if (stack == null) return null;
+        if (stack.getItem() == Items.arrow) return Math.max(0, stack.stackSize);
+        return isTinkersAmmo(stack) ? read(stack, count) : null;
+    }
+
+    static Integer capacity(ItemStack stack) {
+        Integer maximum = isTinkersAmmo(stack) ? read(stack, capacity) : null;
+        return maximum != null && maximum > 0 ? maximum : null;
+    }
+
+    static boolean isTinkersAmmo(ItemStack stack) {
         if (!looked) {
             looked = true;
             try {
                 Class<?> type = Class.forName("tconstruct.library.weaponry.IAmmo");
                 count = type.getMethod("getAmmoCount", ItemStack.class);
+                capacity = type.getMethod("getMaxAmmo", ItemStack.class);
                 ammo = type;
             } catch (ReflectiveOperationException | LinkageError absent) {
                 // Tinkers' Construct is optional.
             }
         }
-        if (ammo == null || !ammo.isInstance(stack.getItem())) return null;
-        return ArmorReadout.guarded(stack, () -> invokeCount(stack), null);
+        return ammo != null && ammo.isInstance(stack.getItem());
     }
 
-    private static int invokeCount(ItemStack stack) {
-        try {
-            return Math.max(0, (Integer) count.invoke(stack.getItem(), stack));
-        } catch (ReflectiveOperationException failure) {
-            throw new IllegalStateException(failure);
-        }
+    private static Integer read(ItemStack stack, Method method) {
+        return ArmorReadout.guarded(stack, () -> {
+            try {
+                return Math.max(0, (Integer) method.invoke(stack.getItem(), stack));
+            } catch (ReflectiveOperationException failure) {
+                throw new IllegalStateException(failure);
+            }
+        }, null);
     }
 }

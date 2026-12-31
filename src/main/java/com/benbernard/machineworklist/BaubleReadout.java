@@ -27,11 +27,12 @@ final class BaubleReadout {
 
         final int slot;
         final String type, key, name;
-        final Integer percent, count;
+        final Integer percent, count, capacity;
         final String kind;
         final Integer age;
 
-        Worn(int slot, String type, ArmorReadout.Piece piece, String name, Integer age, Integer count) {
+        Worn(int slot, String type, ArmorReadout.Piece piece, String name, Integer age, Integer count,
+            Integer capacity) {
             this.slot = slot;
             this.type = type;
             this.key = piece.key;
@@ -40,6 +41,7 @@ final class BaubleReadout {
             this.kind = piece.kind;
             this.age = age;
             this.count = count;
+            this.capacity = capacity;
         }
     }
 
@@ -167,7 +169,9 @@ final class BaubleReadout {
     }
 
     private static Worn read(int slot, ItemStack stack, long now) {
-        ArmorReadout.Piece piece = ArmorReadout.read(stack);
+        ArmorReadout.Piece piece = EquipmentReadout.isTinkersAmmo(stack)
+            ? new ArmorReadout.Piece(ArmorReadout.key(stack), null, null)
+            : ArmorReadout.read(stack);
         String name = EquipmentReadout.name(stack);
         Integer count = EquipmentReadout.count(stack);
         Integer age = (piece.percent == null && count == null) || open ? null
@@ -176,7 +180,7 @@ final class BaubleReadout {
         if (!piece.key.equals(keys[slot])) DisplayIcons.forget(piece.key);
         keys[slot] = piece.key;
         DisplayIcons.request(piece.key, stack);
-        return new Worn(slot, Access.type(slot), piece, name, age, count);
+        return new Worn(slot, Access.type(slot), piece, name, age, count, EquipmentReadout.capacity(stack));
     }
 
     /** Baubles by name: the mod is not needed to build or to run. A pack without it costs one failed lookup. */
