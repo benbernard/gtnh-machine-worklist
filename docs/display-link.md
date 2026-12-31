@@ -1,11 +1,11 @@
-# Worklist display link v1
+# Sidecar display link v1
 
 [Setup and controls](../README.md#second-display) · [Gameplay, performance and screenshots](validation.md#second-display)
 
 ## Why this runs in Minecraft Sync
 
 The existing Windows x64 and Apple Silicon helper already owns the tray,
-Prism hooks, updates and compatible mod version. The display runs inside its tray
+Prism hooks, updates and compatible mod version. Sidecar runs inside its tray
 process. A standalone application would need another install, login entry,
 updater and two more native releases. Both builds already include Pillow. It
 lays out the text at the monitor's backing resolution and repaints on changes.
@@ -54,7 +54,7 @@ compact JSON after an operation and one space. The app never sends game actions.
 | Operation | Body and meaning |
 | --- | --- |
 | `live` | Complete state. Booleans `joined`, `gui`. While joined, `dimension`, `dimensionName`, cardinal `facing`, `block sky combined` in 0–15, `armor` and, from beta.34 with Baubles installed, `baubles`. Optional `waila` and `tooltip` subjects. Missing WAILA means no visible target. Last tooltip persists until replaced or the world changes. Coordinates were sent as `x y z` until beta.30. |
-| `control` | A JSON string selected by a Left Alt chord. `worklist` and `calculator` select pages. `view` flips recipes between the machine picture and text and comes from its own key (Insert by default). The calculator accepts single digits, `.`, `+`, `-`, `*`, `/`, `(`, `)`, `=`, `erase` or `clear`. No raw typing. Uses the bounded history queue in order. |
+| `control` | A JSON string selected by a Left Alt chord. `worklist` returns to Worklist and `calculator` toggles the calculator. `view` flips recipes between the machine picture and text and comes from its own key (Insert by default). The calculator accepts single digits, `.`, `+`, `-`, `*`, `/`, `(`, `)`, `=`, `erase` or `clear`. No raw typing. Uses the bounded history queue in order. |
 | `history` | A one-run recipe snapshot or the JSON string `"older"`, `"newer"` or `"newest"`. Ignored by older receivers. |
 | `worklist` | Last Worklist detail opened in this world, independent of the pin. An empty object clears it. Older receivers acknowledge and ignore it. |
 | `pin` | One subject, structured snapshot or JSON string `"clear"`. A new pin replaces the previous one. Clear is also local to the app. Disconnect and world exit return the app to idle. |
