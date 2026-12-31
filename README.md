@@ -45,6 +45,8 @@ Starting with beta.29, a broken item name or tooltip no longer prevents joining 
 
 **Armor** — With beta.31 and matching Sync, the top bar shows the helmet, chestplate, leggings and boots you are wearing, each as its icon with a percentage. Electric armor shows its EU charge: nano and quantum suits, batpacks and lappacks, electric jetpacks, GraviSuite, Advanced Solar helmets and Electro-Magic Tools. Draconic Evolution armor and empowered Ender IO dark steel show their RF charge. An IndustrialCraft jetpack shows its fuel. Other armor shows the durability left. An unbreakable piece is its icon alone, and an empty slot is a dim outline. The number turns amber at 25% and red at 10%. Baubles and Adventure Backpack wearables are not armor slots and are not shown. The bar no longer shows coordinates.
 
+With a compatible Minecraft Sync release, open a Thaumcraft research table with a note to show **Arcane Almanac** on Sidecar. The game sends a read-only snapshot over the local display link. For suggestions, Sidecar sends the grid, aspect combinations and available point counts to the signed-in Minecraft Sync service. You place the aspects yourself. Remove the note or close the screen to clear it.
+
 Light samples match Forge F3 at eye height. Watch **Block** for spawn lighting. **Sky** and **Combined** include daylight and use F3's zero sky subtraction. Set `B:displayLink=false` in `config/machineworklist.cfg` to disable the local link. [Protocol and design](docs/display-link.md) · [Screenshots and test limits](docs/validation.md#second-display)
 
 ## Development status

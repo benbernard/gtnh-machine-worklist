@@ -99,6 +99,7 @@ public final class DisplayCapture {
         BaubleReadout.Worn[] baubles;
         List<EquipmentReadout.Carried> equipment;
         FluidCells.Cell cell;
+        ResearchNote research;
 
         Live(Minecraft mc) {
             EntityClientPlayerMP player = mc.thePlayer;
@@ -112,6 +113,9 @@ public final class DisplayCapture {
                 return;
             }
             cell = FluidCells.cell();
+            if (mc.currentScreen instanceof GuiContainer screen) {
+                research = StackGuard.read(null, () -> ResearchNote.sample(screen, player), null);
+            }
             int x = MathHelper.floor_double(player.posX);
             int z = MathHelper.floor_double(player.posZ);
             dimension = player.dimension;
