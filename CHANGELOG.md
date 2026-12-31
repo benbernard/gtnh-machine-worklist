@@ -1,5 +1,9 @@
 # Changelog
 
+## Minecraft Sync companion
+
+- The companion display is now called Sidecar. Find it under Minecraft Sync → Sidecar. Worklist remains the recipe and planning page. No mod update is needed for the name change.
+
 ## 0.1.0-beta.38
 
 - Show projectile counts for carried vanilla arrows and report Tinkers’ ammunition capacity. Worn Tinkers’ ammunition no longer falls back to a durability percentage.
