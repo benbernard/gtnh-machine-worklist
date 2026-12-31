@@ -332,13 +332,14 @@ not read.
 
 ### Carried ammunition
 
-`equipment` contains `key`, `name` and `count` for each Tinkers’ Construct
-ammunition or vanilla arrow stack in the main inventory, sampled twice a second.
-Tinkers’ Construct uses its `IAmmo` interface to read `InfiTool.Ammo` and the
-stack’s refill capacity. Vanilla arrows use the ordinary stack size. Worn
-ammunition is reported in `baubles` instead. The display shows a projectile
-count. If expressed as a percentage for a Tinkers’ stack, it is the count divided
-by that stack’s refill capacity.
+`equipment` is sampled twice a second. Each entry has `key`, `name` and
+`count`. Every Tinkers’ Construct ammunition item in the main inventory
+has its own entry with a `capacity` when the item provides a refill capacity.
+Tinkers’ Construct uses its `IAmmo` interface to read `InfiTool.Ammo` and that
+capacity. Vanilla arrows have one entry with the total number across
+inventory stacks. Worn ammunition is reported in `baubles` instead. The
+display shows a projectile count. If expressed as a percentage for a
+Tinkers’ item, it is the count divided by that item’s refill capacity.
 
 ### Worn baubles
 
@@ -353,8 +354,8 @@ sends none: the display then shows no baubles.
 | `type` | The slot's type as Baubles Expanded names it, such as `ring`, `amulet` or `belt`. Absent when Baubles gives none. |
 | `key` | The name of the icon, built as for armor. |
 | `name` | The item's display name, at most 80 characters. Absent when the item cannot give one. |
-| `percent`, `kind` | As for armor, from the same reading in the same order. A bauble with nothing to run out has neither. |
-| `count`, `capacity` | Remaining projectiles and full refill capacity, from Tinkers’ Construct’s `IAmmo` interface. Tinkers’ ammunition omits the durability percentage. |
+| `percent`, `kind` | As for armor, from the same reading in the same order. Items without a measurable level and Tinkers’ ammunition omit these fields. |
+| `count`, `capacity` | Remaining projectiles and full refill capacity, from Tinkers’ Construct’s `IAmmo` interface. This includes throwable Tinkers’ weapons. Their entries describe the ammunition available. |
 | `age` | Whole minutes since the server last sent this stack to the client. Present only with a level or count, and absent while the reading is known to be current. |
 
 Baubles is found by name through `baubles.api.BaublesApi.getBaubles` and

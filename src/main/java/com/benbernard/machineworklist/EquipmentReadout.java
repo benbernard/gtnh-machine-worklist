@@ -47,17 +47,29 @@ final class EquipmentReadout {
         waited = 0;
         List<Carried> next = new ArrayList<>();
         Set<String> visible = new HashSet<>();
+        ItemStack arrow = null;
+        int arrows = 0;
         for (ItemStack stack : inventory) {
+            if (stack == null) continue;
+            if (stack.getItem() == Items.arrow) {
+                arrow = stack;
+                arrows += stack.stackSize;
+                continue;
+            }
             Integer remaining = count(stack);
-            if (remaining == null) continue;
-            String key = ArmorReadout.key(stack);
-            if (visible.add(key) && !icons.contains(key)) DisplayIcons.forget(key);
-            DisplayIcons.request(key, stack);
-            next.add(new Carried(key, name(stack), remaining, capacity(stack)));
+            if (remaining != null) next.add(carried(stack, remaining, capacity(stack), visible));
         }
+        if (arrows > 0) next.add(carried(arrow, arrows, null, visible));
         icons = visible;
         shown = next;
         return shown;
+    }
+
+    private static Carried carried(ItemStack stack, int count, Integer capacity, Set<String> visible) {
+        String key = ArmorReadout.key(stack);
+        if (visible.add(key) && !icons.contains(key)) DisplayIcons.forget(key);
+        DisplayIcons.request(key, stack);
+        return new Carried(key, name(stack), count, capacity);
     }
 
     static String name(ItemStack stack) {
@@ -66,8 +78,6 @@ final class EquipmentReadout {
     }
 
     static Integer count(ItemStack stack) {
-        if (stack == null) return null;
-        if (stack.getItem() == Items.arrow) return Math.max(0, stack.stackSize);
         return isTinkersAmmo(stack) ? read(stack, count) : null;
     }
 
@@ -77,6 +87,7 @@ final class EquipmentReadout {
     }
 
     static boolean isTinkersAmmo(ItemStack stack) {
+        if (stack == null) return false;
         if (!looked) {
             looked = true;
             try {
