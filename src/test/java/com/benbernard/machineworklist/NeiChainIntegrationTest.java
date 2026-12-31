@@ -63,6 +63,7 @@ public class NeiChainIntegrationTest {
             "armorBrokenPieceIsItsIconAlone",
             "armorIconNameIgnoresChargeAndWearButFollowsTheLook",
             "armorSampleReadsOnChangeAndTwiceASecond",
+            "displayTotalsArrowsAcrossInventoryStacks",
             "baublesAbsentNothingIsReadOrLogged",
             "baublesOccupiedSlotsGoOutWithTypeNameAndLevel",
             "baublesLevelCarriesItsAgeUntilTheServerSendsTheStackAgain",
@@ -226,6 +227,27 @@ public class NeiChainIntegrationTest {
 
     public void armorSampleReadsOnChangeAndTwiceASecond() {
         ArmorReadoutProbe.sampleReadsOnChangeAndTwiceASecond();
+    }
+
+    public void displayTotalsArrowsAcrossInventoryStacks() {
+        EquipmentReadout.reset();
+        try {
+            ItemStack[] inventory = { new ItemStack(Items.arrow, 64), new ItemStack(Items.arrow, 64),
+                new ItemStack(Items.arrow, 3), null };
+            var initial = EquipmentReadout.sample(inventory);
+            assertEquals(1, initial.size());
+            assertEquals(131, initial.get(0).count);
+            assertNull(initial.get(0).capacity);
+
+            inventory[2].stackSize--;
+            for (int tick = 0; tick < 10; tick++) EquipmentReadout.sample(inventory);
+            assertEquals(
+                130,
+                EquipmentReadout.sample(inventory)
+                    .get(0).count);
+        } finally {
+            EquipmentReadout.reset();
+        }
     }
 
     public void baublesAbsentNothingIsReadOrLogged() {

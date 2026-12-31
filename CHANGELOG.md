@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-beta.38
+
+- Show projectile counts for carried vanilla arrows and report Tinkers’ ammunition capacity. Worn Tinkers’ ammunition no longer falls back to a durability percentage.
+
 ## 0.1.0-beta.37
 
 - A companion display button captures Minecraft’s game view, saves it in the normal screenshots folder, and lets Minecraft Sync put the image on the clipboard.
