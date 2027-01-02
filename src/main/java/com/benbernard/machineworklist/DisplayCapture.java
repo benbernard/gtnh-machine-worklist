@@ -101,6 +101,7 @@ public final class DisplayCapture {
         FluidCells.Cell cell;
         ResearchNote research;
         WandReadout wand;
+        float health, maxHealth, absorption;
 
         Live(Minecraft mc) {
             EntityClientPlayerMP player = mc.thePlayer;
@@ -115,6 +116,9 @@ public final class DisplayCapture {
             }
             cell = FluidCells.cell();
             wand = WandReadout.sample(player.getHeldItem());
+            health = player.getHealth();
+            maxHealth = player.getMaxHealth();
+            absorption = player.getAbsorptionAmount();
             if (mc.currentScreen instanceof GuiContainer screen) {
                 research = StackGuard.read(null, () -> ResearchNote.sample(screen, player), null);
             }
