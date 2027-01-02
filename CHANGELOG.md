@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-beta.41
+
+Sidecar can now show current health, maximum health including equipment bonuses, and absorption alongside equipped items.
+
 ## 0.1.0-beta.40
 
 Sidecar shows the six primal charges and capacity of the wand, staff or sceptre in hand. Tap the bars to see amounts and materials.
