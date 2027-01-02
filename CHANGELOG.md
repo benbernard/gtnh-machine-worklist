@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-beta.40
+
+Sidecar shows the six primal charges and capacity of the wand, staff or sceptre in hand. Tap the bars to see amounts and materials.
+
 ## 0.1.0-beta.39
 
 - Send the open Thaumcraft research table note to Sidecar, including its active cells, placed aspects, installed combinations and available points. Closing the table or removing the note clears it.

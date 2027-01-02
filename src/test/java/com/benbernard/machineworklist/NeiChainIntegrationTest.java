@@ -59,6 +59,7 @@ public class NeiChainIntegrationTest {
             "displayPageAfterAStockChangeKeepsNeiAnswersAndEqualsAFreshPage",
             "displayPageOfALargeGroupIsPutTogetherOverSeveralTicks",
             "displayPageIsFinishedAfterItsScreenClosesAndAReconnectLeavesItNoBlankIcon",
+            "heldWandCharge",
             "armorReadsChargeFuelAndWearAsPercentages",
             "armorBrokenPieceIsItsIconAlone",
             "armorIconNameIgnoresChargeAndWearButFollowsTheLook",
@@ -211,6 +212,44 @@ public class NeiChainIntegrationTest {
         NeiChainIntegrationTest fixture = new NeiChainIntegrationTest(fixtureName);
         NeiChainIntegrationTest.class.getMethod(fixtureName)
             .invoke(fixture);
+    }
+
+    public void heldWandCharge() {
+        ItemStack stack = new ItemStack(new thaumcraft.common.items.wands.ItemWandCasting() {});
+        stack.setStackDisplayName("Custom sceptre");
+        var tag = stack.getTagCompound();
+        tag.setString("rod", "greatwood");
+        tag.setString("cap", "gold");
+        tag.setBoolean("sceptre", true);
+        tag.setInteger("aer", 1234);
+        tag.setInteger("ordo", 7500);
+        WandReadout first = WandReadout.sample(stack);
+        tag.setInteger("aer", 1279);
+        assertEquals(
+            1234,
+            first.vis.get("aer")
+                .intValue());
+        assertEquals(
+            1279,
+            WandReadout.sample(stack).vis.get("aer")
+                .intValue());
+        assertEquals(7500, first.capacity);
+        assertEquals(
+            first.capacity,
+            first.vis.get("ordo")
+                .intValue());
+        assertEquals(
+            0,
+            first.vis.get("perditio")
+                .intValue());
+        assertEquals(6, first.vis.size());
+        assertEquals("greatwood", first.rod);
+        assertEquals("gold", first.cap);
+        assertEquals("Custom sceptre", first.name);
+        ItemStack stick = new ItemStack(Items.stick);
+        stick.setTagCompound(tag);
+        assertNull(WandReadout.sample(stick));
+        assertNull(WandReadout.sample(null));
     }
 
     public void armorReadsChargeFuelAndWearAsPercentages() {
